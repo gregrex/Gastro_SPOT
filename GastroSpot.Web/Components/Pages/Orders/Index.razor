@@ -1,0 +1,197 @@
+@page "/orders"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IOrderService OrderService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<PageTitle>Zamówienia - GASTRO-SPOT</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">Zamówienia</h1>
+        <p class="text-muted mb-0">Śledź i zarządzaj zamówieniami klientów</p>
+    </div>
+    <RadzenButton Text="Nowe zamówienie" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                  Click="@(() => NavigationManager.NavigateTo("/orders/new"))" />
+</div>
+
+<div class="card p-3 mb-3">
+    <input class="form-control gs-search-input" placeholder="Szukaj po kliencie, telefonie lub adresie…"
+           @bind="_searchTerm" @bind:event="oninput" @onkeyup="ApplyFilter" />
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @foreach (var status in _statusFilters)
+    {
+        <button class="btn btn-sm gs-filter-btn @(_activeFilter == status ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="@(() => FilterByStatus(status))">
+            @GetStatusLabel(status)
+        </button>
+    }
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else if (_filtered.Count == 0)
+{
+    <div class="text-center py-5 text-muted">
+        <span class="material-icons" style="font-size:3rem;">inbox</span>
+        <p class="mt-2">Nie znaleziono zamówień.</p>
+    </div>
+}
+else
+{
+    <RadzenDataGrid Data="@_filtered" TItem="Order" AllowPaging="true" PageSize="10"
+                    AllowSorting="true" RowClick="@OnRowClick">
+        <Columns>
+            <RadzenDataGridColumn TItem="Order" Property="Id" Title="#" Width="60px" />
+            <RadzenDataGridColumn TItem="Order" Property="CustomerName" Title="Klient" />
+            <RadzenDataGridColumn TItem="Order" Property="Type" Title="Typ">
+                <Template Context="o">@GetTypeLabel(o.Type)</Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="Order" Property="Status" Title="Status">
+                <Template Context="o">
+                    <span class="gs-status-badge badge bg-@GetStatusColor(o.Status)">@GetOrderStatusLabel(o.Status)</span>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" />
+            <RadzenDataGridColumn TItem="Order" Property="OrderDate" Title="Data" FormatString="{0:g}" />
+            <RadzenDataGridColumn TItem="Order" Title="Akcje" Sortable="false">
+                <Template Context="o">
+                    <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                  Click="@(() => NavigationManager.NavigateTo($"/orders/{o.Id}"))"
+                                  class="me-1" title="Podgląd" />
+                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                  Click="@(async () => await DeleteAsync(o))" title="Usuń" />
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
+
+@code {
+    private bool _loading = true;
+    private List<Order> _orders = new();
+    private List<Order> _filtered = new();
+    private string _activeFilter = "All";
+    private string _searchTerm = string.Empty;
+    private readonly string[] _statusFilters = { "All", "Pending", "Confirmed", "Preparing", "Ready", "Delivered", "Completed", "Cancelled" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _orders = await OrderService.GetAllAsync();
+        ApplyFilter();
+        _loading = false;
+    }
+
+    private void FilterByStatus(string status)
+    {
+        _activeFilter = status;
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var query = _orders.AsEnumerable();
+
+        if (_activeFilter != "All" && Enum.TryParse<OrderStatus>(_activeFilter, out var s))
+            query = query.Where(o => o.Status == s);
+
+        if (!string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            var term = _searchTerm.Trim().ToLower();
+            query = query.Where(o =>
+                (o.CustomerName?.ToLower().Contains(term) ?? false) ||
+                (o.CustomerPhone?.ToLower().Contains(term) ?? false) ||
+                (o.DeliveryAddress?.ToLower().Contains(term) ?? false) ||
+                o.Id.ToString().Contains(term));
+        }
+
+        _filtered = query.ToList();
+    }
+
+    private void OnRowClick(DataGridRowMouseEventArgs<Order> args)
+    {
+        if (args.Data is null) return;
+        NavigationManager.NavigateTo($"/orders/{args.Data.Id}");
+    }
+
+    private async Task DeleteAsync(Order order)
+    {
+        var confirmed = await DialogService.Confirm(
+            $"Usunąć zamówienie #{order.Id} ({order.CustomerName})?",
+            "Potwierdź usunięcie",
+            new ConfirmOptions { OkButtonText = "Usuń", CancelButtonText = "Anuluj" });
+
+        if (confirmed == true)
+        {
+            await OrderService.DeleteAsync(order.Id);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Usunięto",
+                Detail = $"Zamówienie #{order.Id} zostało usunięte.",
+                Duration = 3000
+            });
+            await LoadAsync();
+        }
+    }
+
+    private static string GetStatusLabel(string filter) => filter switch
+    {
+        "All" => "Wszystkie",
+        "Pending" => "Oczekujące",
+        "Confirmed" => "Potwierdzone",
+        "Preparing" => "W przygotowaniu",
+        "Ready" => "Gotowe",
+        "Delivered" => "Dostarczone",
+        "Completed" => "Zakończone",
+        "Cancelled" => "Anulowane",
+        _ => filter
+    };
+
+    private static string GetOrderStatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending => "Oczekujące",
+        OrderStatus.Confirmed => "Potwierdzone",
+        OrderStatus.Preparing => "W przygotowaniu",
+        OrderStatus.Ready => "Gotowe",
+        OrderStatus.Delivered => "Dostarczone",
+        OrderStatus.Completed => "Zakończone",
+        OrderStatus.Cancelled => "Anulowane",
+        _ => s.ToString()
+    };
+
+    private static string GetTypeLabel(OrderType t) => t switch
+    {
+        OrderType.DineIn => "Na miejscu",
+        OrderType.TakeAway => "Na wynos",
+        OrderType.Delivery => "Dostawa",
+        _ => t.ToString()
+    };
+
+    private static string GetStatusColor(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Preparing => "primary",
+        OrderStatus.Ready => "success",
+        OrderStatus.Delivered => "success",
+        OrderStatus.Completed => "secondary",
+        OrderStatus.Cancelled => "danger",
+        _ => "secondary"
+    };
+}

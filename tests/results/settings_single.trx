@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="d08f9bf3-8770-4295-89b3-b97dc50839d8" name="dockerssh@GREXAI 2026-03-30 12:14:46" runUser="grexAI\dockerssh" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-03-30T12:14:46.9283825+02:00" queuing="2026-03-30T12:14:46.9283830+02:00" start="2026-03-30T12:12:59.8838232+02:00" finish="2026-03-30T12:14:47.0891504+02:00" />
+  <TestSettings name="default" id="ae1867c4-dab5-483a-8cbf-3260491ca363">
+    <Deployment runDeploymentRoot="dockerssh_GREXAI_2026-03-30_12_14_46" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="74221cb2-46d1-41c5-93ac-f5b61e0dbb0d" testId="3843c26e-4fbf-6e77-a179-107f1fe8524a" testName="Settings_SaveGeneral_ShouldShowNotification" computerName="GREXAI" duration="00:01:44.4973870" startTime="2026-03-30T12:13:02.0418651+02:00" endTime="2026-03-30T12:14:46.5391839+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="74221cb2-46d1-41c5-93ac-f5b61e0dbb0d">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : Locator expected to be visible &#xD;
+Call log:&#xD;
+  -   - LocatorAssertions.ToBeVisibleAsync with timeout 15000ms&#xD;
+  -   - waiting for Locator(".rz-notification-item").First</Message>
+          <StackTrace>   at Microsoft.Playwright.Core.AssertionsBase.ExpectImplAsync(String expression, FrameExpectOptions expectOptions, Object expected, String message) in /_/src/Playwright/Core/AssertionsBase.cs:line 85&#xD;
+   at Microsoft.Playwright.Core.AssertionsBase.ExpectImplAsync(String expression, ExpectedTextValue[] expectedText, Object expected, String message, FrameExpectOptions options) in /_/src/Playwright/Core/AssertionsBase.cs:line 65&#xD;
+   at GastroSpot.Tests.E2E.Tests.SettingsTests.Settings_SaveGeneral_ShouldShowNotification() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\SettingsTests.cs:line 68&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Settings_SaveGeneral_ShouldShowNotification" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3843c26e-4fbf-6e77-a179-107f1fe8524a">
+      <Execution id="74221cb2-46d1-41c5-93ac-f5b61e0dbb0d" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_SaveGeneral_ShouldShowNotification" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3843c26e-4fbf-6e77-a179-107f1fe8524a" executionId="74221cb2-46d1-41c5-93ac-f5b61e0dbb0d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Wyniki, których nie ma na liście" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Wszystkie załadowane wyniki" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="1" executed="1" passed="0" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>NUnit Adapter 5.0.0.0: Test execution started&#xD;
+Running selected tests in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll&#xD;
+   NUnit3TestExecutor discovered 1 of 1 NUnit test cases using Current Discovery mode, Non-Explicit run&#xD;
+NUnit Adapter 5.0.0.0: Test execution complete&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

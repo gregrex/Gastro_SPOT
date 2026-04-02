@@ -1,0 +1,149 @@
+name: CI — Build · Test · E2E
+
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'fix/**']
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # ─────────────────────────────────────────────
+  build-and-unit-test:
+    name: Build & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore GastroSpot.sln
+
+      - name: Build
+        run: dotnet build GastroSpot.sln --no-restore -c Release
+
+      - name: Unit Tests
+        run: |
+          dotnet test tests/GastroSpot.Tests.Unit/ \
+            --no-build -c Release \
+            -p:CollectCoverage=false \
+            --logger "trx;LogFileName=unit-results.trx" \
+            --results-directory ./artifacts/test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: artifacts/test-results/
+
+  # ─────────────────────────────────────────────
+  e2e-tests:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    needs: build-and-unit-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore GastroSpot.sln
+
+      - name: Build Web App
+        run: dotnet build GastroSpot.Web/ --no-restore -c Release
+
+      - name: Publish Web App
+        run: dotnet publish GastroSpot.Web/ -c Release -o publish --no-build
+
+      - name: Start Application
+        run: |
+          ASPNETCORE_URLS="http://0.0.0.0:5103" \
+          ASPNETCORE_ENVIRONMENT="Production" \
+          dotnet publish/GastroSpot.Web.dll &
+          APP_PID=$!
+          echo "APP_PID=$APP_PID" >> $GITHUB_ENV
+          # Wait for health check
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5103/health > /dev/null 2>&1; then
+              echo "App is up after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Install Playwright browsers
+        run: |
+          cd tests/GastroSpot.Tests.E2E
+          dotnet build -c Release
+          pwsh bin/Release/net10.0/playwright.ps1 install chromium --with-deps
+
+      - name: Run E2E Tests
+        env:
+          GASTROSPOT_BASE_URL: http://localhost:5103
+          GASTROSPOT_ARTIFACTS: ${{ github.workspace }}/artifacts/e2e
+        run: |
+          mkdir -p artifacts/e2e/videos artifacts/e2e/traces
+          dotnet test tests/GastroSpot.Tests.E2E/ \
+            -c Release \
+            --logger "trx;LogFileName=e2e-results.trx" \
+            --results-directory ./artifacts/test-results \
+            -p:CollectCoverage=false
+
+      - name: Upload E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            artifacts/e2e/
+            artifacts/test-results/
+
+  # ─────────────────────────────────────────────
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: build-and-unit-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy .env for Docker
+        run: cp .env.example .env
+
+      - name: Build Docker image
+        run: docker build -t gastrospot-web:ci .
+
+      - name: Start Docker stack
+        run: |
+          docker compose up -d
+          # Wait for health
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:${WEB_PORT:-8080}/health > /dev/null 2>&1; then
+              echo "Docker stack healthy after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+        env:
+          WEB_PORT: 8080
+
+      - name: Smoke test Docker
+        run: |
+          curl -sf http://localhost:8080/health | grep -q "Healthy"
+          curl -sf http://localhost:8080/ | grep -q "GASTRO-SPOT"
+          echo "Smoke tests passed"
+
+      - name: Stop Docker stack
+        if: always()
+        run: docker compose down -v

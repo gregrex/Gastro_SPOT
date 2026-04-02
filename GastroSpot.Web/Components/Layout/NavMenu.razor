@@ -1,0 +1,16 @@
+﻿@using Radzen.Blazor
+@using Microsoft.AspNetCore.Components.Authorization
+
+<AuthorizeView>
+<RadzenPanelMenu>
+    <RadzenPanelMenuItem Text="Dashboard" Icon="dashboard" Path="/" />
+    <RadzenPanelMenuItem Text="Restauracje" Icon="restaurant" Path="/restaurants" />
+    <RadzenPanelMenuItem Text="Menu" Icon="menu_book" Path="/menu" />
+    <RadzenPanelMenuItem Text="Zamówienia" Icon="receipt" Path="/orders" />
+    <AuthorizeView Roles="Admin,Manager" Context="innerCtx">
+        <RadzenPanelMenuItem Text="Raporty" Icon="assessment" Path="/reports" />
+    </AuthorizeView>
+    <RadzenPanelMenuItem Text="Ustawienia" Icon="settings" Path="/settings" />
+</RadzenPanelMenu>
+</AuthorizeView>
+

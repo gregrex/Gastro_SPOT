@@ -1,0 +1,34 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<div class="@($"gs-state-error {CssClass}")">
+    <RadzenIcon Icon="error" Style="font-size: 64px;" />
+    <h3>@Title</h3>
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <p>@Message</p>
+    }
+    @if (!string.IsNullOrEmpty(Details))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @Details
+        </RadzenAlert>
+    }
+    @if (ShowRetry)
+    {
+        <RadzenButton Text="@RetryText" 
+                     Icon="refresh" 
+                     ButtonStyle="ButtonStyle.Primary" 
+                     Click="@OnRetry" />
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "An error occurred";
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public string? Details { get; set; }
+    [Parameter] public bool ShowRetry { get; set; } = true;
+    [Parameter] public string RetryText { get; set; } = "Retry";
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+}

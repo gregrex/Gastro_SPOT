@@ -1,0 +1,285 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3d1820b3-f0c7-4141-901f-a1e90fcc3acf" name="dockerssh@GREXAI 2026-03-30 12:20:14" runUser="grexAI\dockerssh" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-03-30T12:20:14.3650939+02:00" queuing="2026-03-30T12:20:14.3650949+02:00" start="2026-03-30T12:18:52.6610348+02:00" finish="2026-03-30T12:32:58.7294621+02:00" />
+  <TestSettings name="default" id="d23e02c0-6ad3-4022-86d2-458d482e3bff">
+    <Deployment runDeploymentRoot="dockerssh_GREXAI_2026-03-30_12_20_14" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="2cf9ff07-c610-4d44-8ab6-62497116c8ce" testId="bb5a7d85-c87d-a61d-ff83-97a612d79a69" testName="OrderCreate_SelectRestaurant_ShouldLoadMenuItems" computerName="GREXAI" duration="00:01:21.0314940" startTime="2026-03-30T12:18:53.3995211+02:00" endTime="2026-03-30T12:20:14.4310139+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2cf9ff07-c610-4d44-8ab6-62497116c8ce" />
+    <UnitTestResult executionId="68b4f9b6-2f06-4afe-ad4f-e2c5fd20e668" testId="b0049c3c-8e69-840e-be7e-a8efed174654" testName="Reports_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:01:12.0397920" startTime="2026-03-30T12:22:40.7062428+02:00" endTime="2026-03-30T12:23:52.7460357+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="68b4f9b6-2f06-4afe-ad4f-e2c5fd20e668" />
+    <UnitTestResult executionId="b390717a-702d-4b49-893c-eee65379c96c" testId="ceef0496-b326-ce88-3539-5743d4cda2af" testName="Dashboard_QuickActions_ShouldNavigateToRestaurants" computerName="GREXAI" duration="00:01:21.5810680" startTime="2026-03-30T12:18:53.3994886+02:00" endTime="2026-03-30T12:20:14.9805551+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b390717a-702d-4b49-893c-eee65379c96c" />
+    <UnitTestResult executionId="4389f4f9-0248-4d04-824e-c7e5a1c492e5" testId="1e2139db-68ae-fbc3-550a-d43fc426b056" testName="RestaurantForm_Create_ShouldCreateAndRedirect" computerName="GREXAI" duration="00:01:15.7201110" startTime="2026-03-30T12:25:19.5999367+02:00" endTime="2026-03-30T12:26:35.3200470+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4389f4f9-0248-4d04-824e-c7e5a1c492e5" />
+    <UnitTestResult executionId="fff88184-ea1a-4649-85c6-524ff63d73e1" testId="aa866dab-da6d-bce6-7262-674c334a18c0" testName="Reports_ShouldDisplayOrderStatusDistribution" computerName="GREXAI" duration="00:01:20.8645839" startTime="2026-03-30T12:18:53.4026616+02:00" endTime="2026-03-30T12:20:14.2672444+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fff88184-ea1a-4649-85c6-524ff63d73e1" />
+    <UnitTestResult executionId="7258ae46-cbac-4cf9-8cbe-1809060efad6" testId="6c34dc16-5e32-bb39-afd1-ae732102dd8c" testName="OrderList_ShouldDisplayDefaultOrders" computerName="GREXAI" duration="00:01:13.8884680" startTime="2026-03-30T12:27:34.7566121+02:00" endTime="2026-03-30T12:28:48.6452140+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7258ae46-cbac-4cf9-8cbe-1809060efad6" />
+    <UnitTestResult executionId="91308f5f-b669-416e-b8b7-801951077812" testId="871a2b0a-f2e9-8e8b-3bd9-6a7f7b9eedcb" testName="Dashboard_ShouldLoad_WithCorrectTitle" computerName="GREXAI" duration="00:01:11.8825380" startTime="2026-03-30T12:25:15.4387023+02:00" endTime="2026-03-30T12:26:27.3212397+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="91308f5f-b669-416e-b8b7-801951077812" />
+    <UnitTestResult executionId="c3556694-5981-412f-b30a-c8a0ab5e911d" testId="7e32e90e-f33c-e180-95fc-3c25661d0dcb" testName="OrderDetails_ShouldLoad_WithOrderInfo" computerName="GREXAI" duration="00:01:12.3659909" startTime="2026-03-30T12:22:42.9592853+02:00" endTime="2026-03-30T12:23:55.3252761+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c3556694-5981-412f-b30a-c8a0ab5e911d" />
+    <UnitTestResult executionId="45d3d55e-05c1-471e-9ca0-c8dc62a9864a" testId="f4c042b9-e6a4-0308-8343-9204814c29d8" testName="RestaurantDetails_ShouldHaveEditButton" computerName="GREXAI" duration="00:01:15.8808870" startTime="2026-03-30T12:20:15.9559367+02:00" endTime="2026-03-30T12:21:31.8368252+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="45d3d55e-05c1-471e-9ca0-c8dc62a9864a" />
+    <UnitTestResult executionId="e9df3c22-5d3f-4b0f-addd-f080e23ea2db" testId="5e57e236-8776-5e0d-0aa4-141613e781ee" testName="Settings_ShouldDisplayGeneralSection" computerName="GREXAI" duration="00:01:13.6955230" startTime="2026-03-30T12:20:18.2298093+02:00" endTime="2026-03-30T12:21:31.9253324+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e9df3c22-5d3f-4b0f-addd-f080e23ea2db" />
+    <UnitTestResult executionId="9636596e-a366-4149-8bbb-c6427ec4df05" testId="3843c26e-4fbf-6e77-a179-107f1fe8524a" testName="Settings_SaveGeneral_ShouldShowNotification" computerName="GREXAI" duration="00:01:24.8155910" startTime="2026-03-30T12:18:53.4024081+02:00" endTime="2026-03-30T12:20:18.2179974+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9636596e-a366-4149-8bbb-c6427ec4df05" />
+    <UnitTestResult executionId="4c049725-0089-479e-bac7-997942cb8e2a" testId="6ab64960-b900-d385-34c5-2e15c5cd0e66" testName="Reports_ShouldDisplayRestaurantPerformance" computerName="GREXAI" duration="00:01:13.5747500" startTime="2026-03-30T12:20:14.3153150+02:00" endTime="2026-03-30T12:21:27.8900655+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4c049725-0089-479e-bac7-997942cb8e2a" />
+    <UnitTestResult executionId="ae2dd0d8-fb76-430d-8b41-225db7eb8850" testId="5296417e-3960-6fbf-f3a5-18ba1d8148d0" testName="OrderList_FilterByStatus_ShouldFilterResults" computerName="GREXAI" duration="00:01:13.8446370" startTime="2026-03-30T12:26:20.9117319+02:00" endTime="2026-03-30T12:27:34.7563700+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ae2dd0d8-fb76-430d-8b41-225db7eb8850" />
+    <UnitTestResult executionId="175887a4-9743-4746-a250-47bd0bdddc07" testId="5feb6c41-5f70-d176-538a-34d0e474b879" testName="Navigation_BackNavigation_ShouldWork" computerName="GREXAI" duration="00:01:45.2747270" startTime="2026-03-30T12:23:07.8429726+02:00" endTime="2026-03-30T12:24:53.1176991+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="175887a4-9743-4746-a250-47bd0bdddc07" />
+    <UnitTestResult executionId="6c8b67c9-7c72-4865-879f-3249c0c84261" testId="9224dbcd-de1f-80d0-5a52-655a4632da46" testName="Dashboard_ShouldDisplayStatisticsCards" computerName="GREXAI" duration="00:01:13.3304910" startTime="2026-03-30T12:22:47.8768655+02:00" endTime="2026-03-30T12:24:01.2073552+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6c8b67c9-7c72-4865-879f-3249c0c84261" />
+    <UnitTestResult executionId="7aba9811-f85a-48c6-a083-4626e1fdb1ce" testId="dd8c56aa-9c4c-06fd-2660-54a12b207661" testName="Settings_ShouldDisplayOrdersConfigSection" computerName="GREXAI" duration="00:01:15.6339650" startTime="2026-03-30T12:22:48.6121952+02:00" endTime="2026-03-30T12:24:04.2461608+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7aba9811-f85a-48c6-a083-4626e1fdb1ce" />
+    <UnitTestResult executionId="07c1031e-a024-4db5-849d-1e2696a1b891" testId="e75d5964-6dd3-e7c5-e9ad-ceef5a820c5b" testName="Dashboard_ShouldDisplayNavigationSidebar" computerName="GREXAI" duration="00:01:16.2350840" startTime="2026-03-30T12:20:14.9819896+02:00" endTime="2026-03-30T12:21:31.2170733+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="07c1031e-a024-4db5-849d-1e2696a1b891" />
+    <UnitTestResult executionId="75ce1ec5-a182-4c7f-9710-1dfc32c6cb29" testId="dd06fa32-d09b-e717-ee53-e0c4a5ae69d8" testName="RestaurantList_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:01:22.8953550" startTime="2026-03-30T12:31:35.5871815+02:00" endTime="2026-03-30T12:32:58.4825369+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="75ce1ec5-a182-4c7f-9710-1dfc32c6cb29" />
+    <UnitTestResult executionId="f7f2b1f4-02da-4dc1-88b1-74fd8463b53d" testId="3e1c2ad0-c279-c0f1-978f-7b195530c4e1" testName="Navigation_HealthCheck_ShouldReturn200" computerName="GREXAI" duration="00:00:00.2199070" startTime="2026-03-30T12:26:04.7452502+02:00" endTime="2026-03-30T12:26:04.9651567+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f7f2b1f4-02da-4dc1-88b1-74fd8463b53d" />
+    <UnitTestResult executionId="a4864622-c980-49ec-9bc2-cae22beef1e4" testId="c7e8d9de-ca31-9465-e5df-b020badc2db3" testName="Navigation_404Route_ShouldShow404Page" computerName="GREXAI" duration="00:01:20.7782360" startTime="2026-03-30T12:18:53.3994977+02:00" endTime="2026-03-30T12:20:14.1776328+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a4864622-c980-49ec-9bc2-cae22beef1e4" />
+    <UnitTestResult executionId="50e8a0e8-a4e3-47ec-b133-ba537d50307f" testId="96d2d27d-380e-e78a-14f3-24cfe852ff2e" testName="OrderCreate_ShouldHaveCustomerInfoSection" computerName="GREXAI" duration="00:01:15.7687940" startTime="2026-03-30T12:20:14.4643898+02:00" endTime="2026-03-30T12:21:30.2331831+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="50e8a0e8-a4e3-47ec-b133-ba537d50307f" />
+    <UnitTestResult executionId="1e775eda-5a88-43e3-80e9-117ab0ba4818" testId="f6d42343-a999-b0db-6d2d-46b6aca1cc4d" testName="RestaurantForm_Create_ShouldRenderFormFields" computerName="GREXAI" duration="00:01:12.6950740" startTime="2026-03-30T12:26:35.3549172+02:00" endTime="2026-03-30T12:27:48.0499915+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1e775eda-5a88-43e3-80e9-117ab0ba4818" />
+    <UnitTestResult executionId="9d5a58c1-30f8-4938-a4ea-1f3d6f07a510" testId="54ad897b-3f8e-a559-a9f7-13ba2928bfeb" testName="Navigation_AllMainRoutes_ShouldLoadWithoutErrors" computerName="GREXAI" duration="00:02:53.6596610" startTime="2026-03-30T12:20:14.1832392+02:00" endTime="2026-03-30T12:23:07.8428993+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9d5a58c1-30f8-4938-a4ea-1f3d6f07a510" />
+    <UnitTestResult executionId="0d117f21-63c3-4c79-ab63-9ff275d66642" testId="ec76357c-eeec-568a-f618-4bab13b0d4ad" testName="RestaurantDetails_ShouldShowRestaurantDetails" computerName="GREXAI" duration="00:01:13.4500270" startTime="2026-03-30T12:24:06.1455829+02:00" endTime="2026-03-30T12:25:19.5956108+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0d117f21-63c3-4c79-ab63-9ff275d66642" />
+    <UnitTestResult executionId="4ca849d4-be9c-4563-b557-856432761828" testId="d0fa8e13-77b7-02cd-f1ad-37da3aa3ba13" testName="OrderList_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:01:15.4174490" startTime="2026-03-30T12:28:48.7247548+02:00" endTime="2026-03-30T12:30:04.1422045+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4ca849d4-be9c-4563-b557-856432761828" />
+    <UnitTestResult executionId="57fc4aab-516c-4102-aa20-620d5e40b005" testId="d96fef05-4059-374c-f261-9d3f0aa9ffb9" testName="RestaurantList_AddButton_ShouldNavigateToCreateForm" computerName="GREXAI" duration="00:01:14.2249670" startTime="2026-03-30T12:27:48.0500509+02:00" endTime="2026-03-30T12:29:02.2750170+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="57fc4aab-516c-4102-aa20-620d5e40b005" />
+    <UnitTestResult executionId="31de7c29-5d1d-4239-9ce0-290202c5c8c6" testId="3d13e00a-88d9-29b4-10bc-0cb5c1a54ca7" testName="OrderList_StatusFilters_ShouldBeVisible" computerName="GREXAI" duration="00:01:18.5979220" startTime="2026-03-30T12:30:04.1422517+02:00" endTime="2026-03-30T12:31:22.7401729+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="31de7c29-5d1d-4239-9ce0-290202c5c8c6" />
+    <UnitTestResult executionId="d93e8104-928f-4701-8baf-dca62e52b695" testId="8d22e843-eb41-3641-412b-595d82b041a7" testName="OrderCreate_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:01:12.7018010" startTime="2026-03-30T12:21:30.2447438+02:00" endTime="2026-03-30T12:22:42.9465454+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d93e8104-928f-4701-8baf-dca62e52b695" />
+    <UnitTestResult executionId="65840723-1cda-4ad1-b206-b8affe70cfaa" testId="7c01c672-a11f-a739-8b87-e5020ee63327" testName="Navigation_Settings_RequiresAuth_ThenLoads" computerName="GREXAI" duration="00:02:07.3955830" startTime="2026-03-30T12:26:04.9652350+02:00" endTime="2026-03-30T12:28:12.3608173+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="65840723-1cda-4ad1-b206-b8affe70cfaa" />
+    <UnitTestResult executionId="192f2d77-1a10-4dc1-995b-8e6d4a0eb5e4" testId="b7405c7c-ca22-1666-b8a9-5d7f2a9e4e56" testName="OrderDetails_ShouldShowOrderItems" computerName="GREXAI" duration="00:01:11.4332100" startTime="2026-03-30T12:23:55.3408129+02:00" endTime="2026-03-30T12:25:06.7740210+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="192f2d77-1a10-4dc1-995b-8e6d4a0eb5e4" />
+    <UnitTestResult executionId="a0fc6f43-80aa-46af-b6dd-a91af9ffd5d3" testId="b9a906a5-b5e8-a2d2-3cca-71202b57f55c" testName="RestaurantDetails_ShouldLoad_WithCorrectData" computerName="GREXAI" duration="00:01:17.6172130" startTime="2026-03-30T12:22:48.4393166+02:00" endTime="2026-03-30T12:24:06.0565344+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a0fc6f43-80aa-46af-b6dd-a91af9ffd5d3" />
+    <UnitTestResult executionId="afe20b05-32c6-4cec-95da-93dfe067703d" testId="14cc680f-3284-6126-d4e4-6dac68b00ec3" testName="Dashboard_ShouldDisplayRecentOrders" computerName="GREXAI" duration="00:01:16.6554280" startTime="2026-03-30T12:21:31.2190934+02:00" endTime="2026-03-30T12:22:47.8745209+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="afe20b05-32c6-4cec-95da-93dfe067703d" />
+    <UnitTestResult executionId="22a68dd7-5346-47a7-8be2-1e6cd88f566d" testId="2f1006cf-a06e-1c03-986d-1102d65371eb" testName="Settings_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:01:13.9602110" startTime="2026-03-30T12:24:04.2890143+02:00" endTime="2026-03-30T12:25:18.2492363+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="22a68dd7-5346-47a7-8be2-1e6cd88f566d" />
+    <UnitTestResult executionId="f47c8161-4730-4a9a-bbc6-5f3f659b0ea1" testId="74ea3d1e-1062-e223-0eac-3232078bb5ff" testName="OrderDetails_ShouldShowStatusTimeline" computerName="GREXAI" duration="00:01:14.0351830" startTime="2026-03-30T12:25:06.8265473+02:00" endTime="2026-03-30T12:26:20.8617289+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f47c8161-4730-4a9a-bbc6-5f3f659b0ea1" />
+    <UnitTestResult executionId="e15b51d1-5dcd-4546-b528-3f42b58e1507" testId="7855cefb-3a2f-cdb9-4c7f-439cc4aa379a" testName="RestaurantList_ShouldDisplayDefaultRestaurants" computerName="GREXAI" duration="00:01:14.3026660" startTime="2026-03-30T12:30:21.1763962+02:00" endTime="2026-03-30T12:31:35.4790622+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e15b51d1-5dcd-4546-b528-3f42b58e1507" />
+    <UnitTestResult executionId="9f54f7f3-3d83-420c-a006-0444f826186b" testId="5648c2e1-80d7-9340-3f8e-6ffb840ed505" testName="Dashboard_ShouldDisplayTopbar" computerName="GREXAI" duration="00:01:14.2310050" startTime="2026-03-30T12:24:01.2076306+02:00" endTime="2026-03-30T12:25:15.4386352+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9f54f7f3-3d83-420c-a006-0444f826186b" />
+    <UnitTestResult executionId="717a9ed9-bc7d-4d17-b099-ac0625047216" testId="b4dcf292-1750-bd0a-c601-ba99f2f47aae" testName="Settings_ShouldDisplayNotificationsSection" computerName="GREXAI" duration="00:01:16.5967740" startTime="2026-03-30T12:21:31.9430347+02:00" endTime="2026-03-30T12:22:48.5398082+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="717a9ed9-bc7d-4d17-b099-ac0625047216" />
+    <UnitTestResult executionId="69d8594a-2a9c-4e4c-b1f7-c97c9cad128a" testId="62c76d62-7c25-3880-968e-e21c1f411acb" testName="RestaurantList_SearchBar_ShouldFilter" computerName="GREXAI" duration="00:01:18.9012400" startTime="2026-03-30T12:29:02.2750860+02:00" endTime="2026-03-30T12:30:21.1763258+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="69d8594a-2a9c-4e4c-b1f7-c97c9cad128a" />
+    <UnitTestResult executionId="64e13455-c179-4f21-b5fd-354cd89ad748" testId="af85e8c4-de39-f9b6-196a-6f696fcb96cc" testName="RestaurantDetails_DeleteButton_ShouldBeVisible" computerName="GREXAI" duration="00:01:22.5089770" startTime="2026-03-30T12:18:53.4031187+02:00" endTime="2026-03-30T12:20:15.9120946+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="64e13455-c179-4f21-b5fd-354cd89ad748" />
+    <UnitTestResult executionId="d07e2920-b9ad-4c77-8165-bb8a5399b7b8" testId="06c1aff6-28b5-d3ba-e9ed-edc69aaac3f2" testName="Reports_ShouldDisplaySummaryCards" computerName="GREXAI" duration="00:01:12.7574230" startTime="2026-03-30T12:21:27.9275649+02:00" endTime="2026-03-30T12:22:40.6849884+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d07e2920-b9ad-4c77-8165-bb8a5399b7b8" />
+    <UnitTestResult executionId="d12f50e8-93db-437e-bd0f-49b9b4a2ccf2" testId="be605db7-5691-7f91-dd87-393bd9bf1210" testName="Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage" computerName="GREXAI" duration="00:01:11.6272950" startTime="2026-03-30T12:24:53.1177711+02:00" endTime="2026-03-30T12:26:04.7450664+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d12f50e8-93db-437e-bd0f-49b9b4a2ccf2" />
+    <UnitTestResult executionId="d2a4fb24-01a7-44fa-82ca-902dbff261fa" testId="76847d41-c79a-cd41-d0b9-81eea12aceea" testName="RestaurantDetails_ShouldHaveMenuNavigationButton" computerName="GREXAI" duration="00:01:16.5340740" startTime="2026-03-30T12:21:31.8368797+02:00" endTime="2026-03-30T12:22:48.3709525+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d2a4fb24-01a7-44fa-82ca-902dbff261fa" />
+    <UnitTestResult executionId="83e08cb8-cdb1-44f8-b88e-eeb1b36920b7" testId="6e68461b-d4c6-5ffa-310a-0fbc63a54323" testName="Navigation_SidebarLinks_ShouldNavigate" computerName="GREXAI" duration="00:01:15.2942580" startTime="2026-03-30T12:28:12.3608665+02:00" endTime="2026-03-30T12:29:27.6551239+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="83e08cb8-cdb1-44f8-b88e-eeb1b36920b7" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="OrderList_ShouldDisplayDefaultOrders" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="6c34dc16-5e32-bb39-afd1-ae732102dd8c">
+      <Execution id="7258ae46-cbac-4cf9-8cbe-1809060efad6" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_ShouldDisplayDefaultOrders" />
+    </UnitTest>
+    <UnitTest name="Navigation_BackNavigation_ShouldWork" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5feb6c41-5f70-d176-538a-34d0e474b879">
+      <Execution id="175887a4-9743-4746-a250-47bd0bdddc07" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_BackNavigation_ShouldWork" />
+    </UnitTest>
+    <UnitTest name="Settings_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="2f1006cf-a06e-1c03-986d-1102d65371eb">
+      <Execution id="22a68dd7-5346-47a7-8be2-1e6cd88f566d" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldHaveMenuNavigationButton" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="76847d41-c79a-cd41-d0b9-81eea12aceea">
+      <Execution id="d2a4fb24-01a7-44fa-82ca-902dbff261fa" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldHaveMenuNavigationButton" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldShowRestaurantDetails" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="ec76357c-eeec-568a-f618-4bab13b0d4ad">
+      <Execution id="0d117f21-63c3-4c79-ab63-9ff275d66642" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldShowRestaurantDetails" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_AddButton_ShouldNavigateToCreateForm" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="d96fef05-4059-374c-f261-9d3f0aa9ffb9">
+      <Execution id="57fc4aab-516c-4102-aa20-620d5e40b005" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_AddButton_ShouldNavigateToCreateForm" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayNavigationSidebar" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="e75d5964-6dd3-e7c5-e9ad-ceef5a820c5b">
+      <Execution id="07c1031e-a024-4db5-849d-1e2696a1b891" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayNavigationSidebar" />
+    </UnitTest>
+    <UnitTest name="Navigation_AllMainRoutes_ShouldLoadWithoutErrors" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="54ad897b-3f8e-a559-a9f7-13ba2928bfeb">
+      <Execution id="9d5a58c1-30f8-4938-a4ea-1f3d6f07a510" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_AllMainRoutes_ShouldLoadWithoutErrors" />
+    </UnitTest>
+    <UnitTest name="Navigation_HealthCheck_ShouldReturn200" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3e1c2ad0-c279-c0f1-978f-7b195530c4e1">
+      <Execution id="f7f2b1f4-02da-4dc1-88b1-74fd8463b53d" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_HealthCheck_ShouldReturn200" />
+    </UnitTest>
+    <UnitTest name="OrderDetails_ShouldShowStatusTimeline" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="74ea3d1e-1062-e223-0eac-3232078bb5ff">
+      <Execution id="f47c8161-4730-4a9a-bbc6-5f3f659b0ea1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderDetails_ShouldShowStatusTimeline" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayTopbar" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5648c2e1-80d7-9340-3f8e-6ffb840ed505">
+      <Execution id="9f54f7f3-3d83-420c-a006-0444f826186b" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayTopbar" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b0049c3c-8e69-840e-be7e-a8efed174654">
+      <Execution id="68b4f9b6-2f06-4afe-ad4f-e2c5fd20e668" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayRecentOrders" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="14cc680f-3284-6126-d4e4-6dac68b00ec3">
+      <Execution id="afe20b05-32c6-4cec-95da-93dfe067703d" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayRecentOrders" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="dd06fa32-d09b-e717-ee53-e0c4a5ae69d8">
+      <Execution id="75ce1ec5-a182-4c7f-9710-1dfc32c6cb29" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="OrderDetails_ShouldLoad_WithOrderInfo" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="7e32e90e-f33c-e180-95fc-3c25661d0dcb">
+      <Execution id="c3556694-5981-412f-b30a-c8a0ab5e911d" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderDetails_ShouldLoad_WithOrderInfo" />
+    </UnitTest>
+    <UnitTest name="OrderList_StatusFilters_ShouldBeVisible" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3d13e00a-88d9-29b4-10bc-0cb5c1a54ca7">
+      <Execution id="31de7c29-5d1d-4239-9ce0-290202c5c8c6" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_StatusFilters_ShouldBeVisible" />
+    </UnitTest>
+    <UnitTest name="Navigation_404Route_ShouldShow404Page" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="c7e8d9de-ca31-9465-e5df-b020badc2db3">
+      <Execution id="a4864622-c980-49ec-9bc2-cae22beef1e4" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_404Route_ShouldShow404Page" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayStatisticsCards" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="9224dbcd-de1f-80d0-5a52-655a4632da46">
+      <Execution id="6c8b67c9-7c72-4865-879f-3249c0c84261" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayStatisticsCards" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_DeleteButton_ShouldBeVisible" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="af85e8c4-de39-f9b6-196a-6f696fcb96cc">
+      <Execution id="64e13455-c179-4f21-b5fd-354cd89ad748" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_DeleteButton_ShouldBeVisible" />
+    </UnitTest>
+    <UnitTest name="OrderCreate_SelectRestaurant_ShouldLoadMenuItems" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="bb5a7d85-c87d-a61d-ff83-97a612d79a69">
+      <Execution id="2cf9ff07-c610-4d44-8ab6-62497116c8ce" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderCreate_SelectRestaurant_ShouldLoadMenuItems" />
+    </UnitTest>
+    <UnitTest name="Settings_ShouldDisplayNotificationsSection" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b4dcf292-1750-bd0a-c601-ba99f2f47aae">
+      <Execution id="717a9ed9-bc7d-4d17-b099-ac0625047216" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_ShouldDisplayNotificationsSection" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldDisplaySummaryCards" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="06c1aff6-28b5-d3ba-e9ed-edc69aaac3f2">
+      <Execution id="d07e2920-b9ad-4c77-8165-bb8a5399b7b8" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldDisplaySummaryCards" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldHaveEditButton" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="f4c042b9-e6a4-0308-8343-9204814c29d8">
+      <Execution id="45d3d55e-05c1-471e-9ca0-c8dc62a9864a" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldHaveEditButton" />
+    </UnitTest>
+    <UnitTest name="OrderCreate_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="8d22e843-eb41-3641-412b-595d82b041a7">
+      <Execution id="d93e8104-928f-4701-8baf-dca62e52b695" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderCreate_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="OrderDetails_ShouldShowOrderItems" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b7405c7c-ca22-1666-b8a9-5d7f2a9e4e56">
+      <Execution id="192f2d77-1a10-4dc1-995b-8e6d4a0eb5e4" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderDetails_ShouldShowOrderItems" />
+    </UnitTest>
+    <UnitTest name="RestaurantForm_Create_ShouldCreateAndRedirect" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="1e2139db-68ae-fbc3-550a-d43fc426b056">
+      <Execution id="4389f4f9-0248-4d04-824e-c7e5a1c492e5" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantForm_Create_ShouldCreateAndRedirect" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldLoad_WithCorrectData" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b9a906a5-b5e8-a2d2-3cca-71202b57f55c">
+      <Execution id="a0fc6f43-80aa-46af-b6dd-a91af9ffd5d3" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldLoad_WithCorrectData" />
+    </UnitTest>
+    <UnitTest name="Settings_ShouldDisplayOrdersConfigSection" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="dd8c56aa-9c4c-06fd-2660-54a12b207661">
+      <Execution id="7aba9811-f85a-48c6-a083-4626e1fdb1ce" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_ShouldDisplayOrdersConfigSection" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_ShouldDisplayDefaultRestaurants" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="7855cefb-3a2f-cdb9-4c7f-439cc4aa379a">
+      <Execution id="e15b51d1-5dcd-4546-b528-3f42b58e1507" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_ShouldDisplayDefaultRestaurants" />
+    </UnitTest>
+    <UnitTest name="Settings_SaveGeneral_ShouldShowNotification" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3843c26e-4fbf-6e77-a179-107f1fe8524a">
+      <Execution id="9636596e-a366-4149-8bbb-c6427ec4df05" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_SaveGeneral_ShouldShowNotification" />
+    </UnitTest>
+    <UnitTest name="Navigation_SidebarLinks_ShouldNavigate" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="6e68461b-d4c6-5ffa-310a-0fbc63a54323">
+      <Execution id="83e08cb8-cdb1-44f8-b88e-eeb1b36920b7" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_SidebarLinks_ShouldNavigate" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldLoad_WithCorrectTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="871a2b0a-f2e9-8e8b-3bd9-6a7f7b9eedcb">
+      <Execution id="91308f5f-b669-416e-b8b7-801951077812" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldLoad_WithCorrectTitle" />
+    </UnitTest>
+    <UnitTest name="Dashboard_QuickActions_ShouldNavigateToRestaurants" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="ceef0496-b326-ce88-3539-5743d4cda2af">
+      <Execution id="b390717a-702d-4b49-893c-eee65379c96c" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_QuickActions_ShouldNavigateToRestaurants" />
+    </UnitTest>
+    <UnitTest name="OrderList_FilterByStatus_ShouldFilterResults" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5296417e-3960-6fbf-f3a5-18ba1d8148d0">
+      <Execution id="ae2dd0d8-fb76-430d-8b41-225db7eb8850" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_FilterByStatus_ShouldFilterResults" />
+    </UnitTest>
+    <UnitTest name="OrderList_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="d0fa8e13-77b7-02cd-f1ad-37da3aa3ba13">
+      <Execution id="4ca849d4-be9c-4563-b557-856432761828" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="Navigation_Settings_RequiresAuth_ThenLoads" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="7c01c672-a11f-a739-8b87-e5020ee63327">
+      <Execution id="65840723-1cda-4ad1-b206-b8affe70cfaa" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_Settings_RequiresAuth_ThenLoads" />
+    </UnitTest>
+    <UnitTest name="RestaurantForm_Create_ShouldRenderFormFields" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="f6d42343-a999-b0db-6d2d-46b6aca1cc4d">
+      <Execution id="1e775eda-5a88-43e3-80e9-117ab0ba4818" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantForm_Create_ShouldRenderFormFields" />
+    </UnitTest>
+    <UnitTest name="Settings_ShouldDisplayGeneralSection" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5e57e236-8776-5e0d-0aa4-141613e781ee">
+      <Execution id="e9df3c22-5d3f-4b0f-addd-f080e23ea2db" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_ShouldDisplayGeneralSection" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_SearchBar_ShouldFilter" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="62c76d62-7c25-3880-968e-e21c1f411acb">
+      <Execution id="69d8594a-2a9c-4e4c-b1f7-c97c9cad128a" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_SearchBar_ShouldFilter" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldDisplayRestaurantPerformance" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="6ab64960-b900-d385-34c5-2e15c5cd0e66">
+      <Execution id="4c049725-0089-479e-bac7-997942cb8e2a" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldDisplayRestaurantPerformance" />
+    </UnitTest>
+    <UnitTest name="OrderCreate_ShouldHaveCustomerInfoSection" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="96d2d27d-380e-e78a-14f3-24cfe852ff2e">
+      <Execution id="50e8a0e8-a4e3-47ec-b133-ba537d50307f" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderCreate_ShouldHaveCustomerInfoSection" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldDisplayOrderStatusDistribution" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="aa866dab-da6d-bce6-7262-674c334a18c0">
+      <Execution id="fff88184-ea1a-4649-85c6-524ff63d73e1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldDisplayOrderStatusDistribution" />
+    </UnitTest>
+    <UnitTest name="Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="be605db7-5691-7f91-dd87-393bd9bf1210">
+      <Execution id="d12f50e8-93db-437e-bd0f-49b9b4a2ccf2" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="bb5a7d85-c87d-a61d-ff83-97a612d79a69" executionId="2cf9ff07-c610-4d44-8ab6-62497116c8ce" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b0049c3c-8e69-840e-be7e-a8efed174654" executionId="68b4f9b6-2f06-4afe-ad4f-e2c5fd20e668" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ceef0496-b326-ce88-3539-5743d4cda2af" executionId="b390717a-702d-4b49-893c-eee65379c96c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1e2139db-68ae-fbc3-550a-d43fc426b056" executionId="4389f4f9-0248-4d04-824e-c7e5a1c492e5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa866dab-da6d-bce6-7262-674c334a18c0" executionId="fff88184-ea1a-4649-85c6-524ff63d73e1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c34dc16-5e32-bb39-afd1-ae732102dd8c" executionId="7258ae46-cbac-4cf9-8cbe-1809060efad6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="871a2b0a-f2e9-8e8b-3bd9-6a7f7b9eedcb" executionId="91308f5f-b669-416e-b8b7-801951077812" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7e32e90e-f33c-e180-95fc-3c25661d0dcb" executionId="c3556694-5981-412f-b30a-c8a0ab5e911d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f4c042b9-e6a4-0308-8343-9204814c29d8" executionId="45d3d55e-05c1-471e-9ca0-c8dc62a9864a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5e57e236-8776-5e0d-0aa4-141613e781ee" executionId="e9df3c22-5d3f-4b0f-addd-f080e23ea2db" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3843c26e-4fbf-6e77-a179-107f1fe8524a" executionId="9636596e-a366-4149-8bbb-c6427ec4df05" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6ab64960-b900-d385-34c5-2e15c5cd0e66" executionId="4c049725-0089-479e-bac7-997942cb8e2a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5296417e-3960-6fbf-f3a5-18ba1d8148d0" executionId="ae2dd0d8-fb76-430d-8b41-225db7eb8850" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5feb6c41-5f70-d176-538a-34d0e474b879" executionId="175887a4-9743-4746-a250-47bd0bdddc07" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9224dbcd-de1f-80d0-5a52-655a4632da46" executionId="6c8b67c9-7c72-4865-879f-3249c0c84261" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dd8c56aa-9c4c-06fd-2660-54a12b207661" executionId="7aba9811-f85a-48c6-a083-4626e1fdb1ce" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e75d5964-6dd3-e7c5-e9ad-ceef5a820c5b" executionId="07c1031e-a024-4db5-849d-1e2696a1b891" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dd06fa32-d09b-e717-ee53-e0c4a5ae69d8" executionId="75ce1ec5-a182-4c7f-9710-1dfc32c6cb29" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3e1c2ad0-c279-c0f1-978f-7b195530c4e1" executionId="f7f2b1f4-02da-4dc1-88b1-74fd8463b53d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c7e8d9de-ca31-9465-e5df-b020badc2db3" executionId="a4864622-c980-49ec-9bc2-cae22beef1e4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="96d2d27d-380e-e78a-14f3-24cfe852ff2e" executionId="50e8a0e8-a4e3-47ec-b133-ba537d50307f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f6d42343-a999-b0db-6d2d-46b6aca1cc4d" executionId="1e775eda-5a88-43e3-80e9-117ab0ba4818" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="54ad897b-3f8e-a559-a9f7-13ba2928bfeb" executionId="9d5a58c1-30f8-4938-a4ea-1f3d6f07a510" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ec76357c-eeec-568a-f618-4bab13b0d4ad" executionId="0d117f21-63c3-4c79-ab63-9ff275d66642" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d0fa8e13-77b7-02cd-f1ad-37da3aa3ba13" executionId="4ca849d4-be9c-4563-b557-856432761828" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d96fef05-4059-374c-f261-9d3f0aa9ffb9" executionId="57fc4aab-516c-4102-aa20-620d5e40b005" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3d13e00a-88d9-29b4-10bc-0cb5c1a54ca7" executionId="31de7c29-5d1d-4239-9ce0-290202c5c8c6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8d22e843-eb41-3641-412b-595d82b041a7" executionId="d93e8104-928f-4701-8baf-dca62e52b695" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7c01c672-a11f-a739-8b87-e5020ee63327" executionId="65840723-1cda-4ad1-b206-b8affe70cfaa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b7405c7c-ca22-1666-b8a9-5d7f2a9e4e56" executionId="192f2d77-1a10-4dc1-995b-8e6d4a0eb5e4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9a906a5-b5e8-a2d2-3cca-71202b57f55c" executionId="a0fc6f43-80aa-46af-b6dd-a91af9ffd5d3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="14cc680f-3284-6126-d4e4-6dac68b00ec3" executionId="afe20b05-32c6-4cec-95da-93dfe067703d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2f1006cf-a06e-1c03-986d-1102d65371eb" executionId="22a68dd7-5346-47a7-8be2-1e6cd88f566d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="74ea3d1e-1062-e223-0eac-3232078bb5ff" executionId="f47c8161-4730-4a9a-bbc6-5f3f659b0ea1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7855cefb-3a2f-cdb9-4c7f-439cc4aa379a" executionId="e15b51d1-5dcd-4546-b528-3f42b58e1507" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5648c2e1-80d7-9340-3f8e-6ffb840ed505" executionId="9f54f7f3-3d83-420c-a006-0444f826186b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b4dcf292-1750-bd0a-c601-ba99f2f47aae" executionId="717a9ed9-bc7d-4d17-b099-ac0625047216" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="62c76d62-7c25-3880-968e-e21c1f411acb" executionId="69d8594a-2a9c-4e4c-b1f7-c97c9cad128a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="af85e8c4-de39-f9b6-196a-6f696fcb96cc" executionId="64e13455-c179-4f21-b5fd-354cd89ad748" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="06c1aff6-28b5-d3ba-e9ed-edc69aaac3f2" executionId="d07e2920-b9ad-4c77-8165-bb8a5399b7b8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="be605db7-5691-7f91-dd87-393bd9bf1210" executionId="d12f50e8-93db-437e-bd0f-49b9b4a2ccf2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="76847d41-c79a-cd41-d0b9-81eea12aceea" executionId="d2a4fb24-01a7-44fa-82ca-902dbff261fa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6e68461b-d4c6-5ffa-310a-0fbc63a54323" executionId="83e08cb8-cdb1-44f8-b88e-eeb1b36920b7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Wyniki, których nie ma na liście" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Wszystkie załadowane wyniki" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="43" executed="43" passed="43" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>NUnit Adapter 5.0.0.0: Test execution started&#xD;
+Running selected tests in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll&#xD;
+   NUnit3TestExecutor discovered 43 of 43 NUnit test cases using Current Discovery mode, Non-Explicit run&#xD;
+NUnit Adapter 5.0.0.0: Test execution complete&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,153 @@
+@page "/restaurants/{RestaurantId:int}/menu/new"
+@page "/restaurants/{RestaurantId:int}/menu/{Id:int}/edit"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IMenuItemService MenuItemService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+
+<PageTitle>@(_isNew ? "Nowa pozycja menu" : "Edytuj pozycję menu") - GASTRO-SPOT</PageTitle>
+
+<div class="mb-4">
+    <h1>@(_isNew ? "Nowa pozycja menu" : "Edytuj pozycję menu")</h1>
+    <a href="/restaurants/@RestaurantId/menu" class="text-decoration-none">← Wróć do menu</a>
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <div class="card p-4" style="max-width:600px;">
+        <EditForm Model="@_model" OnValidSubmit="@SaveAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger mb-3" />
+
+            <div class="mb-3">
+                <label class="form-label">Nazwa <span class="text-danger">*</span></label>
+                <RadzenTextBox @bind-Value="_model.Name" id="name" placeholder="Wpisz nazwę pozycji…"
+                               class="w-100" aria-required="true" />
+                <ValidationMessage For="@(() => _model.Name)" class="text-danger small" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Opis</label>
+                <RadzenTextArea @bind-Value="_model.Description" Rows="2"
+                                placeholder="Krótki opis" class="w-100" />
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Cena <span class="text-danger">*</span></label>
+                    <RadzenNumeric @bind-Value="_model.Price" Min="0.01m" Max="9999m"
+                                   Format="F2" class="w-100" aria-required="true" />
+                    <ValidationMessage For="@(() => _model.Price)" class="text-danger small" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kategoria</label>
+                    <RadzenDropDown @bind-Value="_model.Category"
+                                    Data="@_menuCategories"
+                                    class="w-100" />
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Czas przygotowania (min)</label>
+                    <RadzenNumeric @bind-Value="_model.PreparationTime" Min="0" Max="999" class="w-100" />
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <div>
+                    <RadzenCheckBox @bind-Value="_model.IsAvailable" Name="isAvailable" />
+                    <RadzenLabel Text="Dostępna" Component="isAvailable" class="ms-2" />
+                </div>
+                <div>
+                    <RadzenCheckBox @bind-Value="_model.IsVegetarian" Name="isVeg" />
+                    <RadzenLabel Text="Wegetariańskie" Component="isVeg" class="ms-2" />
+                </div>
+                <div>
+                    <RadzenCheckBox @bind-Value="_model.IsVegan" Name="isVegan" />
+                    <RadzenLabel Text="Wegańskie" Component="isVegan" class="ms-2" />
+                </div>
+                <div>
+                    <RadzenCheckBox @bind-Value="_model.IsGlutenFree" Name="isGf" />
+                    <RadzenLabel Text="Bez glutenu" Component="isGf" class="ms-2" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                              ButtonType="ButtonType.Submit" Disabled="@_saving" />
+                <RadzenButton Text="Anuluj" Icon="cancel" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined"
+                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu"))" />
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter] public int RestaurantId { get; set; }
+    [Parameter] public int? Id { get; set; }
+
+    private MenuItem _model = new();
+    private bool _loading = true;
+    private bool _saving;
+    private readonly MenuCategory[] _menuCategories = Enum.GetValues<MenuCategory>();
+    private bool _isNew => Id is null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue)
+        {
+            var item = await MenuItemService.GetByIdAsync(Id.Value);
+            if (item is not null)
+                _model = item;
+            else
+                NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+        }
+        else
+        {
+            _model.RestaurantId = RestaurantId;
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            _model.RestaurantId = RestaurantId;
+            if (_isNew)
+                await MenuItemService.CreateAsync(_model);
+            else
+                await MenuItemService.UpdateAsync(_model);
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Zapisano",
+                Detail = $"'{_model.Name}' zostało zapisane.",
+                Duration = 3000
+            });
+            NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+        }
+        catch
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd",
+                Detail = "Nie udało się zapisać pozycji menu. Spróbuj ponownie.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

@@ -1,0 +1,66 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<RadzenButton 
+    Text="@Text"
+    Icon="@Icon"
+    ButtonStyle="@ButtonStyle"
+    Variant="@Variant"
+    Size="@Size"
+    Disabled="@Disabled"
+    Click="@OnClick"
+    ButtonType="@ButtonType"
+    class="@($"gs-button {CssClass}")"
+    aria-label="@AriaLabel" />
+
+@code {
+    /// <summary>
+    /// Button text label
+    /// </summary>
+    [Parameter] public string? Text { get; set; }
+    
+    /// <summary>
+    /// Material icon name (e.g., "add", "edit", "delete")
+    /// </summary>
+    [Parameter] public string? Icon { get; set; }
+    
+    /// <summary>
+    /// Button style: Primary, Secondary, Success, Danger, Warning, Info, Light, Dark
+    /// </summary>
+    [Parameter] public ButtonStyle ButtonStyle { get; set; } = ButtonStyle.Primary;
+    
+    /// <summary>
+    /// Button variant: Filled, Outlined, Text, Flat
+    /// </summary>
+    [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+    
+    /// <summary>
+    /// Button size: Small, Medium, Large
+    /// </summary>
+    [Parameter] public ButtonSize Size { get; set; } = ButtonSize.Medium;
+    
+    /// <summary>
+    /// Button type: Button, Submit, Reset
+    /// </summary>
+    [Parameter] public ButtonType ButtonType { get; set; } = ButtonType.Button;
+    
+    /// <summary>
+    /// Disabled state
+    /// </summary>
+    [Parameter] public bool Disabled { get; set; }
+    
+    /// <summary>
+    /// Click event handler
+    /// </summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    
+    /// <summary>
+    /// Additional CSS classes
+    /// </summary>
+    [Parameter] public string? CssClass { get; set; }
+    
+    /// <summary>
+    /// ARIA label for accessibility
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+}

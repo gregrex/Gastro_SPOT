@@ -1,0 +1,41 @@
+**/.vs
+**/.git
+**/.gitignore
+**/.DS_Store
+
+# Build output
+**/bin
+**/obj
+
+# Published output
+publish/
+artifacts/
+
+# Node
+**/node_modules
+**/.npm
+
+# Test projects
+tests/
+
+# IDE and editor files
+**/*.user
+**/*.suo
+**/.idea
+**/*.swp
+
+# Docker files (no need to copy into image)
+Dockerfile*
+docker-compose*
+.dockerignore
+.env*
+Caddyfile
+infra/
+
+# Docs
+docs/
+*.md
+*.docx
+
+# Scripts
+scripts/

@@ -1,0 +1,252 @@
+@page "/orders/new"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IOrderService OrderService
+@inject IRestaurantService RestaurantService
+@inject IMenuItemService MenuItemService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+
+<PageTitle>Nowe zamówienie - GASTRO-SPOT</PageTitle>
+
+<div class="mb-4">
+    <h1>Nowe zamówienie</h1>
+    <a href="/orders" class="text-decoration-none">← Wróć do zamówień</a>
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <div class="card p-4" style="max-width:700px;">
+        <EditForm Model="@_model" OnValidSubmit="@SaveAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger mb-3" />
+
+            <h2 class="h5 mb-3">Dane klienta</h2>
+            <div class="mb-3">
+                <label class="form-label">Restauracja <span class="text-danger">*</span></label>
+                <RadzenDropDown @bind-Value="_model.RestaurantId"
+                                Data="@_restaurants"
+                                TextProperty="Name"
+                                ValueProperty="Id"
+                                Placeholder="Wybierz restaurację…"
+                                class="w-100"
+                                id="restaurant"
+                                Change="@(async (object val) => await OnRestaurantChanged(val))" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Imię i nazwisko klienta <span class="text-danger">*</span></label>
+                <RadzenTextBox @bind-Value="_model.CustomerName" placeholder="Jan Kowalski"
+                               class="w-100" aria-required="true" />
+                <ValidationMessage For="@(() => _model.CustomerName)" class="text-danger small" />
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Telefon</label>
+                    <RadzenTextBox @bind-Value="_model.CustomerPhone" placeholder="+48 500 123 456"
+                                   class="w-100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">E-mail</label>
+                    <RadzenTextBox @bind-Value="_model.CustomerEmail" placeholder="klient@email.com"
+                                   class="w-100" />
+                </div>
+            </div>
+            <h2 class="h5 mb-3 mt-4">Szczegóły zamówienia</h2>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Typ zamówienia</label>
+                    <RadzenDropDown @bind-Value="_model.Type"
+                                    Data="@_orderTypes"
+                                    class="w-100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Numer stolika</label>
+                    <RadzenNumeric @bind-Value="_model.TableNumber" Min="0" class="w-100" />
+                </div>
+            </div>
+
+            <h2 class="h5 mb-3 mt-4">Pozycje zamówienia</h2>
+            @if (_menuItems.Count > 0)
+            {
+                <div class="mb-3">
+                    <label class="form-label">Dodaj pozycję</label>
+                    <div class="d-flex gap-2">
+                        <RadzenDropDown @bind-Value="_selectedMenuItemId"
+                                        Data="@_menuItems"
+                                        TextProperty="Name"
+                                        ValueProperty="Id"
+                                        Placeholder="Wybierz pozycję…"
+                                        class="flex-grow-1" />
+                        <RadzenNumeric @bind-Value="_qty" Min="1" Max="99" style="width:80px;" />
+                        <RadzenButton Text="Dodaj" Icon="add" ButtonStyle="ButtonStyle.Success"
+                                      Click="@AddItem" />
+                    </div>
+                </div>
+
+                @if (_model.Items.Count > 0)
+                {
+                    <table class="table table-sm mb-3">
+                        <thead>
+                            <tr><th>Pozycja</th><th>Ilość</th><th>Cena</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in _model.Items)
+                            {
+                                <tr>
+                    <td>@(_itemNames.TryGetValue(item.MenuItemId, out var n) ? n : $"Poz. #{item.MenuItemId}")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.TotalPrice.ToString("C2")</td>
+                                    <td>
+                                        <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                                                      Size="ButtonSize.Small"
+                                                      Click="@(() => RemoveItem(item))" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="2">Razem</td>
+                                <td>@_model.TotalAmount.ToString("C2")</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                }
+            }
+            else if (_model.RestaurantId > 0)
+            {
+                <p class="text-muted small">Brak pozycji menu dla wybranej restauracji.</p>
+            }
+            else
+            {
+                <p class="text-muted small">Najpierw wybierz restaurację, aby załadować menu.</p>
+            }
+
+            @if (!string.IsNullOrEmpty(_itemsError))
+            {
+                <div class="text-danger small mb-2">@_itemsError</div>
+            }
+
+            <div class="d-flex gap-2 mt-4">
+                <RadzenButton Text="Utwórz zamówienie" Icon="receipt" ButtonStyle="ButtonStyle.Primary"
+                              ButtonType="ButtonType.Submit" Disabled="@_saving" />
+                <RadzenButton Text="Anuluj" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined"
+                              Click="@(() => NavigationManager.NavigateTo("/orders"))" />
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    private Order _model = new() { Items = new() };
+    private List<Restaurant> _restaurants = new();
+    private List<MenuItem> _menuItems = new();
+    private Dictionary<int, string> _itemNames = new();
+    private bool _loading = true;
+    private bool _saving;
+    private int _selectedMenuItemId;
+    private int _qty = 1;
+    private List<OrderType> _orderTypes = Enum.GetValues<OrderType>().ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _restaurants = await RestaurantService.GetAllAsync();
+        _loading = false;
+    }
+
+    private async Task OnRestaurantChanged(object value)
+    {
+        if (value is int rid)
+        {
+            _menuItems = await MenuItemService.GetByRestaurantIdAsync(rid);
+            _model.Items.Clear();
+            _model.TotalAmount = 0;
+            _itemNames.Clear();
+        }
+    }
+
+    private void AddItem()
+    {
+        var menuItem = _menuItems.FirstOrDefault(m => m.Id == _selectedMenuItemId);
+        if (menuItem is null) return;
+
+        _itemNames[menuItem.Id] = menuItem.Name;
+        var existing = _model.Items.FirstOrDefault(i => i.MenuItemId == menuItem.Id);
+        if (existing is not null)
+        {
+            existing.Quantity += _qty;
+            existing.TotalPrice = existing.Quantity * existing.UnitPrice;
+        }
+        else
+        {
+            _model.Items.Add(new OrderItem
+            {
+                MenuItemId = menuItem.Id,
+                Quantity = _qty,
+                UnitPrice = menuItem.Price,
+                TotalPrice = menuItem.Price * _qty
+            });
+        }
+        _model.TotalAmount = _model.Items.Sum(i => i.TotalPrice);
+    }
+
+    private void RemoveItem(OrderItem item)
+    {
+        _model.Items.Remove(item);
+        _model.TotalAmount = _model.Items.Sum(i => i.TotalPrice);
+    }
+
+    private string? _itemsError;
+
+    private async Task SaveAsync()
+    {
+        _itemsError = null;
+        if (_model.RestaurantId <= 0)
+        {
+            _itemsError = "Wybierz restaurację przed złożeniem zamówienia.";
+            return;
+        }
+        if (_model.Items.Count == 0)
+        {
+            _itemsError = "Dodaj co najmniej jedną pozycję do zamówienia.";
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            await OrderService.CreateAsync(_model);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Utworzono",
+                Detail = "Zamówienie zostało utworzone.",
+                Duration = 3000
+            });
+            NavigationManager.NavigateTo("/orders");
+        }
+        catch
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd",
+                Detail = "Nie udało się zapisać zamówienia. Spróbuj ponownie.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

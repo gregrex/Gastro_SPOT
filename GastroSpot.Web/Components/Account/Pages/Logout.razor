@@ -1,0 +1,20 @@
+@page "/logout"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using GastroSpot.Infrastructure.Data
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager NavigationManager
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // HttpContext is null during interactive rendering (circuit hydration) — safe to skip
+        if (HttpContext is null) return;
+
+        await SignInManager.SignOutAsync();
+        NavigationManager.NavigateTo("/login");
+    }
+}

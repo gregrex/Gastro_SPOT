@@ -1,0 +1,200 @@
+using FluentAssertions;
+using GastroSpot.Infrastructure.Services;
+using GastroSpot.Shared.Models;
+using GastroSpot.Tests.Unit.Infrastructure;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace GastroSpot.Tests.Unit.Security;
+
+/// <summary>
+/// Testy bezpieczeństwa logiki serwisowej:
+/// ochrona przed IDOR, walidacja biznesowa, manipulacja danymi.
+/// </summary>
+public class ServiceSecurityTests : IDisposable
+{
+    private readonly TestDbContextFactory _factory;
+    private readonly EfOrderService _orderService;
+    private readonly EfRestaurantService _restaurantService;
+    private readonly EfMenuItemService _menuItemService;
+
+    public ServiceSecurityTests()
+    {
+        _factory = new TestDbContextFactory();
+        _orderService = new EfOrderService(_factory, NullLogger<EfOrderService>.Instance);
+        _restaurantService = new EfRestaurantService(_factory, NullLogger<EfRestaurantService>.Instance);
+        _menuItemService = new EfMenuItemService(_factory, NullLogger<EfMenuItemService>.Instance);
+    }
+
+    public void Dispose() => _factory.Dispose();
+
+    // ── Server-side TotalAmount recalculation (anti-manipulation) ─────────────
+
+    [Fact]
+    public async Task CreateOrder_IgnoresClientTotalAmount_RecalculatesServerSide()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Attack Test",
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            },
+            TotalAmount = 0.01m  // attacker tried to set price to 1 grosz
+        };
+
+        var created = await _orderService.CreateAsync(order);
+
+        created.TotalAmount.Should().Be(32m, "serwer powinien ignorować TotalAmount od klienta");
+    }
+
+    [Fact]
+    public async Task CreateOrder_WithNegativeTotalAmountFromClient_StillRecalculatesCorrectly()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Negative Test",
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 2, Quantity = 3, UnitPrice = 28m, TotalPrice = 84m }
+            },
+            TotalAmount = -9999m  // ujemna kwota od klienta
+        };
+
+        var created = await _orderService.CreateAsync(order);
+
+        created.TotalAmount.Should().Be(84m);
+    }
+
+    // ── Empty items guard ──────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task CreateOrder_WithEmptyItems_ThrowsInvalidOperationException()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Empty Items",
+            Items = new List<OrderItem>()
+        };
+
+        var act = async () => await _orderService.CreateAsync(order);
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task CreateOrder_WithNullItems_ThrowsException()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Null Items",
+            Items = null!
+        };
+
+        var act = async () => await _orderService.CreateAsync(order);
+        await act.Should().ThrowAsync<Exception>();
+    }
+
+    // ── Non-existent resource access ──────────────────────────────────────────
+
+    [Fact]
+    public async Task GetOrderById_WithNonExistentId_ReturnsNullNotException()
+    {
+        // Musi zwracać null, nie 500 (nie wyciekać stack trace)
+        var result = await _orderService.GetByIdAsync(int.MaxValue);
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetRestaurantById_WithNonExistentId_ReturnsNull()
+    {
+        var result = await _restaurantService.GetByIdAsync(int.MaxValue);
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetMenuItemById_WithNonExistentId_ReturnsNull()
+    {
+        var result = await _menuItemService.GetByIdAsync(int.MaxValue);
+        result.Should().BeNull();
+    }
+
+    // ── UpdateStatus with bad ID ───────────────────────────────────────────────
+
+    [Fact]
+    public async Task UpdateStatus_WithNonExistentOrder_ThrowsKeyNotFoundException()
+    {
+        // Musi rzucić wyjątek — nie tworzyć zamówienia
+        var act = async () => await _orderService.UpdateStatusAsync(int.MaxValue, OrderStatus.Completed);
+        await act.Should().ThrowAsync<KeyNotFoundException>();
+    }
+
+    // ── Delete non-existent ────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task DeleteOrder_WithNonExistentId_DoesNotThrowAndDoesNotDeleteOthers()
+    {
+        var countBefore = (await _orderService.GetAllAsync()).Count;
+
+        var act = async () => await _orderService.DeleteAsync(int.MaxValue);
+        await act.Should().NotThrowAsync();
+
+        var countAfter = (await _orderService.GetAllAsync()).Count;
+        countAfter.Should().Be(countBefore, "usunięcie nieistniejącego ID nie powinno zmienić liczby zamówień");
+    }
+
+    // ── Search injection-like inputs ───────────────────────────────────────────
+
+    [Theory]
+    [InlineData("' OR '1'='1")]
+    [InlineData("1; DROP TABLE Orders--")]
+    [InlineData("<script>alert(1)</script>")]
+    [InlineData("../../etc/passwd")]
+    [InlineData("\"onmouseover=\"alert(1)")]
+    public async Task SearchOrders_WithInjectionPayloads_ReturnsEmptyNotException(string payload)
+    {
+        // EF Core używa parametryzacji — żaden payload nie powinien rzucić wyjątku
+        var act = async () => await _orderService.SearchAsync(payload);
+        await act.Should().NotThrowAsync("EF Core parametryzuje zapytania i jest odporny na SQL injection");
+
+        var result = await _orderService.SearchAsync(payload);
+        result.Should().BeEmpty("brak pasujących danych dla injection payload");
+    }
+
+    [Theory]
+    [InlineData("' OR '1'='1")]
+    [InlineData("1; DROP TABLE Restaurants--")]
+    [InlineData("<script>alert(1)</script>")]
+    public async Task SearchMenuItems_WithInjectionPayloads_ReturnsEmptyNotException(string payload)
+    {
+        var act = async () => await _menuItemService.SearchAsync(1, payload);
+        await act.Should().NotThrowAsync();
+
+        var result = await _menuItemService.SearchAsync(1, payload);
+        result.Should().BeEmpty();
+    }
+
+    // ── Cross-restaurant data isolation ───────────────────────────────────────
+
+    [Fact]
+    public async Task GetOrdersByRestaurant_OnlyReturnsOrdersForRequestedRestaurant()
+    {
+        var orders = await _orderService.GetByRestaurantIdAsync(1);
+
+        orders.Should().AllSatisfy(o =>
+            o.RestaurantId.Should().Be(1, "nie powinno zwracać zamówień z innych restauracji")
+        );
+    }
+
+    [Fact]
+    public async Task GetMenuItemsByRestaurant_OnlyReturnsItemsForRequestedRestaurant()
+    {
+        var items = await _menuItemService.GetByRestaurantIdAsync(1);
+
+        items.Should().AllSatisfy(i =>
+            i.RestaurantId.Should().Be(1, "nie powinno zwracać pozycji menu z innych restauracji")
+        );
+    }
+}

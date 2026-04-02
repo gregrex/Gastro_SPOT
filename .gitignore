@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.userprefs
+
+# Publish
+publish/
+
+# Logs
+*.log
+*.err
+logs/
+
+# Secrets & env
+.env
+!.env.example
+
+# Test results
+TestResults/
+artifacts/
+
+# SQLite dev databases
+*.db
+*.db-shm
+*.db-wal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Copilot session state
+.copilot/

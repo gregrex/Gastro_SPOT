@@ -1,0 +1,18 @@
+{
+    # Global options
+    admin off
+}
+
+{$DOMAIN:localhost} {
+    reverse_proxy web:8080
+
+    # Health check passthrough
+    handle /health {
+        reverse_proxy web:8080
+    }
+}
+
+# Production TLS:
+# Set DOMAIN to your real domain (e.g. gastrospot.example.com) and Caddy
+# will automatically obtain and renew a Let's Encrypt certificate.
+# Ensure ports 80 and 443 are publicly reachable before enabling.

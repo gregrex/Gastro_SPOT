@@ -1,0 +1,85 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<RadzenCard class="@($"gs-card {CssClass}")">
+    @if (ShowHeader)
+    {
+        <div class="gs-card-header">
+            @if (HeaderContent != null)
+            {
+                @HeaderContent
+            }
+            else if (!string.IsNullOrEmpty(Title))
+            {
+                <h3 class="gs-card-title">@Title</h3>
+            }
+            
+            @if (HeaderActions != null)
+            {
+                <div class="gs-card-header-actions">
+                    @HeaderActions
+                </div>
+            }
+        </div>
+    }
+    
+    <div class="gs-card-body">
+        @if (BodyContent != null)
+        {
+            @BodyContent
+        }
+        else
+        {
+            @ChildContent
+        }
+    </div>
+    
+    @if (FooterContent != null)
+    {
+        <div class="gs-card-footer">
+            @FooterContent
+        </div>
+    }
+</RadzenCard>
+
+@code {
+    /// <summary>
+    /// Card title (simple text)
+    /// </summary>
+    [Parameter] public string? Title { get; set; }
+    
+    /// <summary>
+    /// Show header section
+    /// </summary>
+    [Parameter] public bool ShowHeader { get; set; } = true;
+    
+    /// <summary>
+    /// Custom header content
+    /// </summary>
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    
+    /// <summary>
+    /// Header action buttons
+    /// </summary>
+    [Parameter] public RenderFragment? HeaderActions { get; set; }
+    
+    /// <summary>
+    /// Main body content
+    /// </summary>
+    [Parameter] public RenderFragment? BodyContent { get; set; }
+    
+    /// <summary>
+    /// Default child content (used if BodyContent is null)
+    /// </summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    
+    /// <summary>
+    /// Footer content
+    /// </summary>
+    [Parameter] public RenderFragment? FooterContent { get; set; }
+    
+    /// <summary>
+    /// Additional CSS classes
+    /// </summary>
+    [Parameter] public string? CssClass { get; set; }
+}

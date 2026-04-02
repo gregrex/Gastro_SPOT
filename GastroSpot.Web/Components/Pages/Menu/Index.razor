@@ -1,0 +1,147 @@
+@page "/restaurants/{RestaurantId:int}/menu"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IMenuItemService MenuItemService
+@inject IRestaurantService RestaurantService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<PageTitle>Menu - GASTRO-SPOT</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="/restaurants/@RestaurantId" class="text-decoration-none">← Back to Restaurant</a>
+        <h1 class="mb-1 mt-2">Menu @(_restaurant is not null ? $"— {_restaurant.Name}" : string.Empty)</h1>
+        <p class="text-muted mb-0">Manage menu items for this restaurant</p>
+    </div>
+    <RadzenButton Text="Add Item" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/new"))" />
+</div>
+
+<div class="card p-3 mb-3">
+    <input class="form-control gs-search-input" placeholder="Search menu items..."
+           @bind="_searchTerm" @bind:event="oninput" @onkeyup="OnSearch" />
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-2" />
+}
+
+@if (!_loading && _items.Count == 0)
+{
+    <div class="text-center py-5 text-muted">
+        <span class="material-icons" style="font-size:3rem;">menu_book</span>
+        <p class="mt-2">Nie znaleziono pozycji menu.</p>
+        <RadzenButton Text="Dodaj pierwszą pozycję" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/new"))" />
+    </div>
+}
+else
+{
+    <RadzenDataGrid Data="@_items" TItem="MenuItem" AllowPaging="true" PageSize="15"
+                    AllowSorting="true" class="rz-grid-table">
+        <Columns>
+            <RadzenDataGridColumn TItem="MenuItem" Property="Name" Title="Nazwa" />
+            <RadzenDataGridColumn TItem="MenuItem" Property="Category" Title="Kategoria">
+                <Template Context="m">@GetCategoryLabel(m.Category)</Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="MenuItem" Property="Price" Title="Cena" FormatString="{0:C2}" />
+            <RadzenDataGridColumn TItem="MenuItem" Property="PreparationTime" Title="Czas (min)" />
+            <RadzenDataGridColumn TItem="MenuItem" Property="IsAvailable" Title="Dostępność">
+                <Template Context="m">
+                    @if (m.IsAvailable)
+                    {
+                        <span class="badge bg-success">Dostępna</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Niedostępna</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="MenuItem" Title="Dieta" Sortable="false">
+                <Template Context="m">
+                    @if (m.IsVegetarian) { <span class="badge bg-success me-1" title="Wegetariańskie">V</span> }
+                    @if (m.IsVegan) { <span class="badge bg-info me-1" title="Wegańskie">VG</span> }
+                    @if (m.IsGlutenFree) { <span class="badge bg-warning" title="Bez glutenu">GF</span> }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="MenuItem" Title="Akcje" Sortable="false">
+                <Template Context="m">
+                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/{m.Id}/edit"))"
+                                  class="me-1" title="Edit" />
+                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                  Click="@(async () => await DeleteAsync(m))" title="Delete" />
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
+
+@code {
+    [Parameter] public int RestaurantId { get; set; }
+
+    private bool _loading = true;
+    private List<MenuItem> _items = new();
+    private Restaurant? _restaurant;
+    private string _searchTerm = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _restaurant = await RestaurantService.GetByIdAsync(RestaurantId);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _items = await MenuItemService.GetByRestaurantIdAsync(RestaurantId);
+        _loading = false;
+    }
+
+    private async Task OnSearch()
+    {
+        if (string.IsNullOrWhiteSpace(_searchTerm))
+            await LoadAsync();
+        else
+            _items = await MenuItemService.SearchAsync(RestaurantId, _searchTerm);
+    }
+
+    private async Task DeleteAsync(MenuItem item)
+    {
+        var confirmed = await DialogService.Confirm(
+            $"Usunąć '{item.Name}'?",
+            "Potwierdź usunięcie",
+            new ConfirmOptions { OkButtonText = "Usuń", CancelButtonText = "Anuluj" });
+
+        if (confirmed == true)
+        {
+            await MenuItemService.DeleteAsync(item.Id);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Usunięto",
+                Detail = $"'{item.Name}' zostało usunięte.",
+                Duration = 3000
+            });
+            await LoadAsync();
+        }
+    }
+
+    private static string GetCategoryLabel(MenuCategory c) => c switch
+    {
+        MenuCategory.Starter  => "Przystawka",
+        MenuCategory.Main     => "Danie główne",
+        MenuCategory.Dessert  => "Deser",
+        MenuCategory.Beverage => "Napój",
+        MenuCategory.Side     => "Dodatek",
+        MenuCategory.Special  => "Specjalność",
+        _ => c.ToString()
+    };
+}

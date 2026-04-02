@@ -1,0 +1,202 @@
+@page "/settings"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject NotificationService NotificationService
+@inject IJSRuntime JS
+
+<PageTitle>Ustawienia - GASTRO-SPOT</PageTitle>
+
+<h1>Ustawienia</h1>
+<p class="text-muted mb-4">Konfiguracja aplikacji i preferencje.</p>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-4" />
+}
+else
+{
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h2 class="h5 mb-3">Ustawienia ogólne</h2>
+            <RadzenFormField Text="Nazwa aplikacji" class="w-100 mb-3">
+                <RadzenTextBox @bind-Value="@_appName" class="w-100" />
+            </RadzenFormField>
+            <RadzenFormField Text="Waluta" class="w-100 mb-3">
+                <RadzenDropDown @bind-Value="@_currency" Data="@_currencies" class="w-100" />
+            </RadzenFormField>
+            <RadzenFormField Text="Strefa czasowa" class="w-100 mb-3">
+                <RadzenDropDown @bind-Value="@_timezone" Data="@_timezones" class="w-100" />
+            </RadzenFormField>
+            <RadzenFormField Text="Język interfejsu" class="w-100 mb-3">
+                <RadzenDropDown @bind-Value="@_language" Data="@_languages" class="w-100" />
+            </RadzenFormField>
+            <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveGeneral" />
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h2 class="h5 mb-3">Ustawienia powiadomień</h2>
+            <div class="mb-3">
+                <RadzenCheckBox @bind-Value="@_emailNotifications" Name="emailNotif" />
+                <RadzenLabel Text="Powiadomienia e-mail" Component="emailNotif" class="ms-2" />
+            </div>
+            <div class="mb-3">
+                <RadzenCheckBox @bind-Value="@_smsNotifications" Name="smsNotif" />
+                <RadzenLabel Text="Powiadomienia SMS" Component="smsNotif" class="ms-2" />
+            </div>
+            <div class="mb-3">
+                <RadzenCheckBox @bind-Value="@_newOrderAlert" Name="newOrderAlert" />
+                <RadzenLabel Text="Alert o nowym zamówieniu" Component="newOrderAlert" class="ms-2" />
+            </div>
+            <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveNotifications" />
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h2 class="h5 mb-3">Wyświetlanie</h2>
+            <div class="mb-3">
+                <RadzenCheckBox @bind-Value="@_darkMode" Name="darkMode" />
+                <RadzenLabel Text="Tryb ciemny" Component="darkMode" class="ms-2" />
+            </div>
+            <RadzenFormField Text="Rekordów na stronę" class="w-100 mb-3">
+                <RadzenNumeric @bind-Value="@_itemsPerPage" Min="5" Max="100" class="w-100" />
+            </RadzenFormField>
+            <RadzenFormField Text="Domyślny typ zamówienia" class="w-100 mb-3">
+                <RadzenDropDown @bind-Value="@_defaultOrderType" Data="@_orderTypes" class="w-100" />
+            </RadzenFormField>
+            <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveDisplay" />
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h2 class="h5 mb-3">Informacje</h2>
+            <dl class="row small text-muted mb-0">
+                <dt class="col-sm-5">Wersja</dt><dd class="col-sm-7">1.2.1</dd>
+                <dt class="col-sm-5">Framework</dt><dd class="col-sm-7">.NET 10 / Blazor Server</dd>
+            </dl>
+            <hr />
+            <RadzenButton Text="Resetuj ustawienia" Icon="restore" ButtonStyle="ButtonStyle.Danger"
+                          Variant="Variant.Outlined" Click="@ResetSettings" />
+        </div>
+    </div>
+</div>
+}
+
+@code {
+    private bool _loading = true;
+
+    private string _appName = "GASTRO-SPOT";
+    private string _currency = "PLN";
+    private string _timezone = "Europe/Warsaw";
+    private string _language = "pl";
+    private bool _emailNotifications = true;
+    private bool _smsNotifications = false;
+    private bool _newOrderAlert = true;
+    private bool _darkMode = true;
+    private int _itemsPerPage = 15;
+    private string _defaultOrderType = "DineIn";
+
+    private readonly string[] _currencies = ["PLN", "EUR", "USD", "GBP"];
+    private readonly string[] _timezones = ["Europe/Warsaw", "Europe/London", "America/New_York", "UTC"];
+    private readonly string[] _languages = ["pl", "en", "de", "fr"];
+    private readonly string[] _orderTypes = ["DineIn", "TakeAway", "Delivery"];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadSettingsAsync();
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private async Task LoadSettingsAsync()
+    {
+        _appName            = await GetAsync("gs_appName",            _appName);
+        _currency           = await GetAsync("gs_currency",           _currency);
+        _timezone           = await GetAsync("gs_timezone",           _timezone);
+        _language           = await GetAsync("gs_language",           _language);
+        _emailNotifications = await GetBoolAsync("gs_emailNotif",     _emailNotifications);
+        _smsNotifications   = await GetBoolAsync("gs_smsNotif",       _smsNotifications);
+        _newOrderAlert      = await GetBoolAsync("gs_newOrderAlert",  _newOrderAlert);
+        _darkMode           = await GetBoolAsync("gs_darkMode",       _darkMode);
+        _itemsPerPage       = await GetIntAsync("gs_itemsPerPage",    _itemsPerPage);
+        _defaultOrderType   = await GetAsync("gs_defaultOrderType",   _defaultOrderType);
+    }
+
+    private async Task SaveGeneral()
+    {
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_appName",  _appName);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_currency", _currency);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_timezone", _timezone);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_language", _language);
+        Notify("Ustawienia ogólne zapisane.");
+    }
+
+    private async Task SaveNotifications()
+    {
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_emailNotif",    _emailNotifications.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_smsNotif",      _smsNotifications.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_newOrderAlert", _newOrderAlert.ToString());
+        Notify("Ustawienia powiadomień zapisane.");
+    }
+
+    private async Task SaveDisplay()
+    {
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_darkMode",         _darkMode.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_itemsPerPage",     _itemsPerPage.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_defaultOrderType", _defaultOrderType);
+        Notify("Ustawienia wyświetlania zapisane.");
+    }
+
+    private async Task ResetSettings()
+    {
+        foreach (var key in new[] { "gs_appName","gs_currency","gs_timezone","gs_language",
+            "gs_emailNotif","gs_smsNotif","gs_newOrderAlert","gs_darkMode","gs_itemsPerPage","gs_defaultOrderType" })
+            await JS.InvokeVoidAsync("localStorage.removeItem", key);
+
+        _appName = "GASTRO-SPOT"; _currency = "PLN"; _timezone = "Europe/Warsaw";
+        _language = "pl"; _emailNotifications = true; _smsNotifications = false;
+        _newOrderAlert = true; _darkMode = true; _itemsPerPage = 15; _defaultOrderType = "DineIn";
+
+        NotificationService.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Warning,
+            Summary = "Zresetowano",
+            Detail = "Ustawienia zostały przywrócone do domyślnych.",
+            Duration = 4000
+        });
+    }
+
+    private void Notify(string detail) =>
+        NotificationService.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Success,
+            Summary = "Zapisano",
+            Detail = detail,
+            Duration = 3000
+        });
+
+    private async Task<string> GetAsync(string key, string fallback)
+    {
+        var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
+        return string.IsNullOrEmpty(v) ? fallback : v;
+    }
+
+    private async Task<bool> GetBoolAsync(string key, bool fallback)
+    {
+        var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
+        return string.IsNullOrEmpty(v) ? fallback : bool.Parse(v);
+    }
+
+    private async Task<int> GetIntAsync(string key, int fallback)
+    {
+        var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
+        return int.TryParse(v, out var r) ? r : fallback;
+    }
+}
+

@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<div class="@($"gs-state-loading {CssClass}")">
+    <RadzenProgressBarCircular ProgressBarStyle="ProgressBarStyle.Primary" 
+                               Value="100" 
+                               ShowValue="false" 
+                               Mode="ProgressBarMode.Indeterminate" />
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <p>@Message</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Message { get; set; } = "Loading...";
+    [Parameter] public string? CssClass { get; set; }
+}

@@ -1,0 +1,120 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@typeparam TItem where TItem : notnull
+
+<div class="gs-list-page">
+    <div class="gs-list-toolbar">
+        <RadzenTextBox Placeholder="@SearchPlaceholder" 
+                      Icon="search" 
+                      Value="@SearchTerm"
+                      ValueChanged="@OnSearchChanged"
+                      Style="flex: 1; max-width: 400px;" />
+        
+        @if (ShowFilters)
+        {
+            <RadzenButton Icon="filter_list" 
+                         Text="Filters" 
+                         ButtonStyle="ButtonStyle.Light"
+                         Variant="Variant.Outlined"
+                         Click="@OnShowFilters" />
+        }
+        
+        @if (ShowSort)
+        {
+            <RadzenButton Icon="sort" 
+                         Text="Sort" 
+                         ButtonStyle="ButtonStyle.Light"
+                         Variant="Variant.Outlined"
+                         Click="@OnShowSort" />
+        }
+        
+        @if (ToolbarActions != null)
+        {
+            @ToolbarActions
+        }
+        
+        @if (ShowAddNew)
+        {
+            <RadzenButton Icon="add" 
+                         Text="@AddNewText" 
+                         ButtonStyle="ButtonStyle.Primary" 
+                         Click="@OnAddNew" />
+        }
+    </div>
+    
+    @if (IsLoading)
+    {
+        <GSLoadingState Message="@LoadingMessage" />
+    }
+    else if (HasError)
+    {
+        <GSErrorState Title="@ErrorTitle"
+                     Message="@ErrorMessage"
+                     Details="@ErrorDetails"
+                     OnRetry="@OnRetry" />
+    }
+    else if (Items == null || !Items.Any())
+    {
+        <GSEmptyState Title="@EmptyTitle"
+                     Message="@EmptyMessage"
+                     ActionText="@AddNewText"
+                     ShowAction="@ShowAddNew"
+                     OnAction="@OnAddNew" />
+    }
+    else
+    {
+        <RadzenDataGrid Data="@Items" 
+                       TItem="TItem"
+                       AllowPaging="@AllowPaging"
+                       AllowSorting="@AllowSorting"
+                       AllowFiltering="@AllowFiltering"
+                       PageSize="@PageSize"
+                       PagerHorizontalAlign="HorizontalAlign.Center"
+                       RowClick="@HandleRowClick">
+            <Columns>
+                @GridColumns
+            </Columns>
+        </RadzenDataGrid>
+    }
+</div>
+
+@code {
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public bool HasError { get; set; }
+    [Parameter] public string? ErrorTitle { get; set; } = "Error loading data";
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public string? ErrorDetails { get; set; }
+    [Parameter] public string? LoadingMessage { get; set; } = "Loading...";
+    [Parameter] public string? EmptyTitle { get; set; } = "No items found";
+    [Parameter] public string? EmptyMessage { get; set; }
+    [Parameter] public string? SearchPlaceholder { get; set; } = "Search...";
+    [Parameter] public string SearchTerm { get; set; } = "";
+    [Parameter] public EventCallback<string> SearchTermChanged { get; set; }
+    [Parameter] public bool ShowFilters { get; set; } = true;
+    [Parameter] public bool ShowSort { get; set; } = true;
+    [Parameter] public bool ShowAddNew { get; set; } = true;
+    [Parameter] public string AddNewText { get; set; } = "Add New";
+    [Parameter] public EventCallback OnAddNew { get; set; }
+    [Parameter] public EventCallback OnShowFilters { get; set; }
+    [Parameter] public EventCallback OnShowSort { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
+    [Parameter] public RenderFragment? ToolbarActions { get; set; }
+    [Parameter] public RenderFragment? GridColumns { get; set; }
+    [Parameter] public bool AllowPaging { get; set; } = true;
+    [Parameter] public bool AllowSorting { get; set; } = true;
+    [Parameter] public bool AllowFiltering { get; set; } = false;
+    [Parameter] public int PageSize { get; set; } = 20;
+    
+    private async Task OnSearchChanged(string value)
+    {
+        await SearchTermChanged.InvokeAsync(value);
+    }
+    
+    private async Task HandleRowClick(DataGridRowMouseEventArgs<TItem> args)
+    {
+        await OnRowClick.InvokeAsync(args.Data);
+    }
+}

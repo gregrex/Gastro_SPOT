@@ -1,0 +1,333 @@
+/* GASTRO-SPOT Theme - Material3 Dark */
+/* Radzen Blazor Component Overrides */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+/* Override Radzen default theme with Material3 Dark */
+.rz-dark-theme,
+[data-theme="dark"] {
+    /* Primary */
+    --rz-primary: #BB86FC;
+    --rz-primary-light: #E1BEE7;
+    --rz-primary-lighter: #F3E5F5;
+    --rz-primary-dark: #7B1FA2;
+    --rz-primary-darker: #4A148C;
+    
+    /* Secondary */
+    --rz-secondary: #03DAC6;
+    --rz-secondary-light: #70F4E8;
+    --rz-secondary-lighter: #A7FFEB;
+    --rz-secondary-dark: #018786;
+    --rz-secondary-darker: #005048;
+    
+    /* Success */
+    --rz-success: #4CAF50;
+    --rz-success-light: #81C784;
+    --rz-success-lighter: #C8E6C9;
+    --rz-success-dark: #388E3C;
+    --rz-success-darker: #1B5E20;
+    
+    /* Info */
+    --rz-info: #2196F3;
+    --rz-info-light: #64B5F6;
+    --rz-info-lighter: #BBDEFB;
+    --rz-info-dark: #1976D2;
+    --rz-info-darker: #0D47A1;
+    
+    /* Warning */
+    --rz-warning: #FF9800;
+    --rz-warning-light: #FFB74D;
+    --rz-warning-lighter: #FFE0B2;
+    --rz-warning-dark: #F57C00;
+    --rz-warning-darker: #E65100;
+    
+    /* Danger/Error */
+    --rz-danger: #CF6679;
+    --rz-danger-light: #E57373;
+    --rz-danger-lighter: #FFCDD2;
+    --rz-danger-dark: #D32F2F;
+    --rz-danger-darker: #93000A;
+    
+    /* Base colors */
+    --rz-base-50: #FAFAFA;
+    --rz-base-100: #F5F5F5;
+    --rz-base-200: #EEEEEE;
+    --rz-base-300: #E0E0E0;
+    --rz-base-400: #BDBDBD;
+    --rz-base-500: #9E9E9E;
+    --rz-base-600: #757575;
+    --rz-base-700: #616161;
+    --rz-base-800: #424242;
+    --rz-base-900: #212121;
+    
+    /* Text colors */
+    --rz-text-color: #E6E1E5;
+    --rz-text-secondary-color: #C7C5CA;
+    --rz-text-disabled-color: #938F94;
+    --rz-text-contrast-color: #000000;
+    
+    /* Background colors */
+    --rz-body-background-color: #121212;
+    --rz-content-background-color: #1E1E1E;
+    --rz-background-color: #1E1E1E;
+    
+    /* Surface colors */
+    --rz-surface-background-color: #282828;
+    --rz-surface-hover-background-color: #323232;
+    --rz-surface-selected-background-color: #3D3D3D;
+    
+    /* Border colors */
+    --rz-border-color: #49454E;
+    --rz-border-disabled-color: #2B2B2B;
+    
+    /* Series colors (for charts) */
+    --rz-series-1: #BB86FC;
+    --rz-series-2: #03DAC6;
+    --rz-series-3: #4CAF50;
+    --rz-series-4: #FF9800;
+    --rz-series-5: #2196F3;
+    --rz-series-6: #EFB8C8;
+    --rz-series-7: #FFD700;
+    --rz-series-8: #FF6B6B;
+    
+    /* Grid */
+    --rz-grid-cell-padding: 16px;
+    --rz-grid-header-background-color: #2B2B2B;
+    
+    /* Shadows */
+    --rz-shadow-1: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+    --rz-shadow-2: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    --rz-shadow-3: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+    --rz-shadow-4: 0 2px 3px 0 rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15);
+    --rz-shadow-5: 0 4px 4px 0 rgba(0, 0, 0, 0.3), 0 8px 12px 6px rgba(0, 0, 0, 0.15);
+    
+    /* Border radius */
+    --rz-border-radius: 8px;
+    --rz-border-radius-sm: 4px;
+    --rz-border-radius-lg: 12px;
+    
+    /* Font */
+    --rz-font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --rz-font-size: 16px;
+}
+
+/* Component-specific overrides */
+
+/* Buttons */
+.rz-button {
+    font-family: var(--rz-font-family);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border-radius: var(--rz-border-radius);
+    transition: all 250ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.rz-button-md {
+    padding: 10px 24px;
+    font-size: 14px;
+}
+
+.rz-button:focus-visible {
+    outline: 2px solid var(--rz-primary);
+    outline-offset: 2px;
+}
+
+/* Cards */
+.rz-card {
+    background-color: var(--rz-surface-background-color);
+    border-radius: var(--rz-border-radius-lg);
+    box-shadow: var(--rz-shadow-1);
+}
+
+.rz-card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--rz-border-color);
+    padding: 16px 24px;
+}
+
+.rz-card-body {
+    padding: 24px;
+}
+
+/* DataGrid */
+.rz-datatable {
+    background-color: var(--rz-content-background-color);
+    border-radius: var(--rz-border-radius);
+    overflow: hidden;
+}
+
+.rz-datatable-header {
+    background-color: var(--rz-grid-header-background-color);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.rz-datatable-data tr:hover {
+    background-color: var(--rz-surface-hover-background-color);
+    cursor: pointer;
+}
+
+.rz-datatable-data tr.rz-state-selected {
+    background-color: var(--rz-surface-selected-background-color);
+}
+
+/* Forms */
+.rz-textbox,
+.rz-dropdown,
+.rz-numeric,
+.rz-datepicker {
+    border-radius: var(--rz-border-radius);
+    border: 1px solid var(--rz-border-color);
+    background-color: var(--rz-surface-background-color);
+    color: var(--rz-text-color);
+    transition: all 250ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.rz-textbox:focus,
+.rz-dropdown:focus,
+.rz-numeric:focus {
+    outline: 2px solid var(--rz-primary);
+    outline-offset: 0;
+    border-color: transparent;
+}
+
+.rz-textbox::placeholder {
+    color: var(--rz-text-disabled-color);
+}
+
+/* Labels */
+.rz-label {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--rz-text-color);
+}
+
+/* Dialogs */
+.rz-dialog {
+    background-color: var(--rz-surface-background-color);
+    border-radius: var(--rz-border-radius-lg);
+    box-shadow: var(--rz-shadow-5);
+}
+
+.rz-dialog-title {
+    font-size: 20px;
+    font-weight: 500;
+    padding: 24px;
+    border-bottom: 1px solid var(--rz-border-color);
+}
+
+.rz-dialog-content {
+    padding: 24px;
+}
+
+.rz-dialog-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--rz-border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Alerts */
+.rz-alert {
+    border-radius: var(--rz-border-radius);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+/* Badges */
+.rz-badge {
+    border-radius: var(--rz-border-radius-sm);
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Panel Menu (Sidebar) */
+.rz-panel-menu {
+    background-color: var(--rz-surface-background-color);
+}
+
+.rz-panel-menu-item {
+    transition: background-color 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.rz-panel-menu-item:hover {
+    background-color: var(--rz-surface-hover-background-color);
+}
+
+.rz-panel-menu-item.rz-state-active {
+    background-color: var(--rz-surface-selected-background-color);
+    border-left: 3px solid var(--rz-primary);
+}
+
+/* Progress */
+.rz-progressbar {
+    background-color: var(--rz-surface-background-color);
+    border-radius: var(--rz-border-radius-full);
+}
+
+.rz-progressbar-value {
+    background-color: var(--rz-primary);
+}
+
+/* Tabs */
+.rz-tabview-nav {
+    border-bottom: 2px solid var(--rz-border-color);
+}
+
+.rz-tabview-nav-link {
+    border-bottom: 2px solid transparent;
+    transition: border-color 250ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.rz-tabview-nav-link:hover {
+    border-bottom-color: var(--rz-primary-light);
+}
+
+.rz-tabview-nav-link.rz-state-active {
+    border-bottom-color: var(--rz-primary);
+    font-weight: 500;
+}
+
+/* Tooltips */
+.rz-tooltip {
+    background-color: var(--rz-base-700);
+    color: var(--rz-text-color);
+    border-radius: var(--rz-border-radius);
+    box-shadow: var(--rz-shadow-3);
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+/* Accessibility improvements */
+*:focus-visible {
+    outline: 2px solid var(--rz-primary);
+    outline-offset: 2px;
+}
+
+/* Remove outline for mouse users */
+*:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --rz-border-color: #FFFFFF;
+        --rz-text-color: #FFFFFF;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

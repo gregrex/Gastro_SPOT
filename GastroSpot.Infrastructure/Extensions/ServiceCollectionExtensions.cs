@@ -1,0 +1,277 @@
+using GastroSpot.Infrastructure.Data;
+using GastroSpot.Infrastructure.Services;
+using GastroSpot.Shared.Models;
+using GastroSpot.Shared.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace GastroSpot.Infrastructure.Extensions;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+
+        if (!string.IsNullOrWhiteSpace(connectionString))
+        {
+            // PostgreSQL mode (production / docker)
+            services.AddDbContextFactory<ApplicationDbContext>(options =>
+                options.UseNpgsql(connectionString, npgsql =>
+                    npgsql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(15), errorCodesToAdd: null)));
+        }
+        else
+        {
+            // SQLite fallback for local dev without a running PostgreSQL
+            var dbPath = Path.Combine(Path.GetTempPath(), "gastrospot-dev.db");
+            services.AddDbContextFactory<ApplicationDbContext>(options =>
+                options.UseSqlite($"Data Source={dbPath}"));
+        }
+
+        // Also register ApplicationDbContext so migrations tooling + scoped usage works
+        services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
+
+        services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+        {
+            // Polityka haseł — silniejsza w produkcji
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            options.Password.RequiredLength = isProduction ? 12 : 8;
+            options.Password.RequireDigit = true;
+            options.Password.RequireUppercase = isProduction;
+            options.Password.RequireNonAlphanumeric = isProduction;
+            options.Password.RequireLowercase = true;
+            options.User.RequireUniqueEmail = true;
+            options.SignIn.RequireConfirmedAccount = false;
+            // Blokada konta po 5 nieudanych próbach logowania (ochrona przed brute-force)
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.AllowedForNewUsers = true;
+        })
+        .AddEntityFrameworkStores<ApplicationDbContext>()
+        .AddDefaultTokenProviders();
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.LoginPath = "/login";
+            options.LogoutPath = "/logout";
+            options.AccessDeniedPath = "/access-denied";
+            options.SlidingExpiration = true;
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        });
+
+        // Register EF Core service implementations
+        services.AddScoped<IRestaurantService, EfRestaurantService>();
+        services.AddScoped<IMenuItemService, EfMenuItemService>();
+        services.AddScoped<IOrderService, EfOrderService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Applies pending migrations and seeds initial data (admin user, roles).
+    /// Call this during app startup after building the host.
+    /// </summary>
+    public static async Task InitializeDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+        await db.Database.MigrateAsync();
+
+        await SeedRolesAsync(roleManager);
+        await SeedAdminUserAsync(userManager, services.GetRequiredService<IConfiguration>());
+        await SeedDemoUsersAsync(userManager);
+        await SeedExtendedDemoDataAsync(db);
+    }
+
+    /// <summary>
+    /// Seeds extended demo data at runtime (orders with realistic dates relative to now).
+    /// Skipped if orders beyond the EF-model seed already exist.
+    /// </summary>
+    private static async Task SeedExtendedDemoDataAsync(ApplicationDbContext db)
+    {
+        // Only seed extra demo orders if we still have the original 5 seed orders
+        if (await db.Orders.CountAsync() > 5) return;
+
+        var now = DateTime.UtcNow;
+        var rand = new Random(42);
+
+        string[] customers = [
+            "Karolina Wójcik", "Marek Lewandowski", "Zofia Kamińska", "Bartosz Nowicki",
+            "Agnieszka Dąbrowska", "Paweł Mazur", "Natalia Kowalczyk", "Łukasz Wiśniewski",
+            "Monika Piotrowska", "Rafał Szymański", "Ewa Wojciechowska", "Grzegorz Krawczyk",
+            "Aleksandra Grabowska", "Michał Zając", "Katarzyna Pawlak", "Jakub Michalski"
+        ];
+        string[] phones = [
+            "+48 601 234 567", "+48 602 345 678", "+48 603 456 789", "+48 604 567 890",
+            "+48 605 678 901", "+48 606 789 012", "+48 607 890 123", "+48 608 901 234"
+        ];
+        string[] deliveryAddresses = [
+            "ul. Marszałkowska 10, Warszawa", "ul. Floriańska 5, Kraków",
+            "ul. Długa 22, Gdańsk", "ul. Piotrkowska 100, Łódź",
+            "ul. Świdnicka 30, Wrocław"
+        ];
+
+        // Menu items: restaurant 1 = ids 1-3, restaurant 2 = ids 4-5, restaurant 3 = ids 6-7
+        var menuByRestaurant = new Dictionary<int, (int[] ids, decimal[] prices)>
+        {
+            [1] = ([1, 2, 3], [32m, 28m, 18m]),
+            [2] = ([4, 5],    [42m, 38m]),
+            [3] = ([6, 7],    [34m, 22m]),
+        };
+
+        var statuses = new[]
+        {
+            OrderStatus.Completed, OrderStatus.Completed, OrderStatus.Completed,
+            OrderStatus.Delivered, OrderStatus.Delivered,
+            OrderStatus.Cancelled,
+            OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Preparing, OrderStatus.Ready
+        };
+        var types = new[] { OrderType.DineIn, OrderType.TakeAway, OrderType.Delivery };
+
+        var newOrders = new List<Order>();
+        var newItems = new List<OrderItem>();
+
+        int nextOrderId = 6;
+        int nextItemId  = 10;
+
+        // 30 days of history + today
+        for (int daysBack = 30; daysBack >= 0; daysBack--)
+        {
+            // 2-6 orders per day
+            int ordersToday = rand.Next(2, 7);
+            for (int i = 0; i < ordersToday; i++)
+            {
+                int restaurantId = rand.Next(1, 4);
+                var (menuIds, menuPrices) = menuByRestaurant[restaurantId];
+
+                var status = daysBack > 0
+                    ? statuses[rand.Next(statuses.Length - 4)] // mostly historic = completed/delivered
+                    : statuses[rand.Next(statuses.Length)];    // today = mix of all
+
+                var type = types[rand.Next(types.Length)];
+
+                var orderDate = now.Date
+                    .AddDays(-daysBack)
+                    .AddHours(rand.Next(10, 22))
+                    .AddMinutes(rand.Next(0, 60));
+
+                var customerIdx = rand.Next(customers.Length);
+                var order = new Order
+                {
+                    Id             = nextOrderId++,
+                    RestaurantId   = restaurantId,
+                    CustomerName   = customers[customerIdx],
+                    CustomerPhone  = phones[customerIdx % phones.Length],
+                    CustomerEmail  = $"{customers[customerIdx].ToLower().Replace(" ", ".")}@example.pl",
+                    Status         = status,
+                    Type           = type,
+                    OrderDate      = orderDate,
+                    TableNumber    = type == OrderType.DineIn ? rand.Next(1, 16) : 0,
+                    DeliveryAddress = type == OrderType.Delivery
+                        ? deliveryAddresses[rand.Next(deliveryAddresses.Length)]
+                        : null,
+                };
+
+                // 1–3 items per order
+                decimal total = 0m;
+                int itemCount = rand.Next(1, 4);
+                for (int k = 0; k < itemCount; k++)
+                {
+                    int idx      = rand.Next(menuIds.Length);
+                    int menuId   = menuIds[idx];
+                    decimal price = menuPrices[idx];
+                    int qty       = rand.Next(1, 4);
+                    var oi = new OrderItem
+                    {
+                        Id         = nextItemId++,
+                        OrderId    = nextOrderId - 1,
+                        MenuItemId = menuId,
+                        Quantity   = qty,
+                        UnitPrice  = price,
+                        TotalPrice = price * qty,
+                    };
+                    total += oi.TotalPrice;
+                    newItems.Add(oi);
+                }
+                order.TotalAmount = total;
+                newOrders.Add(order);
+            }
+        }
+
+        await db.Orders.AddRangeAsync(newOrders);
+        await db.OrderItems.AddRangeAsync(newItems);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
+    {
+        foreach (var role in new[] { Roles.Admin, Roles.Manager, Roles.Staff })
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+                await roleManager.CreateAsync(new IdentityRole(role));
+        }
+    }
+
+    private static async Task SeedDemoUsersAsync(UserManager<ApplicationUser> userManager)
+    {
+        var demoUsers = new[]
+        {
+            (Email: "manager@gastrospot.local", Password: "Manager@1234",
+             First: "Anna",    Last: "Kowalska",  Role: Roles.Manager),
+            (Email: "staff@gastrospot.local",   Password: "Staff@1234",
+             First: "Tomasz",  Last: "Nowak",     Role: Roles.Staff),
+        };
+
+        foreach (var (email, password, first, last, role) in demoUsers)
+        {
+            if (await userManager.FindByEmailAsync(email) is null)
+            {
+                var user = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    FirstName = first,
+                    LastName = last,
+                    EmailConfirmed = true
+                };
+                var result = await userManager.CreateAsync(user, password);
+                if (result.Succeeded)
+                    await userManager.AddToRoleAsync(user, role);
+            }
+        }
+    }
+
+    private static async Task SeedAdminUserAsync(UserManager<ApplicationUser> userManager, IConfiguration configuration)
+    {
+        var adminEmail = configuration["Seed:AdminEmail"] ?? "admin@gastrospot.local";
+        var adminPassword = configuration["Seed:AdminPassword"] ?? "Admin@1234";
+
+        if (await userManager.FindByEmailAsync(adminEmail) is null)
+        {
+            var user = new ApplicationUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FirstName = "Admin",
+                LastName = "GastroSpot",
+                EmailConfirmed = true
+            };
+            var result = await userManager.CreateAsync(user, adminPassword);
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(user, Roles.Admin);
+        }
+    }
+}
+
+public static class Roles
+{
+    public const string Admin = "Admin";
+    public const string Manager = "Manager";
+    public const string Staff = "Staff";
+    public const string AdminOrManager = "Admin,Manager";
+}

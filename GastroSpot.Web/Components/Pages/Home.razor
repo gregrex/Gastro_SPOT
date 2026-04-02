@@ -1,0 +1,125 @@
+@page "/"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IRestaurantService RestaurantService
+@inject IOrderService OrderService
+@inject IMenuItemService MenuItemService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Dashboard - GASTRO-SPOT</PageTitle>
+
+<h1>Dashboard</h1>
+<p class="text-muted mb-4">Witaj w panelu zarządzania GASTRO-SPOT.</p>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-4" />
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/restaurants")'>
+                <div class="fs-2 fw-bold text-primary">@_restaurants.Count</div>
+                <div class="text-muted small">Restauracje</div>
+            </RadzenCard>
+        </div>
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/menu")'>
+                <div class="fs-2 fw-bold text-secondary">@_menuItemsCount</div>
+                <div class="text-muted small">Pozycje menu</div>
+            </RadzenCard>
+        </div>
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/orders")'>
+                <div class="fs-2 fw-bold text-success">@_activeOrders</div>
+                <div class="text-muted small">Aktywne zamówienia</div>
+            </RadzenCard>
+        </div>
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/reports")'>
+                <div class="fs-2 fw-bold text-info">@_todayRevenue.ToString("C2")</div>
+                <div class="text-muted small">Przychód dziś</div>
+            </RadzenCard>
+        </div>
+    </div>
+
+    @if (_pendingOrders > 0)
+    {
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-4" role="alert">
+            <RadzenIcon Icon="hourglass_empty" />
+            <span><strong>@_pendingOrders</strong> zamówień oczekuje na potwierdzenie.</span>
+            <a href="/orders" class="ms-auto btn btn-sm btn-warning">Pokaż</a>
+        </div>
+    }
+
+    <div class="d-flex gap-2 mb-4">
+        <RadzenButton Text="Dodaj restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+        <RadzenButton Text="Nowe zamówienie" Icon="receipt" ButtonStyle="ButtonStyle.Success"
+                      Click="@(() => NavigationManager.NavigateTo("/orders/new"))" />
+        <RadzenButton Text="Raporty" Icon="assessment" ButtonStyle="ButtonStyle.Info"
+                      Click="@(() => NavigationManager.NavigateTo("/reports"))" />
+    </div>
+
+    <RadzenCard>
+        <h2 class="h5 mb-3">Ostatnie zamówienia</h2>
+        @if (_recentOrders.Count == 0)
+        {
+            <div class="text-muted text-center py-4">Brak zamówień.</div>
+        }
+        else
+        {
+            <RadzenDataGrid Data="@_recentOrders" TItem="Order" AllowPaging="false" AllowSorting="false">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Order" Property="Id" Title="#" Width="60px" />
+                    <RadzenDataGridColumn TItem="Order" Property="CustomerName" Title="Klient" />
+                    <RadzenDataGridColumn TItem="Order" Property="Status" Title="Status">
+                        <Template Context="order">
+                            <span class="gs-status-badge badge">@order.Status</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" />
+                    <RadzenDataGridColumn TItem="Order" Property="OrderDate" Title="Data" FormatString="{0:g}" />
+                </Columns>
+            </RadzenDataGrid>
+        }
+    </RadzenCard>
+}
+
+@code {
+    private bool _loading = true;
+    private List<Restaurant> _restaurants = new();
+    private List<Order> _recentOrders = new();
+    private int _menuItemsCount;
+    private int _activeOrders;
+    private int _pendingOrders;
+    private decimal _todayRevenue;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var restaurantsTask = RestaurantService.GetAllAsync();
+        var ordersTask = OrderService.GetAllAsync();
+        var menuTask = MenuItemService.GetAllAsync();
+
+        await Task.WhenAll(restaurantsTask, ordersTask, menuTask);
+
+        _restaurants = restaurantsTask.Result;
+        _menuItemsCount = menuTask.Result.Count(m => m.IsAvailable);
+        var orders = ordersTask.Result;
+
+        _recentOrders = orders.Take(10).ToList();
+        _activeOrders = orders.Count(o =>
+            o.Status == OrderStatus.Preparing ||
+            o.Status == OrderStatus.Confirmed ||
+            o.Status == OrderStatus.Ready);
+        _pendingOrders = orders.Count(o => o.Status == OrderStatus.Pending);
+        _todayRevenue = orders
+            .Where(o => o.OrderDate.Date == DateTime.Today && o.Status != OrderStatus.Cancelled)
+            .Sum(o => o.TotalAmount);
+        _loading = false;
+    }
+}

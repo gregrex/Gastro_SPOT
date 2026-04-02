@@ -1,0 +1,69 @@
+﻿@inherits LayoutComponentBase
+@using Radzen.Blazor
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NotificationService NotificationService
+@inject NavigationManager NavigationManager
+
+<div class="gs-app-shell" data-theme="dark" data-font="md" data-density="comfortable">
+    <!-- Topbar -->
+    <header class="gs-topbar">
+        <div class="gs-logo">GASTRO-SPOT</div>
+        <div class="gs-topbar-actions">
+            <RadzenButton Icon="notifications" ButtonStyle="ButtonStyle.Light" Variant="Variant.Text" />
+            <AuthorizeView>
+                <Authorized>
+                    <span class="gs-topbar-user text-muted small me-1">@context.User.Identity?.Name</span>
+                    <RadzenButton Icon="logout" ButtonStyle="ButtonStyle.Light" Variant="Variant.Text"
+                                  Click="@(() => NavigationManager.NavigateTo("/logout"))"
+                                  title="@($"Wyloguj ({context.User.Identity?.Name})")" />
+                </Authorized>
+                <NotAuthorized>
+                    <RadzenButton Icon="login" ButtonStyle="ButtonStyle.Light" Variant="Variant.Text"
+                                  Click="@(() => NavigationManager.NavigateTo("/login"))"
+                                  title="Zaloguj się" />
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </header>
+    
+    <!-- Sidebar -->
+    <aside class="gs-sidebar">
+        <NavMenu />
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="gs-main">
+        @Body
+    </main>
+</div>
+
+<RadzenNotification />
+<RadzenDialog />
+<RadzenContextMenu />
+<RadzenTooltip />
+
+@if (_circuitReady)
+{
+    <div id="blazor-circuit-ready" style="display:none;" aria-hidden="true"></div>
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    <div class="gs-state-error">
+        <RadzenIcon Icon="error" />
+        <h3>An unhandled error has occurred.</h3>
+        <RadzenButton Text="Reload" Icon="refresh" Click="@(() => NavigationManager.NavigateTo(NavigationManager.Uri, true))" />
+    </div>
+</div>
+
+@code {
+    private bool _circuitReady = false;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && !_circuitReady)
+        {
+            _circuitReady = true;
+            StateHasChanged();
+        }
+    }
+}

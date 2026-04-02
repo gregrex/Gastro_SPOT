@@ -1,0 +1,133 @@
+@page "/menu"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IMenuItemService MenuItemService
+@inject IRestaurantService RestaurantService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Menu - GASTRO-SPOT</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">Menu</h1>
+        <p class="text-muted mb-0">Przeglądaj i zarządzaj pozycjami menu wszystkich restauracji</p>
+    </div>
+</div>
+
+<div class="card p-3 mb-4">
+    <input class="form-control gs-search-input" placeholder="Szukaj pozycji menu…"
+           @bind="_searchTerm" @bind:event="oninput" @onkeyup="ApplySearch" />
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else if (_filtered.Count == 0)
+{
+    <div class="text-center py-5 text-muted">
+        <span class="material-icons" style="font-size:3rem;">menu_book</span>
+        <p class="mt-2">Nie znaleziono pozycji menu.</p>
+    </div>
+}
+else
+{
+    @foreach (var group in _filtered.GroupBy(m => m.Restaurant?.Name ?? $"Restauracja #{m.RestaurantId}").OrderBy(g => g.Key))
+    {
+        var restaurantId = group.First().RestaurantId;
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-icons text-primary">restaurant</span>
+                    <h2 class="h5 mb-0">@group.Key</h2>
+                    <span class="badge bg-secondary">@group.Count() pozycji</span>
+                </div>
+                <RadzenButton Text="Zarządzaj menu" Icon="settings" ButtonStyle="ButtonStyle.Light"
+                              Size="ButtonSize.Small"
+                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{restaurantId}/menu"))" />
+            </div>
+            <div class="card-body p-0">
+                <RadzenDataGrid Data="@group.ToList()" TItem="MenuItem"
+                                AllowPaging="false" AllowSorting="true" class="rz-grid-table">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="MenuItem" Property="Name" Title="Nazwa" />
+                        <RadzenDataGridColumn TItem="MenuItem" Property="Category" Title="Kategoria">
+                            <Template Context="m">@GetCategoryLabel(m.Category)</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="MenuItem" Property="Price" Title="Cena" FormatString="{0:C2}" />
+                        <RadzenDataGridColumn TItem="MenuItem" Property="PreparationTime" Title="Czas (min)" />
+                        <RadzenDataGridColumn TItem="MenuItem" Property="IsAvailable" Title="Dostępność">
+                            <Template Context="m">
+                                @if (m.IsAvailable)
+                                {
+                                    <span class="badge bg-success">Dostępna</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Niedostępna</span>
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="MenuItem" Title="Dieta" Sortable="false">
+                            <Template Context="m">
+                                @if (m.IsVegetarian) { <span class="badge bg-success me-1" title="Wegetariańskie">V</span> }
+                                @if (m.IsVegan) { <span class="badge bg-info me-1" title="Wegańskie">VG</span> }
+                                @if (m.IsGlutenFree) { <span class="badge bg-warning" title="Bez glutenu">GF</span> }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="MenuItem" Title="Akcje" Sortable="false" Width="80px">
+                            <Template Context="m">
+                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{restaurantId}/menu/{m.Id}/edit"))"
+                                              title="Edytuj" />
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private bool _loading = true;
+    private List<MenuItem> _allItems = new();
+    private List<MenuItem> _filtered = new();
+    private string _searchTerm = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _allItems = await MenuItemService.GetAllAsync();
+        _filtered = _allItems;
+        _loading = false;
+    }
+
+    private void ApplySearch()
+    {
+        if (string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            _filtered = _allItems;
+            return;
+        }
+        var term = _searchTerm.Trim().ToLower();
+        _filtered = _allItems.Where(m =>
+            m.Name.ToLower().Contains(term) ||
+            (m.Description?.ToLower().Contains(term) ?? false) ||
+            (m.Restaurant?.Name.ToLower().Contains(term) ?? false) ||
+            m.Category.ToString().ToLower().Contains(term)).ToList();
+    }
+
+    private static string GetCategoryLabel(MenuCategory c) => c switch
+    {
+        MenuCategory.Starter => "Przystawka",
+        MenuCategory.Main => "Danie główne",
+        MenuCategory.Dessert => "Deser",
+        MenuCategory.Beverage => "Napój",
+        MenuCategory.Side => "Dodatek",
+        MenuCategory.Special => "Specjalność",
+        _ => c.ToString()
+    };
+}

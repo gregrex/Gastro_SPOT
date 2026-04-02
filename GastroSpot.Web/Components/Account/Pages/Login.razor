@@ -1,0 +1,122 @@
+@page "/login"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.ComponentModel.DataAnnotations
+@using GastroSpot.Infrastructure.Data
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+@inject IWebHostEnvironment Env
+
+<PageTitle>Logowanie – GASTRO-SPOT</PageTitle>
+
+<div class="gs-auth-container">
+    <div class="gs-auth-card">
+        <div class="gs-auth-header">
+            <div class="gs-logo" style="font-size: 1.5rem; margin-bottom: 8px;">GASTRO-SPOT</div>
+            <h2 style="margin: 0; font-size: 1.25rem;">Zaloguj się</h2>
+            <p style="margin: 4px 0 0; color: var(--gs-color-on-surface-variant, #aaa);">Wprowadź dane do logowania</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="gs-alert gs-alert-error" style="margin-bottom: 16px; padding: 12px; border-radius: 8px; background: rgba(211,47,47,0.15); border: 1px solid rgba(211,47,47,0.4); color: #ef5350;">
+                @errorMessage
+            </div>
+        }
+
+        <EditForm Model="Input" method="post" FormName="login">
+            <DataAnnotationsValidator />
+            <div class="gs-form-group">
+                <label class="gs-form-label" for="email">E-mail</label>
+                <InputText id="email" @bind-Value="Input.Email" class="rz-textbox rz-inputtext" autocomplete="email" placeholder="admin@gastrospot.local" style="width:100%" />
+                <ValidationMessage For="@(() => Input.Email)" class="gs-validation-message" />
+            </div>
+            <div class="gs-form-group">
+                <label class="gs-form-label" for="password">Hasło</label>
+                <InputText id="password" @bind-Value="Input.Password" type="password" class="rz-textbox rz-inputtext" autocomplete="current-password" style="width:100%" />
+                <ValidationMessage For="@(() => Input.Password)" class="gs-validation-message" />
+            </div>
+            <div class="gs-form-group" style="display:flex; align-items:center; gap:8px;">
+                <InputCheckbox id="remember" @bind-Value="Input.RememberMe" />
+                <label for="remember" class="gs-form-label" style="margin:0">Zapamiętaj mnie</label>
+            </div>
+            <button type="submit" class="rz-button rz-button-md rz-primary" style="width:100%; margin-top:8px; padding: 10px;">
+                Zaloguj się
+            </button>
+        </EditForm>
+
+        <div style="text-align:center; margin-top:16px; color: var(--gs-color-on-surface-variant, #aaa); font-size: 0.875rem;">
+            <a href="/register" style="color: var(--rz-primary, #ff6f00); text-decoration: none;">Utwórz konto</a>
+        </div>
+
+        @if (Env.IsDevelopment())
+        {
+            <div style="margin-top:16px; padding:12px; background:rgba(255,255,255,0.04); border-radius:8px; font-size:0.8125rem; color:var(--gs-color-on-surface-variant,#aaa);">
+                <strong style="color: inherit;">Demo (tylko dev):</strong> admin@gastrospot.local / Admin@1234
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+#pragma warning disable BL0008
+    private InputModel Input { get; set; } = new();
+#pragma warning restore BL0008
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // HttpContext is null during interactive rendering (circuit hydration) — safe to skip
+        if (HttpContext is null) return;
+
+        if (HttpContext.User.Identity?.IsAuthenticated == true)
+        {
+            NavigationManager.NavigateTo(ReturnUrl ?? "/");
+            return;
+        }
+
+        if (HttpMethods.IsPost(HttpContext.Request.Method))
+        {
+            var result = await SignInManager.PasswordSignInAsync(
+                Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+
+            if (result.Succeeded)
+            {
+                Logger.LogInformation("Użytkownik {Email} zalogował się.", Input.Email);
+                NavigationManager.NavigateTo(ReturnUrl ?? "/");
+            }
+            else if (result.IsLockedOut)
+            {
+                Logger.LogWarning("Konto {Email} zostało tymczasowo zablokowane po zbyt wielu nieudanych próbach.", Input.Email);
+                errorMessage = "Konto zostało tymczasowo zablokowane. Spróbuj ponownie za kilka minut.";
+            }
+            else
+            {
+                Logger.LogWarning("Nieudana próba logowania dla {Email}.", Input.Email);
+                errorMessage = "Nieprawidłowy e-mail lub hasło.";
+            }
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "E-mail jest wymagany")]
+        [EmailAddress(ErrorMessage = "Nieprawidłowy format e-mail")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Hasło jest wymagane")]
+        public string Password { get; set; } = "";
+
+        public bool RememberMe { get; set; }
+    }
+}

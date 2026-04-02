@@ -1,0 +1,324 @@
+@page "/reports"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@using System.Text
+@using System.IO
+@using ClosedXML.Excel
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin,Manager")]
+@inject IOrderService OrderService
+@inject IRestaurantService RestaurantService
+@inject IJSRuntime JS
+
+<PageTitle>Raporty &amp; Analityka - GASTRO-SPOT</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">Raporty &amp; Analityka</h1>
+        <p class="text-muted mb-0">Przegląd wyników biznesowych</p>
+    </div>
+    <div class="d-flex gap-2">
+        <RadzenButton Text="Eksport CSV" Icon="download" ButtonStyle="ButtonStyle.Light"
+                      Variant="Variant.Outlined" Click="@ExportCsvAsync" Disabled="@_loading" />
+        <RadzenButton Text="Eksport Excel" Icon="table_view" ButtonStyle="ButtonStyle.Success"
+                      Click="@ExportExcelAsync" Disabled="@_loading" />
+    </div>
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center">
+                <div class="fs-2 fw-bold text-primary">@_totalOrders</div>
+                <div class="text-muted small">Łącznie zamówień</div>
+            </RadzenCard>
+        </div>
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center">
+                <div class="fs-2 fw-bold text-success">@_totalRevenue.ToString("C2")</div>
+                <div class="text-muted small">Łączny przychód</div>
+            </RadzenCard>
+        </div>
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center">
+                <div class="fs-2 fw-bold text-warning">@_avgOrderValue.ToString("C2")</div>
+                <div class="text-muted small">Śr. wartość zamówienia</div>
+            </RadzenCard>
+        </div>
+        <div class="col-6 col-md-3">
+            <RadzenCard class="text-center">
+                <div class="fs-2 fw-bold text-info">@_completedOrders</div>
+                <div class="text-muted small">Zrealizowane zamówienia</div>
+            </RadzenCard>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Statusy zamówień</h2>
+                <RadzenChart class="gs-chart" style="height:260px;">
+                    <RadzenDonutSeries Data="@_statusData" CategoryProperty="Label"
+                                       ValueProperty="Value" Title="Zamówienia" />
+                </RadzenChart>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Typy zamówień</h2>
+                <RadzenChart class="gs-chart" style="height:260px;">
+                    <RadzenPieSeries Data="@_typeData" CategoryProperty="Label"
+                                     ValueProperty="Value" Title="Typ" />
+                </RadzenChart>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Przychód wg restauracji</h2>
+                <RadzenChart class="gs-chart" style="height:260px;">
+                    <RadzenBarSeries Data="@_restaurantRevenue" CategoryProperty="Label"
+                                     ValueProperty="Value" Title="Przychód (PLN)" />
+                </RadzenChart>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3 mt-4">
+        <h2 class="h5 mb-3">Wydajność restauracji</h2>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Restauracja</th>
+                        <th class="text-end">Zamówienia</th>
+                        <th class="text-end">Przychód</th>
+                        <th class="text-end">Śr. zamówienie</th>
+                        <th class="text-end">% anulowanych</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in _restaurantPerf)
+                    {
+                        <tr>
+                            <td>@r.Name</td>
+                            <td class="text-end">@r.OrderCount</td>
+                            <td class="text-end">@r.Revenue.ToString("C2")</td>
+                            <td class="text-end">@r.AvgOrder.ToString("C2")</td>
+                            <td class="text-end">
+                                <span class="@(r.CancelRate > 0.15m ? "text-danger" : "text-muted")">
+                                    @r.CancelRate.ToString("P0")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="fw-bold">
+                    <tr>
+                        <td>Łącznie</td>
+                        <td class="text-end">@_totalOrders</td>
+                        <td class="text-end">@_totalRevenue.ToString("C2")</td>
+                        <td class="text-end">@_avgOrderValue.ToString("C2")</td>
+                        <td class="text-end"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="card p-3 mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Historia zamówień</h2>
+            <div class="d-flex gap-2">
+                <RadzenDropDown @bind-Value="_filterRestaurantId" Data="@_restaurantFilter"
+                                TextProperty="Name" ValueProperty="Id"
+                                Placeholder="Wszystkie restauracje" AllowClear="true"
+                                Style="min-width:200px"
+                                Change="@(_ => StateHasChanged())" />
+            </div>
+        </div>
+        <RadzenDataGrid Data="@FilteredOrders" TItem="Order" AllowPaging="true" PageSize="15" AllowSorting="true">
+            <Columns>
+                <RadzenDataGridColumn TItem="Order" Property="Id" Title="#" Width="60px" />
+                <RadzenDataGridColumn TItem="Order" Property="CustomerName" Title="Klient" />
+                <RadzenDataGridColumn TItem="Order" Title="Restauracja" Width="160px">
+                    <Template Context="o">@(o.Restaurant?.Name ?? "-")</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="Order" Property="Status" Title="Status">
+                    <Template Context="o">
+                        <span class="badge bg-@GetStatusColor(o.Status)">@o.Status</span>
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="Order" Property="Type" Title="Typ" Width="100px" />
+                <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" Width="90px" />
+                <RadzenDataGridColumn TItem="Order" Property="OrderDate" Title="Data" FormatString="{0:g}" Width="130px" />
+            </Columns>
+        </RadzenDataGrid>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private List<Order> _orders = new();
+    private int _totalOrders;
+    private decimal _totalRevenue;
+    private decimal _avgOrderValue;
+    private int _completedOrders;
+    private List<ChartItem> _statusData = new();
+    private List<ChartItem> _typeData = new();
+    private List<ChartItem> _restaurantRevenue = new();
+    private List<Restaurant> _restaurants = new();
+    private List<RestaurantPerfRow> _restaurantPerf = new();
+    private int? _filterRestaurantId;
+
+    private IEnumerable<Restaurant> _restaurantFilter => _restaurants;
+    private IEnumerable<Order> FilteredOrders => _filterRestaurantId.HasValue
+        ? _orders.Where(o => o.RestaurantId == _filterRestaurantId.Value)
+        : _orders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var ordersTask = OrderService.GetAllAsync();
+        var restaurantsTask = RestaurantService.GetAllAsync();
+        await Task.WhenAll(ordersTask, restaurantsTask);
+
+        _orders = ordersTask.Result;
+        _restaurants = restaurantsTask.Result;
+
+        _totalOrders = _orders.Count;
+        _totalRevenue = _orders.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
+        _avgOrderValue = _totalOrders > 0 ? _totalRevenue / _totalOrders : 0;
+        _completedOrders = _orders.Count(o => o.Status == OrderStatus.Completed || o.Status == OrderStatus.Delivered);
+
+        _statusData = Enum.GetValues<OrderStatus>()
+            .Select(s => new ChartItem { Label = s.ToString(), Value = _orders.Count(o => o.Status == s) })
+            .Where(x => x.Value > 0)
+            .ToList();
+
+        _typeData = Enum.GetValues<OrderType>()
+            .Select(t => new ChartItem { Label = t.ToString(), Value = _orders.Count(o => o.Type == t) })
+            .Where(x => x.Value > 0)
+            .ToList();
+
+        _restaurantRevenue = _restaurants.Select(r => new ChartItem
+        {
+            Label = r.Name.Length > 14 ? r.Name[..14] + "…" : r.Name,
+            Value = (int)_orders
+                .Where(o => o.RestaurantId == r.Id && o.Status != OrderStatus.Cancelled)
+                .Sum(o => o.TotalAmount)
+        }).ToList();
+
+        _restaurantPerf = _restaurants.Select(r =>
+        {
+            var ro = _orders.Where(o => o.RestaurantId == r.Id).ToList();
+            var revenue = ro.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
+            var count = ro.Count;
+            return new RestaurantPerfRow
+            {
+                Name = r.Name,
+                OrderCount = count,
+                Revenue = revenue,
+                AvgOrder = count > 0 ? revenue / count : 0,
+                CancelRate = count > 0 ? (decimal)ro.Count(o => o.Status == OrderStatus.Cancelled) / count : 0,
+            };
+        }).OrderByDescending(r => r.Revenue).ToList();
+
+        _loading = false;
+    }
+
+    private async Task ExportCsvAsync()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Id,Klient,Status,Typ,Kwota,Data");
+        foreach (var o in _orders)
+            sb.AppendLine($"{o.Id},{o.CustomerName},{o.Status},{o.Type},{o.TotalAmount:F2},{o.OrderDate:yyyy-MM-dd HH:mm}");
+
+        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        await JS.InvokeVoidAsync("downloadFile", "zamowienia-raport.csv", "text/csv", base64);
+    }
+
+    private async Task ExportExcelAsync()
+    {
+        using var wb = new XLWorkbook();
+
+        // Arkusz 1 — zamówienia
+        var wsOrders = wb.AddWorksheet("Zamówienia");
+        wsOrders.Cell(1, 1).InsertTable(_orders.Select(o => new
+        {
+            Id           = o.Id,
+            Klient       = o.CustomerName,
+            Restauracja  = o.Restaurant?.Name ?? "-",
+            Status       = o.Status.ToString(),
+            Typ          = o.Type.ToString(),
+            Kwota        = o.TotalAmount,
+            Data         = o.OrderDate.ToString("yyyy-MM-dd HH:mm"),
+        }), "Zamowienia", true);
+        wsOrders.Columns().AdjustToContents();
+
+        // Arkusz 2 — wydajność restauracji
+        var wsPerf = wb.AddWorksheet("Restauracje");
+        wsPerf.Cell(1, 1).Value = "Restauracja";
+        wsPerf.Cell(1, 2).Value = "Zamówienia";
+        wsPerf.Cell(1, 3).Value = "Przychód";
+        wsPerf.Cell(1, 4).Value = "Śr. zamówienie";
+        wsPerf.Cell(1, 5).Value = "% anulowanych";
+        var header = wsPerf.Range(1, 1, 1, 5);
+        header.Style.Font.Bold = true;
+        header.Style.Fill.BackgroundColor = XLColor.FromArgb(0x1e, 0x88, 0xe5);
+        header.Style.Font.FontColor = XLColor.White;
+        for (int i = 0; i < _restaurantPerf.Count; i++)
+        {
+            var r = _restaurantPerf[i];
+            wsPerf.Cell(i + 2, 1).Value = r.Name;
+            wsPerf.Cell(i + 2, 2).Value = r.OrderCount;
+            wsPerf.Cell(i + 2, 3).Value = (double)r.Revenue;
+            wsPerf.Cell(i + 2, 4).Value = (double)r.AvgOrder;
+            wsPerf.Cell(i + 2, 5).Value = (double)r.CancelRate;
+            wsPerf.Cell(i + 2, 3).Style.NumberFormat.Format = "#,##0.00 PLN";
+            wsPerf.Cell(i + 2, 4).Style.NumberFormat.Format = "#,##0.00 PLN";
+            wsPerf.Cell(i + 2, 5).Style.NumberFormat.Format = "0.0%";
+        }
+        wsPerf.Columns().AdjustToContents();
+
+        using var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        var base64 = Convert.ToBase64String(ms.ToArray());
+        await JS.InvokeVoidAsync("downloadFile", "gastrospot-raport.xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64);
+    }
+
+    private static string GetStatusColor(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending    => "warning",
+        OrderStatus.Confirmed  => "info",
+        OrderStatus.Preparing  => "primary",
+        OrderStatus.Ready      => "success",
+        OrderStatus.Delivered  => "success",
+        OrderStatus.Completed  => "secondary",
+        OrderStatus.Cancelled  => "danger",
+        _ => "secondary"
+    };
+
+    private class ChartItem
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Value { get; set; }
+    }
+
+    private class RestaurantPerfRow
+    {
+        public string Name { get; set; } = string.Empty;
+        public int OrderCount { get; set; }
+        public decimal Revenue { get; set; }
+        public decimal AvgOrder { get; set; }
+        public decimal CancelRate { get; set; }
+    }
+}

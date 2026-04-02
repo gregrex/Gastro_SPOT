@@ -1,0 +1,141 @@
+@page "/register"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.ComponentModel.DataAnnotations
+@using GastroSpot.Infrastructure.Data
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Configuration
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IConfiguration Config
+@inject IWebHostEnvironment Env
+
+<PageTitle>Rejestracja – GASTRO-SPOT</PageTitle>
+
+@if (!RegistrationEnabled)
+{
+    <div class="gs-auth-container">
+        <div class="gs-auth-card">
+            <div class="gs-auth-header">
+                <div class="gs-logo" style="font-size: 1.5rem; margin-bottom: 8px;">GASTRO-SPOT</div>
+                <h2 style="margin: 0; font-size: 1.25rem;">Rejestracja wyłączona</h2>
+            </div>
+            <p style="text-align:center; color: var(--rz-text-secondary-color);">
+                Rejestracja nowych kont jest aktualnie niedostępna.<br />
+                Skontaktuj się z administratorem systemu.
+            </p>
+            <div style="text-align:center; margin-top:16px;">
+                <a href="/login" style="color:var(--rz-primary,#ff6f00); text-decoration:none;">Powrót do logowania</a>
+            </div>
+        </div>
+    </div>
+    return;
+}
+
+<div class="gs-auth-container">
+    <div class="gs-auth-card">
+        <div class="gs-auth-header">
+            <div class="gs-logo" style="font-size: 1.5rem; margin-bottom: 8px;">GASTRO-SPOT</div>
+            <h2 style="margin: 0; font-size: 1.25rem;">Utwórz konto</h2>
+        </div>
+
+        @if (errors.Count > 0)
+        {
+            <div class="gs-alert gs-alert-error" style="margin-bottom: 16px; padding: 12px; border-radius: 8px; background: rgba(211,47,47,0.15); border: 1px solid rgba(211,47,47,0.4); color: #ef5350;">
+                <ul style="margin:0; padding-left:16px;">
+                    @foreach (var e in errors)
+                    {
+                        <li>@e</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <EditForm Model="Input" method="post" FormName="register">
+            <DataAnnotationsValidator />
+            <div class="gs-form-group">
+                <label class="gs-form-label">E-mail</label>
+                <InputText @bind-Value="Input.Email" class="rz-textbox rz-inputtext" autocomplete="email" style="width:100%" />
+                <ValidationMessage For="@(() => Input.Email)" class="gs-validation-message" />
+            </div>
+            <div class="gs-form-group">
+                <label class="gs-form-label">Hasło</label>
+                <InputText @bind-Value="Input.Password" type="password" class="rz-textbox rz-inputtext" autocomplete="new-password" style="width:100%" />
+                <ValidationMessage For="@(() => Input.Password)" class="gs-validation-message" />
+            </div>
+            <div class="gs-form-group">
+                <label class="gs-form-label">Potwierdź hasło</label>
+                <InputText @bind-Value="Input.ConfirmPassword" type="password" class="rz-textbox rz-inputtext" style="width:100%" />
+                <ValidationMessage For="@(() => Input.ConfirmPassword)" class="gs-validation-message" />
+            </div>
+            <button type="submit" class="rz-button rz-button-md rz-primary" style="width:100%; margin-top:8px; padding:10px;">
+                Utwórz konto
+            </button>
+        </EditForm>
+
+        <div style="text-align:center; margin-top:16px; font-size:0.875rem;">
+            <a href="/login" style="color:var(--rz-primary,#ff6f00); text-decoration:none;">Masz już konto? Zaloguj się</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+#pragma warning disable BL0008
+    private InputModel Input { get; set; } = new();
+#pragma warning restore BL0008
+
+    private List<string> errors = new();
+
+    private bool RegistrationEnabled =>
+        Env.IsDevelopment() || Config.GetValue<bool>("Features:AllowRegistration");
+
+    protected override async Task OnInitializedAsync()
+    {
+        // HttpContext is null during interactive rendering (circuit hydration) — safe to skip
+        if (HttpContext is null) return;
+
+        // Blokada rejestracji w trybie produkcyjnym (chyba że włączone przez konfigurację)
+        if (!RegistrationEnabled)
+        {
+            Logger.LogWarning("Próba rejestracji zablokowana — rejestracja jest wyłączona w tym środowisku");
+            return;
+        }
+
+        if (HttpMethods.IsPost(HttpContext.Request.Method))
+        {
+            var user = new ApplicationUser { UserName = Input.Email, Email = Input.Email, EmailConfirmed = true };
+            var result = await UserManager.CreateAsync(user, Input.Password);
+
+            if (result.Succeeded)
+            {
+                Logger.LogInformation("Zarejestrowano nowego użytkownika: {Email}", Input.Email);
+                await SignInManager.SignInAsync(user, isPersistent: false);
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                errors = result.Errors.Select(e => e.Description).ToList();
+            }
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "E-mail jest wymagany")]
+        [EmailAddress(ErrorMessage = "Nieprawidłowy format e-mail")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Hasło jest wymagane")]
+        [MinLength(8, ErrorMessage = "Hasło musi mieć minimum 8 znaków")]
+        public string Password { get; set; } = "";
+
+        [Required(ErrorMessage = "Potwierdzenie hasła jest wymagane")]
+        [Compare(nameof(Password), ErrorMessage = "Hasła nie są zgodne")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

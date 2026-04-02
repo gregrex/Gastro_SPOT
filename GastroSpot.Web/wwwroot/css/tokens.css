@@ -1,0 +1,314 @@
+/* GASTRO-SPOT Design Tokens - Material3 Dark Theme */
+/* Version: 1.0.0 */
+/* Date: 2026-01-17 */
+
+:root {
+    /* === COLORS - Material3 Dark === */
+    
+    /* Primary Colors */
+    --gs-color-primary: #BB86FC;
+    --gs-color-primary-variant: #3700B3;
+    --gs-color-primary-container: #4F378A;
+    --gs-color-on-primary: #000000;
+    --gs-color-on-primary-container: #EADDFF;
+    
+    /* Secondary Colors */
+    --gs-color-secondary: #03DAC6;
+    --gs-color-secondary-variant: #018786;
+    --gs-color-secondary-container: #005048;
+    --gs-color-on-secondary: #000000;
+    --gs-color-on-secondary-container: #70F4E8;
+    
+    /* Tertiary Colors */
+    --gs-color-tertiary: #EFB8C8;
+    --gs-color-tertiary-container: #633B48;
+    --gs-color-on-tertiary: #492532;
+    --gs-color-on-tertiary-container: #FFD9E3;
+    
+    /* Error Colors */
+    --gs-color-error: #CF6679;
+    --gs-color-error-container: #93000A;
+    --gs-color-on-error: #000000;
+    --gs-color-on-error-container: #FFDAD6;
+    
+    /* Background & Surface */
+    --gs-color-background: #121212;
+    --gs-color-on-background: #E6E1E5;
+    --gs-color-surface: #1E1E1E;
+    --gs-color-surface-variant: #2B2B2B;
+    --gs-color-on-surface: #E6E1E5;
+    --gs-color-on-surface-variant: #C7C5CA;
+    
+    /* Surface Containers */
+    --gs-color-surface-dim: #1A1A1A;
+    --gs-color-surface-bright: #3B3B3B;
+    --gs-color-surface-container-lowest: #0F0F0F;
+    --gs-color-surface-container-low: #1E1E1E;
+    --gs-color-surface-container: #282828;
+    --gs-color-surface-container-high: #323232;
+    --gs-color-surface-container-highest: #3D3D3D;
+    
+    /* Outline */
+    --gs-color-outline: #938F94;
+    --gs-color-outline-variant: #49454E;
+    
+    /* Inverse Colors */
+    --gs-color-inverse-surface: #E6E1E5;
+    --gs-color-inverse-on-surface: #1E1E1E;
+    --gs-color-inverse-primary: #6750A4;
+    
+    /* Semantic Colors */
+    --gs-color-success: #4CAF50;
+    --gs-color-success-container: #1B5E20;
+    --gs-color-on-success: #000000;
+    
+    --gs-color-warning: #FF9800;
+    --gs-color-warning-container: #E65100;
+    --gs-color-on-warning: #000000;
+    
+    --gs-color-info: #2196F3;
+    --gs-color-info-container: #0D47A1;
+    --gs-color-on-info: #000000;
+    
+    /* Scrim & Shadow */
+    --gs-color-scrim: rgba(0, 0, 0, 0.75);
+    --gs-color-shadow: rgba(0, 0, 0, 0.3);
+    
+    /* === TYPOGRAPHY === */
+    
+    /* Font Family */
+    --gs-font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --gs-font-family-mono: 'Roboto Mono', 'Courier New', monospace;
+    
+    /* Font Sizes */
+    --gs-font-size-xs: 10px;
+    --gs-font-size-sm: 12px;
+    --gs-font-size-md: 14px;
+    --gs-font-size-base: 16px;
+    --gs-font-size-lg: 18px;
+    --gs-font-size-xl: 20px;
+    --gs-font-size-2xl: 24px;
+    --gs-font-size-3xl: 32px;
+    --gs-font-size-4xl: 40px;
+    --gs-font-size-5xl: 48px;
+    
+    /* Line Heights */
+    --gs-line-height-tight: 1.25;
+    --gs-line-height-normal: 1.5;
+    --gs-line-height-relaxed: 1.75;
+    
+    /* Font Weights */
+    --gs-font-weight-light: 300;
+    --gs-font-weight-normal: 400;
+    --gs-font-weight-medium: 500;
+    --gs-font-weight-semibold: 600;
+    --gs-font-weight-bold: 700;
+    
+    /* === SPACING (4px Grid System) === */
+    
+    --gs-spacing-0: 0;
+    --gs-spacing-1: 4px;
+    --gs-spacing-2: 8px;
+    --gs-spacing-3: 12px;
+    --gs-spacing-4: 16px;
+    --gs-spacing-5: 20px;
+    --gs-spacing-6: 24px;
+    --gs-spacing-7: 28px;
+    --gs-spacing-8: 32px;
+    --gs-spacing-10: 40px;
+    --gs-spacing-12: 48px;
+    --gs-spacing-16: 64px;
+    --gs-spacing-20: 80px;
+    --gs-spacing-24: 96px;
+    
+    /* Semantic Spacing */
+    --gs-spacing-xs: var(--gs-spacing-1);
+    --gs-spacing-sm: var(--gs-spacing-2);
+    --gs-spacing-md: var(--gs-spacing-4);
+    --gs-spacing-lg: var(--gs-spacing-6);
+    --gs-spacing-xl: var(--gs-spacing-8);
+    --gs-spacing-2xl: var(--gs-spacing-12);
+    
+    /* === LAYOUT === */
+    
+    /* App Shell Dimensions */
+    --gs-topbar-height: 64px;
+    --gs-sidebar-width: 280px;
+    --gs-sidebar-collapsed: 72px;
+    --gs-mobile-topbar: 56px;
+    --gs-mobile-bottomnav: 56px;
+    --gs-page-header-height: 80px;
+    
+    /* Content Constraints */
+    --gs-content-max-width: 1400px;
+    --gs-content-padding: var(--gs-spacing-6);
+    --gs-content-padding-mobile: var(--gs-spacing-4);
+    
+    /* Grid */
+    --gs-grid-columns: 12;
+    --gs-grid-gutter: var(--gs-spacing-6);
+    --gs-grid-gutter-mobile: var(--gs-spacing-4);
+    
+    /* === BORDERS === */
+    
+    --gs-border-width-thin: 1px;
+    --gs-border-width-medium: 2px;
+    --gs-border-width-thick: 4px;
+    
+    --gs-border-radius-none: 0;
+    --gs-border-radius-sm: 4px;
+    --gs-border-radius-md: 8px;
+    --gs-border-radius-lg: 12px;
+    --gs-border-radius-xl: 16px;
+    --gs-border-radius-2xl: 24px;
+    --gs-border-radius-full: 9999px;
+    
+    /* === ELEVATION & SHADOWS === */
+    
+    --gs-elevation-0: none;
+    --gs-elevation-1: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+    --gs-elevation-2: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    --gs-elevation-3: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+    --gs-elevation-4: 0 2px 3px 0 rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15);
+    --gs-elevation-5: 0 4px 4px 0 rgba(0, 0, 0, 0.3), 0 8px 12px 6px rgba(0, 0, 0, 0.15);
+    
+    /* === Z-INDEX === */
+    
+    --gs-z-index-dropdown: 1000;
+    --gs-z-index-sticky: 1020;
+    --gs-z-index-fixed: 1030;
+    --gs-z-index-modal-backdrop: 1040;
+    --gs-z-index-modal: 1050;
+    --gs-z-index-popover: 1060;
+    --gs-z-index-tooltip: 1070;
+    
+    /* === TRANSITIONS === */
+    
+    --gs-transition-fast: 150ms;
+    --gs-transition-base: 250ms;
+    --gs-transition-slow: 350ms;
+    --gs-transition-slower: 500ms;
+    
+    --gs-transition-ease: cubic-bezier(0.4, 0.0, 0.2, 1);
+    --gs-transition-ease-in: cubic-bezier(0.4, 0.0, 1, 1);
+    --gs-transition-ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+    --gs-transition-ease-in-out: cubic-bezier(0.4, 0.0, 0.6, 1);
+    
+    /* === BREAKPOINTS === */
+    
+    --gs-breakpoint-xs: 480px;
+    --gs-breakpoint-sm: 768px;
+    --gs-breakpoint-md: 1024px;
+    --gs-breakpoint-lg: 1400px;
+    --gs-breakpoint-xl: 1920px;
+    
+    /* === RADZEN OVERRIDES === */
+    
+    --rz-primary: var(--gs-color-primary);
+    --rz-secondary: var(--gs-color-secondary);
+    --rz-info: var(--gs-color-info);
+    --rz-success: var(--gs-color-success);
+    --rz-warning: var(--gs-color-warning);
+    --rz-danger: var(--gs-color-error);
+    
+    --rz-text-color: var(--gs-color-on-background);
+    --rz-body-background-color: var(--gs-color-background);
+    --rz-content-background-color: var(--gs-color-surface);
+    
+    --rz-border-radius: var(--gs-border-radius-md);
+    --rz-font-family: var(--gs-font-family);
+}
+
+/* === FONT SCALE VARIANTS === */
+
+[data-font="sm"] {
+    --gs-font-size-base: 14px;
+    --gs-font-size-md: 12px;
+    --gs-font-size-lg: 16px;
+    --gs-font-size-xl: 18px;
+}
+
+[data-font="md"] {
+    --gs-font-size-base: 16px;
+    --gs-font-size-md: 14px;
+    --gs-font-size-lg: 18px;
+    --gs-font-size-xl: 20px;
+}
+
+[data-font="lg"] {
+    --gs-font-size-base: 18px;
+    --gs-font-size-md: 16px;
+    --gs-font-size-lg: 20px;
+    --gs-font-size-xl: 24px;
+}
+
+/* === DENSITY VARIANTS === */
+
+[data-density="compact"] {
+    --gs-spacing-sm: 4px;
+    --gs-spacing-md: 8px;
+    --gs-spacing-lg: 12px;
+    --gs-spacing-xl: 16px;
+    --gs-topbar-height: 56px;
+    --gs-sidebar-width: 240px;
+}
+
+[data-density="comfortable"] {
+    --gs-spacing-sm: 8px;
+    --gs-spacing-md: 16px;
+    --gs-spacing-lg: 24px;
+    --gs-spacing-xl: 32px;
+    --gs-topbar-height: 64px;
+    --gs-sidebar-width: 280px;
+}
+
+/* === UTILITY CLASSES === */
+
+/* Text Colors */
+.gs-text-primary { color: var(--gs-color-primary); }
+.gs-text-secondary { color: var(--gs-color-secondary); }
+.gs-text-error { color: var(--gs-color-error); }
+.gs-text-success { color: var(--gs-color-success); }
+.gs-text-warning { color: var(--gs-color-warning); }
+.gs-text-info { color: var(--gs-color-info); }
+.gs-text-on-background { color: var(--gs-color-on-background); }
+.gs-text-on-surface { color: var(--gs-color-on-surface); }
+
+/* Background Colors */
+.gs-bg-primary { background-color: var(--gs-color-primary); }
+.gs-bg-secondary { background-color: var(--gs-color-secondary); }
+.gs-bg-surface { background-color: var(--gs-color-surface); }
+.gs-bg-background { background-color: var(--gs-color-background); }
+.gs-bg-error { background-color: var(--gs-color-error); }
+.gs-bg-success { background-color: var(--gs-color-success); }
+.gs-bg-warning { background-color: var(--gs-color-warning); }
+
+/* Spacing Utilities */
+.gs-m-0 { margin: var(--gs-spacing-0); }
+.gs-m-1 { margin: var(--gs-spacing-1); }
+.gs-m-2 { margin: var(--gs-spacing-2); }
+.gs-m-4 { margin: var(--gs-spacing-4); }
+.gs-m-6 { margin: var(--gs-spacing-6); }
+.gs-m-8 { margin: var(--gs-spacing-8); }
+
+.gs-p-0 { padding: var(--gs-spacing-0); }
+.gs-p-1 { padding: var(--gs-spacing-1); }
+.gs-p-2 { padding: var(--gs-spacing-2); }
+.gs-p-4 { padding: var(--gs-spacing-4); }
+.gs-p-6 { padding: var(--gs-spacing-6); }
+.gs-p-8 { padding: var(--gs-spacing-8); }
+
+/* Border Radius */
+.gs-rounded-none { border-radius: var(--gs-border-radius-none); }
+.gs-rounded-sm { border-radius: var(--gs-border-radius-sm); }
+.gs-rounded-md { border-radius: var(--gs-border-radius-md); }
+.gs-rounded-lg { border-radius: var(--gs-border-radius-lg); }
+.gs-rounded-full { border-radius: var(--gs-border-radius-full); }
+
+/* Elevation */
+.gs-elevation-0 { box-shadow: var(--gs-elevation-0); }
+.gs-elevation-1 { box-shadow: var(--gs-elevation-1); }
+.gs-elevation-2 { box-shadow: var(--gs-elevation-2); }
+.gs-elevation-3 { box-shadow: var(--gs-elevation-3); }
+.gs-elevation-4 { box-shadow: var(--gs-elevation-4); }
+.gs-elevation-5 { box-shadow: var(--gs-elevation-5); }

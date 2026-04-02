@@ -1,0 +1,291 @@
+@page "/orders/{Id:int}"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IOrderService OrderService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+
+<PageTitle>Zamówienie #@Id - GASTRO-SPOT</PageTitle>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else if (_order is null)
+{
+    <div class="text-center py-5">
+        <p class="text-muted">Nie znaleziono zamówienia.</p>
+        <RadzenButton Text="Wróć do zamówień" Click="@(() => NavigationManager.NavigateTo("/orders"))" />
+    </div>
+}
+else
+{
+    <div class="gs-page-header d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <a href="/orders" class="text-decoration-none">← Wróć do zamówień</a>
+            <h1 class="mb-1 mt-2">Zamówienie #@_order.Id</h1>
+            <span class="gs-status-badge badge bg-@GetStatusColor(_order.Status)">@GetStatusLabel(_order.Status)</span>
+        </div>
+        <RadzenButton Text="Zmień status" Icon="update" ButtonStyle="ButtonStyle.Primary"
+                      Click="@ShowStatusUpdate"
+                      Disabled="@(_order.Status is OrderStatus.Completed or OrderStatus.Cancelled)" />
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Podsumowanie zamówienia</h2>
+                <dl class="row mb-2">
+                    <dt class="col-sm-4">Data</dt>
+                    <dd class="col-sm-8">@_order.OrderDate.ToString("g")</dd>
+                    <dt class="col-sm-4">Typ</dt>
+                    <dd class="col-sm-8">@GetTypeLabel(_order.Type)</dd>
+                    <dt class="col-sm-4">Kwota</dt>
+                    <dd class="col-sm-8 fw-bold">@_order.TotalAmount.ToString("C2")</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Klient</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Imię i nazwisko</dt>
+                    <dd class="col-sm-8">@_order.CustomerName</dd>
+                    @if (!string.IsNullOrEmpty(_order.CustomerPhone))
+                    {
+                        <dt class="col-sm-4">Telefon</dt>
+                        <dd class="col-sm-8">@_order.CustomerPhone</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(_order.CustomerEmail))
+                    {
+                        <dt class="col-sm-4">E-mail</dt>
+                        <dd class="col-sm-8">@_order.CustomerEmail</dd>
+                    }
+                    <dt class="col-sm-4">Typ</dt>
+                    <dd class="col-sm-8">@GetTypeLabel(_order.Type)</dd>
+                    @if (_order.TableNumber > 0)
+                    {
+                        <dt class="col-sm-4">Stolik</dt>
+                        <dd class="col-sm-8">#@_order.TableNumber</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(_order.DeliveryAddress))
+                    {
+                        <dt class="col-sm-4">Adres dostawy</dt>
+                        <dd class="col-sm-8">@_order.DeliveryAddress</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Pozycje zamówienia</h2>
+                @if (_order.Items.Count == 0)
+                {
+                    <p class="text-muted">Brak pozycji.</p>
+                }
+                else
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Pozycja</th><th>Ilość</th><th>Cena jedn.</th><th>Razem</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in _order.Items)
+                            {
+                                <tr>
+                                    <td>@(item.MenuItem?.Name ?? $"Poz. #{item.MenuItemId}")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.UnitPrice.ToString("C2")</td>
+                                    <td>@item.TotalPrice.ToString("C2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3">Razem</td>
+                                <td>@_order.TotalAmount.ToString("C2")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Historia statusów</h2>
+                <div class="gs-status-timeline">
+                    @foreach (var step in GetStatusSteps(_order))
+                    {
+                        <div class="gs-timeline-step @(step.IsCompleted ? "completed" : "") @(step.IsCurrent ? "current" : "") @(step.IsCancelled ? "cancelled" : "")">
+                            <div class="gs-timeline-icon">
+                                <RadzenIcon Icon="@step.Icon" />
+                            </div>
+                            <div class="gs-timeline-label">@step.Label</div>
+                            @if (step.IsCurrent)
+                            {
+                                <div class="gs-timeline-time text-muted small">@step.Timestamp</div>
+                            }
+                        </div>
+                        @if (!step.IsLast)
+                        {
+                            <div class="gs-timeline-connector @(step.IsCompleted ? "completed" : "")"></div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (_showStatusUpdate)
+    {
+        <div class="card p-3 mt-4" style="max-width:420px;">
+            <h2 class="h5 mb-3">Zmień status zamówienia</h2>
+            <p class="text-muted small mb-2">Aktualny: <strong>@GetStatusLabel(_order.Status)</strong></p>
+            <div class="mb-3">
+                <label class="form-label">Nowy status</label>
+                <RadzenDropDown @bind-Value="_newStatus"
+                                Data="@GetAllowedNextStatuses(_order.Status)"
+                                class="w-100" />
+            </div>
+            <div class="d-flex gap-2">
+                <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                              Click="@UpdateStatusAsync" />
+                <RadzenButton Text="Anuluj" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined"
+                              Click="@(() => _showStatusUpdate = false)" />
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Order? _order;
+    private bool _loading = true;
+    private bool _showStatusUpdate;
+    private OrderStatus _newStatus;
+    private readonly OrderStatus[] _orderStatuses = Enum.GetValues<OrderStatus>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _order = await OrderService.GetByIdAsync(Id);
+        if (_order is not null)
+        {
+            var next = GetAllowedNextStatuses(_order.Status);
+            _newStatus = next.Count > 0 ? next[0] : _order.Status;
+        }
+        _loading = false;
+    }
+
+    private void ShowStatusUpdate() => _showStatusUpdate = true;
+
+    private async Task UpdateStatusAsync()
+    {
+        if (_order is null) return;
+        _order = await OrderService.UpdateStatusAsync(Id, _newStatus);
+        _showStatusUpdate = false;
+        NotificationService.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Success,
+            Summary = "Zaktualizowano",
+            Detail = $"Status zmieniony na: {GetStatusLabel(_newStatus)}.",
+            Duration = 3000
+        });
+        var next = GetAllowedNextStatuses(_order.Status);
+        _newStatus = next.Count > 0 ? next[0] : _order.Status;
+    }
+
+    private static List<OrderStatus> GetAllowedNextStatuses(OrderStatus current) => current switch
+    {
+        OrderStatus.Pending    => [OrderStatus.Confirmed, OrderStatus.Cancelled],
+        OrderStatus.Confirmed  => [OrderStatus.Preparing, OrderStatus.Cancelled],
+        OrderStatus.Preparing  => [OrderStatus.Ready],
+        OrderStatus.Ready      => [OrderStatus.Delivered],
+        OrderStatus.Delivered  => [OrderStatus.Completed],
+        _                      => []
+    };
+
+    private static string GetStatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending    => "Oczekujące",
+        OrderStatus.Confirmed  => "Potwierdzone",
+        OrderStatus.Preparing  => "W przygotowaniu",
+        OrderStatus.Ready      => "Gotowe",
+        OrderStatus.Delivered  => "Dostarczone",
+        OrderStatus.Completed  => "Zakończone",
+        OrderStatus.Cancelled  => "Anulowane",
+        _ => s.ToString()
+    };
+
+    private static string GetTypeLabel(OrderType t) => t switch
+    {
+        OrderType.DineIn   => "Na miejscu",
+        OrderType.TakeAway => "Na wynos",
+        OrderType.Delivery => "Dostawa",
+        _ => t.ToString()
+    };
+
+    private string GetStatusColor(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Preparing => "primary",
+        OrderStatus.Ready => "success",
+        OrderStatus.Delivered => "success",
+        OrderStatus.Completed => "secondary",
+        OrderStatus.Cancelled => "danger",
+        _ => "secondary"
+    };
+
+    private record TimelineStep(
+        OrderStatus Status, string Label, string Icon,
+        bool IsCompleted, bool IsCurrent, bool IsCancelled, bool IsLast, string Timestamp);
+
+    private List<TimelineStep> GetStatusSteps(Order order)
+    {
+        // Normalny przepływ (bez Cancelled)
+        var flow = new[]
+        {
+            (OrderStatus.Pending,   "Oczekuje",     "hourglass_empty"),
+            (OrderStatus.Confirmed, "Potwierdzone", "check_circle"),
+            (OrderStatus.Preparing, "W przygotowaniu", "restaurant"),
+            (OrderStatus.Ready,     "Gotowe",       "done_all"),
+            (OrderStatus.Delivered, "Dostarczone",  "local_shipping"),
+            (OrderStatus.Completed, "Zakończone",   "verified"),
+        };
+
+        if (order.Status == OrderStatus.Cancelled)
+        {
+            return
+            [
+                new(OrderStatus.Pending,    "Oczekuje",    "hourglass_empty", true,  false, false, false, ""),
+                new(OrderStatus.Cancelled,  "Anulowane",   "cancel",          false, true,  true,  true,
+                    order.OrderDate.ToString("g")),
+            ];
+        }
+
+        int currentIdx = Array.FindIndex(flow, f => f.Item1 == order.Status);
+        var steps = new List<TimelineStep>();
+        for (int i = 0; i < flow.Length; i++)
+        {
+            var (st, label, icon) = flow[i];
+            bool completed = i < currentIdx;
+            bool current   = i == currentIdx;
+            bool isLast    = i == flow.Length - 1;
+            string ts = current
+                ? (st == OrderStatus.Delivered && order.DeliveryTime.HasValue
+                    ? order.DeliveryTime.Value.ToString("g")
+                    : order.OrderDate.ToString("g"))
+                : "";
+            steps.Add(new(st, label, icon, completed, current, false, isLast, ts));
+        }
+        return steps;
+    }
+}

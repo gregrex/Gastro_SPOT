@@ -1,0 +1,928 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="66faeb4b-f215-4568-8c37-3627e54d6cb4" name="dockerssh@GREXAI 2026-03-14 08:57:45" runUser="grexAI\dockerssh" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-03-14T08:57:45.6546714+01:00" queuing="2026-03-14T08:57:45.6546716+01:00" start="2026-03-14T08:57:41.9042218+01:00" finish="2026-03-14T08:59:14.9697790+01:00" />
+  <TestSettings name="default" id="99e7b3cc-59b3-4c29-89a5-9ec63b926aa6">
+    <Deployment runDeploymentRoot="dockerssh_GREXAI_2026-03-14_08_57_45" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="c835dbad-7986-4e8d-b910-63729dbea0af" testId="b7405c7c-ca22-1666-b8a9-5d7f2a9e4e56" testName="OrderDetails_ShouldShowOrderItems" computerName="GREXAI" duration="00:00:02.5639599" startTime="2026-03-14T08:58:24.7231745+01:00" endTime="2026-03-14T08:58:27.2871335+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c835dbad-7986-4e8d-b910-63729dbea0af">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders/1&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders/1", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderDetails_ShouldShowOrderItems() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 130&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="05c06472-db07-4e9a-aa41-c7433447f9aa" testId="b9a906a5-b5e8-a2d2-3cca-71202b57f55c" testName="RestaurantDetails_ShouldLoad_WithCorrectData" computerName="GREXAI" duration="00:00:02.6725940" startTime="2026-03-14T08:58:56.2342858+01:00" endTime="2026-03-14T08:58:58.9068796+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="05c06472-db07-4e9a-aa41-c7433447f9aa">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants/1&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants/1", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantDetails_ShouldLoad_WithCorrectData() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 112&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b366f876-3731-4246-8b5a-49d1ed48f7ec" testId="06c1aff6-28b5-d3ba-e9ed-edc69aaac3f2" testName="Reports_ShouldDisplaySummaryCards" computerName="GREXAI" duration="00:00:02.6574270" startTime="2026-03-14T08:58:45.8254916+01:00" endTime="2026-03-14T08:58:48.4829181+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b366f876-3731-4246-8b5a-49d1ed48f7ec">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/reports&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/reports", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.ReportsTests.Reports_ShouldDisplaySummaryCards() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\ReportsTests.cs:line 23&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9167f1aa-4489-43bc-951b-cf04675227da" testId="871a2b0a-f2e9-8e8b-3bd9-6a7f7b9eedcb" testName="Dashboard_ShouldLoad_WithCorrectTitle" computerName="GREXAI" duration="00:00:02.5205600" startTime="2026-03-14T08:57:55.7437375+01:00" endTime="2026-03-14T08:57:58.2642969+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9167f1aa-4489-43bc-951b-cf04675227da">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.DashboardTests.Dashboard_ShouldLoad_WithCorrectTitle() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\DashboardTests.cs:line 15&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="db0f0ba4-59cf-496d-b347-3bb38cab86b1" testId="9224dbcd-de1f-80d0-5a52-655a4632da46" testName="Dashboard_ShouldDisplayStatisticsCards" computerName="GREXAI" duration="00:00:02.5343680" startTime="2026-03-14T08:57:50.6881844+01:00" endTime="2026-03-14T08:57:53.2225515+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="db0f0ba4-59cf-496d-b347-3bb38cab86b1">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.DashboardTests.Dashboard_ShouldDisplayStatisticsCards() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\DashboardTests.cs:line 47&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7a3317e8-618e-4ad9-8f79-2217646bbd0e" testId="7855cefb-3a2f-cdb9-4c7f-439cc4aa379a" testName="RestaurantList_ShouldDisplayDefaultRestaurants" computerName="GREXAI" duration="00:00:02.7018589" startTime="2026-03-14T08:59:09.3744788+01:00" endTime="2026-03-14T08:59:12.0763375+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a3317e8-618e-4ad9-8f79-2217646bbd0e">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantList_ShouldDisplayDefaultRestaurants() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 23&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b7ae2c7e-2a70-4450-829c-c9896cb1d6ce" testId="3e1c2ad0-c279-c0f1-978f-7b195530c4e1" testName="Navigation_HealthCheck_ShouldReturn200" computerName="GREXAI" duration="00:00:02.6243160" startTime="2026-03-14T08:58:08.3639958+01:00" endTime="2026-03-14T08:58:10.9883099+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b7ae2c7e-2a70-4450-829c-c9896cb1d6ce">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/health&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/health", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.Tests.NavigationTests.Navigation_HealthCheck_ShouldReturn200() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\NavigationTests.cs:line 57&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="999a4f2d-457c-4dc5-9a30-0d6592a9e42b" testId="6e68461b-d4c6-5ffa-310a-0fbc63a54323" testName="Navigation_SidebarLinks_ShouldNavigate" computerName="GREXAI" duration="00:00:02.5569310" startTime="2026-03-14T08:58:10.9885405+01:00" endTime="2026-03-14T08:58:13.5454708+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="999a4f2d-457c-4dc5-9a30-0d6592a9e42b">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.NavigationTests.Navigation_SidebarLinks_ShouldNavigate() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\NavigationTests.cs:line 46&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="946e4935-dc0b-45e6-b58d-3224b303c1fa" testId="c7e8d9de-ca31-9465-e5df-b020badc2db3" testName="Navigation_404Route_ShouldShow404Page" computerName="GREXAI" duration="00:00:02.5145870" startTime="2026-03-14T08:57:58.2666050+01:00" endTime="2026-03-14T08:58:00.7811916+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="946e4935-dc0b-45e6-b58d-3224b303c1fa">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/this-page-does-not-exist-xyz&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/this-page-does-not-exist-xyz", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.NavigationTests.Navigation_404Route_ShouldShow404Page() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\NavigationTests.cs:line 35&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3dc0575b-0257-41e3-bc08-834b29b2a5bc" testId="62c76d62-7c25-3880-968e-e21c1f411acb" testName="RestaurantList_SearchBar_ShouldFilter" computerName="GREXAI" duration="00:00:02.6820420" startTime="2026-03-14T08:59:06.6920954+01:00" endTime="2026-03-14T08:59:09.3741374+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3dc0575b-0257-41e3-bc08-834b29b2a5bc">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantList_SearchBar_ShouldFilter() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 38&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1f210881-e49e-461b-bdf1-6f9967576048" testId="6ab64960-b900-d385-34c5-2e15c5cd0e66" testName="Reports_ShouldDisplayRestaurantPerformance" computerName="GREXAI" duration="00:00:02.5929950" startTime="2026-03-14T08:58:43.2323861+01:00" endTime="2026-03-14T08:58:45.8253810+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1f210881-e49e-461b-bdf1-6f9967576048">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/reports&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/reports", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.ReportsTests.Reports_ShouldDisplayRestaurantPerformance() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\ReportsTests.cs:line 49&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6752c547-1123-4613-ad02-4f483df005d1" testId="6c34dc16-5e32-bb39-afd1-ae732102dd8c" testName="OrderList_ShouldDisplayDefaultOrders" computerName="GREXAI" duration="00:00:02.8500480" startTime="2026-03-14T08:58:32.5309744+01:00" endTime="2026-03-14T08:58:35.3810221+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6752c547-1123-4613-ad02-4f483df005d1">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderList_ShouldDisplayDefaultOrders() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 23&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="710ef234-e019-405e-90cd-d00c3b37c56c" testId="ceef0496-b326-ce88-3539-5743d4cda2af" testName="Dashboard_QuickActions_ShouldNavigateToRestaurants" computerName="GREXAI" duration="00:00:03.1700730" startTime="2026-03-14T08:57:42.4408662+01:00" endTime="2026-03-14T08:57:45.6108861+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="710ef234-e019-405e-90cd-d00c3b37c56c">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.DashboardTests.Dashboard_QuickActions_ShouldNavigateToRestaurants() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\DashboardTests.cs:line 64&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4c5dd7f9-2f5a-4e19-8846-1b729ec71215" testId="f4c042b9-e6a4-0308-8343-9204814c29d8" testName="RestaurantDetails_ShouldHaveEditButton" computerName="GREXAI" duration="00:00:02.5760250" startTime="2026-03-14T08:58:51.0843951+01:00" endTime="2026-03-14T08:58:53.6604203+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4c5dd7f9-2f5a-4e19-8846-1b729ec71215">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants/1&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants/1", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantDetails_ShouldHaveEditButton() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 123&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2435941b-8335-405b-92ad-a2d0723bd995" testId="3d13e00a-88d9-29b4-10bc-0cb5c1a54ca7" testName="OrderList_StatusFilters_ShouldBeVisible" computerName="GREXAI" duration="00:00:02.5861080" startTime="2026-03-14T08:58:38.0168476+01:00" endTime="2026-03-14T08:58:40.6029549+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2435941b-8335-405b-92ad-a2d0723bd995">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderList_StatusFilters_ShouldBeVisible() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 35&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="60bcdccf-268f-4e8a-995c-035ddeebd79c" testId="b0049c3c-8e69-840e-be7e-a8efed174654" testName="Reports_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:00:02.6009220" startTime="2026-03-14T08:58:48.4829881+01:00" endTime="2026-03-14T08:58:51.0839098+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="60bcdccf-268f-4e8a-995c-035ddeebd79c">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/reports&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/reports", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.ReportsTests.Reports_ShouldLoad_WithTitle() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\ReportsTests.cs:line 15&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="09af8a1d-0fc5-4a0b-b1bf-db3ee8a9dc2e" testId="dd06fa32-d09b-e717-ee53-e0c4a5ae69d8" testName="RestaurantList_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:00:02.7275370" startTime="2026-03-14T08:59:12.0764047+01:00" endTime="2026-03-14T08:59:14.8039412+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="09af8a1d-0fc5-4a0b-b1bf-db3ee8a9dc2e">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantList_ShouldLoad_WithTitle() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 15&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9e8734e5-0d75-42e9-bea6-6e9dcd3d96e1" testId="14cc680f-3284-6126-d4e4-6dac68b00ec3" testName="Dashboard_ShouldDisplayRecentOrders" computerName="GREXAI" duration="00:00:02.5435740" startTime="2026-03-14T08:57:48.1445521+01:00" endTime="2026-03-14T08:57:50.6881249+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9e8734e5-0d75-42e9-bea6-6e9dcd3d96e1">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.DashboardTests.Dashboard_ShouldDisplayRecentOrders() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\DashboardTests.cs:line 81&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="21c0dd44-6198-41de-abbf-e3ad1638aff8" testId="5feb6c41-5f70-d176-538a-34d0e474b879" testName="Navigation_BackNavigation_ShouldWork" computerName="GREXAI" duration="00:00:02.5101770" startTime="2026-03-14T08:58:03.3032161+01:00" endTime="2026-03-14T08:58:05.8133925+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="21c0dd44-6198-41de-abbf-e3ad1638aff8">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.NavigationTests.Navigation_BackNavigation_ShouldWork() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\NavigationTests.cs:line 78&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c8889b48-e380-4d9f-9a4e-2947a2e62b5d" testId="76847d41-c79a-cd41-d0b9-81eea12aceea" testName="RestaurantDetails_ShouldHaveMenuNavigationButton" computerName="GREXAI" duration="00:00:02.5736050" startTime="2026-03-14T08:58:53.6605282+01:00" endTime="2026-03-14T08:58:56.2341318+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c8889b48-e380-4d9f-9a4e-2947a2e62b5d">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants/1&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants/1", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantDetails_ShouldHaveMenuNavigationButton() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 132&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9888548a-0fa2-42e5-baf4-c38dce0d0078" testId="aa866dab-da6d-bce6-7262-674c334a18c0" testName="Reports_ShouldDisplayOrderStatusDistribution" computerName="GREXAI" duration="00:00:02.6285730" startTime="2026-03-14T08:58:40.6037419+01:00" endTime="2026-03-14T08:58:43.2323147+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9888548a-0fa2-42e5-baf4-c38dce0d0078">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/reports&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/reports", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.ReportsTests.Reports_ShouldDisplayOrderStatusDistribution() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\ReportsTests.cs:line 40&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="dec40c71-f830-48f9-ba51-4724f34a278e" testId="96d2d27d-380e-e78a-14f3-24cfe852ff2e" testName="OrderCreate_ShouldHaveCustomerInfoSection" computerName="GREXAI" duration="00:00:02.8535890" startTime="2026-03-14T08:58:16.1395959+01:00" endTime="2026-03-14T08:58:18.9931867+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dec40c71-f830-48f9-ba51-4724f34a278e">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders/new&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders/new", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderCreate_ShouldHaveCustomerInfoSection() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 70&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="091c489e-9df1-4a61-a27d-af20d8106bbb" testId="d0fa8e13-77b7-02cd-f1ad-37da3aa3ba13" testName="OrderList_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:00:02.6351000" startTime="2026-03-14T08:58:35.3812876+01:00" endTime="2026-03-14T08:58:38.0163864+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="091c489e-9df1-4a61-a27d-af20d8106bbb">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderList_ShouldLoad_WithTitle() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 15&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e309f72c-9d08-478b-a00a-f21eadfbb2c4" testId="5648c2e1-80d7-9340-3f8e-6ffb840ed505" testName="Dashboard_ShouldDisplayTopbar" computerName="GREXAI" duration="00:00:02.5210370" startTime="2026-03-14T08:57:53.2226125+01:00" endTime="2026-03-14T08:57:55.7436478+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e309f72c-9d08-478b-a00a-f21eadfbb2c4">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.DashboardTests.Dashboard_ShouldDisplayTopbar() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\DashboardTests.cs:line 35&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a4ee53e1-2e01-42c9-8565-37752f0c5cd7" testId="74ea3d1e-1062-e223-0eac-3232078bb5ff" testName="OrderDetails_ShouldShowStatusTimeline" computerName="GREXAI" duration="00:00:02.6068380" startTime="2026-03-14T08:58:27.2872098+01:00" endTime="2026-03-14T08:58:29.8940470+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a4ee53e1-2e01-42c9-8565-37752f0c5cd7">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders/1&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders/1", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderDetails_ShouldShowStatusTimeline() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 121&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="21a2ab2f-28d7-4232-b3c7-f1858e37bce1" testId="e75d5964-6dd3-e7c5-e9ad-ceef5a820c5b" testName="Dashboard_ShouldDisplayNavigationSidebar" computerName="GREXAI" duration="00:00:02.5316770" startTime="2026-03-14T08:57:45.6127700+01:00" endTime="2026-03-14T08:57:48.1444473+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="21a2ab2f-28d7-4232-b3c7-f1858e37bce1">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.DashboardTests.Dashboard_ShouldDisplayNavigationSidebar() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\DashboardTests.cs:line 24&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b5c158c9-5270-4084-8228-9731077fbab0" testId="8d22e843-eb41-3641-412b-595d82b041a7" testName="OrderCreate_ShouldLoad_WithTitle" computerName="GREXAI" duration="00:00:02.9503430" startTime="2026-03-14T08:58:18.9933136+01:00" endTime="2026-03-14T08:58:21.9436557+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b5c158c9-5270-4084-8228-9731077fbab0">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders/new&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders/new", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderCreate_ShouldLoad_WithTitle() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 62&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7f38372b-9c24-4cec-b8ce-6e4aa498c45a" testId="f6d42343-a999-b0db-6d2d-46b6aca1cc4d" testName="RestaurantForm_Create_ShouldRenderFormFields" computerName="GREXAI" duration="00:00:02.5875220" startTime="2026-03-14T08:59:01.4981413+01:00" endTime="2026-03-14T08:59:04.0856627+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7f38372b-9c24-4cec-b8ce-6e4aa498c45a">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants/new&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants/new", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantForm_Create_ShouldRenderFormFields() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 70&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c03a1f93-672a-480b-9bd3-0b9bd0460352" testId="be605db7-5691-7f91-dd87-393bd9bf1210" testName="Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage" computerName="GREXAI" duration="00:00:02.5504500" startTime="2026-03-14T08:58:05.8134862+01:00" endTime="2026-03-14T08:58:08.3639348+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c03a1f93-672a-480b-9bd3-0b9bd0460352">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.NavigationTests.Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\NavigationTests.cs:line 68&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7b86254b-a99c-42bd-a70d-1aa64be9b5df" testId="d96fef05-4059-374c-f261-9d3f0aa9ffb9" testName="RestaurantList_AddButton_ShouldNavigateToCreateForm" computerName="GREXAI" duration="00:00:02.6057080" startTime="2026-03-14T08:59:04.0857379+01:00" endTime="2026-03-14T08:59:06.6914458+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7b86254b-a99c-42bd-a70d-1aa64be9b5df">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantList_AddButton_ShouldNavigateToCreateForm() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 53&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="625acbe0-a5e0-4b02-92f6-a8e0e08a7038" testId="bb5a7d85-c87d-a61d-ff83-97a612d79a69" testName="OrderCreate_SelectRestaurant_ShouldLoadMenuItems" computerName="GREXAI" duration="00:00:02.5908560" startTime="2026-03-14T08:58:13.5460093+01:00" endTime="2026-03-14T08:58:16.1368645+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="625acbe0-a5e0-4b02-92f6-a8e0e08a7038">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders/new&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders/new", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderCreate_SelectRestaurant_ShouldLoadMenuItems() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 81&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1062a393-56a0-4f79-b9ad-b6c12a9cbe92" testId="7e32e90e-f33c-e180-95fc-3c25661d0dcb" testName="OrderDetails_ShouldLoad_WithOrderInfo" computerName="GREXAI" duration="00:00:02.7754629" startTime="2026-03-14T08:58:21.9476416+01:00" endTime="2026-03-14T08:58:24.7231045+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1062a393-56a0-4f79-b9ad-b6c12a9cbe92">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders/1&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders/1", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderDetails_ShouldLoad_WithOrderInfo() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 108&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c794121b-e636-4554-94bc-b438e23194f1" testId="5296417e-3960-6fbf-f3a5-18ba1d8148d0" testName="OrderList_FilterByStatus_ShouldFilterResults" computerName="GREXAI" duration="00:00:02.6367919" startTime="2026-03-14T08:58:29.8941267+01:00" endTime="2026-03-14T08:58:32.5309176+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c794121b-e636-4554-94bc-b438e23194f1">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/orders&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/orders", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.OrderTests.OrderList_FilterByStatus_ShouldFilterResults() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\OrderTests.cs:line 47&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3fa30216-695b-4270-b648-07b506e4b05f" testId="1e2139db-68ae-fbc3-550a-d43fc426b056" testName="RestaurantForm_Create_ShouldCreateAndRedirect" computerName="GREXAI" duration="00:00:02.5908330" startTime="2026-03-14T08:58:58.9069416+01:00" endTime="2026-03-14T08:59:01.4977743+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3fa30216-695b-4270-b648-07b506e4b05f">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/restaurants/new&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/restaurants/new", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal)&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.RestaurantTests.RestaurantForm_Create_ShouldCreateAndRedirect() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\RestaurantTests.cs:line 86&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1d1b6bce-2d42-4ca9-896f-6c9d1886ba2a" testId="54ad897b-3f8e-a559-a9f7-13ba2928bfeb" testName="Navigation_AllMainRoutes_ShouldLoadWithoutErrors" computerName="GREXAI" duration="00:00:02.5218560" startTime="2026-03-14T08:58:00.7812957+01:00" endTime="2026-03-14T08:58:03.3031505+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1d1b6bce-2d42-4ca9-896f-6c9d1886ba2a">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Playwright.PlaywrightException : net::ERR_CONNECTION_REFUSED at http://localhost:5103/&#xD;
+Call log:&#xD;
+  -   - navigating to "http://localhost:5103/", waiting until "load"</Message>
+          <StackTrace>   at Microsoft.Playwright.Transport.Connection.InnerSendMessageToServerAsync[T](ChannelOwner object, String method, Dictionary`2 dictionary, Boolean keepNulls) in /_/src/Playwright/Transport/Connection.cs:line 206&#xD;
+   at Microsoft.Playwright.Transport.Connection.WrapApiCallAsync[T](Func`1 action, Boolean isInternal) in /_/src/Playwright/Transport/Connection.cs:line 535&#xD;
+   at Microsoft.Playwright.Core.Frame.GotoAsync(String url, FrameGotoOptions options) in /_/src/Playwright/Core/Frame.cs:line 796&#xD;
+   at GastroSpot.Tests.E2E.GastroSpotTestBase.NavigateToAsync(String path) in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\GastroSpotTestBase.cs:line 48&#xD;
+   at GastroSpot.Tests.E2E.Tests.NavigationTests.Navigation_AllMainRoutes_ShouldLoadWithoutErrors() in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\Tests\NavigationTests.cs:line 26&#xD;
+   at NUnit.Framework.Internal.TaskAwaitAdapter.GenericAdapter`1.BlockUntilCompleted()&#xD;
+   at NUnit.Framework.Internal.MessagePumpStrategy.NoMessagePumpStrategy.WaitForCompletion(AwaitAdapter awaiter)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await[TResult](TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.AsyncToSyncAdapter.Await(TestExecutionContext context, Func`1 invoke)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.RunTestMethod(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.TestMethodCommand.Execute(TestExecutionContext context)&#xD;
+   at NUnit.Framework.Internal.Commands.BeforeAndAfterTestCommand.&lt;&gt;c__DisplayClass1_0.&lt;Execute&gt;b__0()&#xD;
+   at NUnit.Framework.Internal.Commands.DelegatingTestCommand.RunTestMethodInThreadAbortSafeZone(TestExecutionContext context, Action action)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RestaurantForm_Create_ShouldCreateAndRedirect" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="1e2139db-68ae-fbc3-550a-d43fc426b056">
+      <Execution id="3fa30216-695b-4270-b648-07b506e4b05f" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantForm_Create_ShouldCreateAndRedirect" />
+    </UnitTest>
+    <UnitTest name="OrderCreate_SelectRestaurant_ShouldLoadMenuItems" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="bb5a7d85-c87d-a61d-ff83-97a612d79a69">
+      <Execution id="625acbe0-a5e0-4b02-92f6-a8e0e08a7038" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderCreate_SelectRestaurant_ShouldLoadMenuItems" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayStatisticsCards" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="9224dbcd-de1f-80d0-5a52-655a4632da46">
+      <Execution id="db0f0ba4-59cf-496d-b347-3bb38cab86b1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayStatisticsCards" />
+    </UnitTest>
+    <UnitTest name="Dashboard_QuickActions_ShouldNavigateToRestaurants" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="ceef0496-b326-ce88-3539-5743d4cda2af">
+      <Execution id="710ef234-e019-405e-90cd-d00c3b37c56c" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_QuickActions_ShouldNavigateToRestaurants" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayRecentOrders" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="14cc680f-3284-6126-d4e4-6dac68b00ec3">
+      <Execution id="9e8734e5-0d75-42e9-bea6-6e9dcd3d96e1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayRecentOrders" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldDisplayOrderStatusDistribution" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="aa866dab-da6d-bce6-7262-674c334a18c0">
+      <Execution id="9888548a-0fa2-42e5-baf4-c38dce0d0078" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldDisplayOrderStatusDistribution" />
+    </UnitTest>
+    <UnitTest name="OrderDetails_ShouldLoad_WithOrderInfo" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="7e32e90e-f33c-e180-95fc-3c25661d0dcb">
+      <Execution id="1062a393-56a0-4f79-b9ad-b6c12a9cbe92" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderDetails_ShouldLoad_WithOrderInfo" />
+    </UnitTest>
+    <UnitTest name="OrderList_FilterByStatus_ShouldFilterResults" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5296417e-3960-6fbf-f3a5-18ba1d8148d0">
+      <Execution id="c794121b-e636-4554-94bc-b438e23194f1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_FilterByStatus_ShouldFilterResults" />
+    </UnitTest>
+    <UnitTest name="Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="be605db7-5691-7f91-dd87-393bd9bf1210">
+      <Execution id="c03a1f93-672a-480b-9bd3-0b9bd0460352" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_Breadcrumbs_ShouldBeVisible_OnRestaurantsPage" />
+    </UnitTest>
+    <UnitTest name="OrderDetails_ShouldShowOrderItems" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b7405c7c-ca22-1666-b8a9-5d7f2a9e4e56">
+      <Execution id="c835dbad-7986-4e8d-b910-63729dbea0af" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderDetails_ShouldShowOrderItems" />
+    </UnitTest>
+    <UnitTest name="Navigation_BackNavigation_ShouldWork" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5feb6c41-5f70-d176-538a-34d0e474b879">
+      <Execution id="21c0dd44-6198-41de-abbf-e3ad1638aff8" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_BackNavigation_ShouldWork" />
+    </UnitTest>
+    <UnitTest name="Navigation_AllMainRoutes_ShouldLoadWithoutErrors" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="54ad897b-3f8e-a559-a9f7-13ba2928bfeb">
+      <Execution id="1d1b6bce-2d42-4ca9-896f-6c9d1886ba2a" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_AllMainRoutes_ShouldLoadWithoutErrors" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldHaveEditButton" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="f4c042b9-e6a4-0308-8343-9204814c29d8">
+      <Execution id="4c5dd7f9-2f5a-4e19-8846-1b729ec71215" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldHaveEditButton" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayNavigationSidebar" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="e75d5964-6dd3-e7c5-e9ad-ceef5a820c5b">
+      <Execution id="21a2ab2f-28d7-4232-b3c7-f1858e37bce1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayNavigationSidebar" />
+    </UnitTest>
+    <UnitTest name="OrderDetails_ShouldShowStatusTimeline" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="74ea3d1e-1062-e223-0eac-3232078bb5ff">
+      <Execution id="a4ee53e1-2e01-42c9-8565-37752f0c5cd7" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderDetails_ShouldShowStatusTimeline" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldDisplayRestaurantPerformance" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="6ab64960-b900-d385-34c5-2e15c5cd0e66">
+      <Execution id="1f210881-e49e-461b-bdf1-6f9967576048" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldDisplayRestaurantPerformance" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldHaveMenuNavigationButton" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="76847d41-c79a-cd41-d0b9-81eea12aceea">
+      <Execution id="c8889b48-e380-4d9f-9a4e-2947a2e62b5d" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldHaveMenuNavigationButton" />
+    </UnitTest>
+    <UnitTest name="Navigation_SidebarLinks_ShouldNavigate" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="6e68461b-d4c6-5ffa-310a-0fbc63a54323">
+      <Execution id="999a4f2d-457c-4dc5-9a30-0d6592a9e42b" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_SidebarLinks_ShouldNavigate" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldDisplayTopbar" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="5648c2e1-80d7-9340-3f8e-6ffb840ed505">
+      <Execution id="e309f72c-9d08-478b-a00a-f21eadfbb2c4" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldDisplayTopbar" />
+    </UnitTest>
+    <UnitTest name="OrderList_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="d0fa8e13-77b7-02cd-f1ad-37da3aa3ba13">
+      <Execution id="091c489e-9df1-4a61-a27d-af20d8106bbb" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="OrderCreate_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="8d22e843-eb41-3641-412b-595d82b041a7">
+      <Execution id="b5c158c9-5270-4084-8228-9731077fbab0" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderCreate_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_ShouldDisplayDefaultRestaurants" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="7855cefb-3a2f-cdb9-4c7f-439cc4aa379a">
+      <Execution id="7a3317e8-618e-4ad9-8f79-2217646bbd0e" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_ShouldDisplayDefaultRestaurants" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldDisplaySummaryCards" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="06c1aff6-28b5-d3ba-e9ed-edc69aaac3f2">
+      <Execution id="b366f876-3731-4246-8b5a-49d1ed48f7ec" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldDisplaySummaryCards" />
+    </UnitTest>
+    <UnitTest name="Dashboard_ShouldLoad_WithCorrectTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="871a2b0a-f2e9-8e8b-3bd9-6a7f7b9eedcb">
+      <Execution id="9167f1aa-4489-43bc-951b-cf04675227da" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.DashboardTests" name="Dashboard_ShouldLoad_WithCorrectTitle" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="dd06fa32-d09b-e717-ee53-e0c4a5ae69d8">
+      <Execution id="09af8a1d-0fc5-4a0b-b1bf-db3ee8a9dc2e" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_SearchBar_ShouldFilter" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="62c76d62-7c25-3880-968e-e21c1f411acb">
+      <Execution id="3dc0575b-0257-41e3-bc08-834b29b2a5bc" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_SearchBar_ShouldFilter" />
+    </UnitTest>
+    <UnitTest name="RestaurantList_AddButton_ShouldNavigateToCreateForm" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="d96fef05-4059-374c-f261-9d3f0aa9ffb9">
+      <Execution id="7b86254b-a99c-42bd-a70d-1aa64be9b5df" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantList_AddButton_ShouldNavigateToCreateForm" />
+    </UnitTest>
+    <UnitTest name="OrderCreate_ShouldHaveCustomerInfoSection" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="96d2d27d-380e-e78a-14f3-24cfe852ff2e">
+      <Execution id="dec40c71-f830-48f9-ba51-4724f34a278e" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderCreate_ShouldHaveCustomerInfoSection" />
+    </UnitTest>
+    <UnitTest name="Navigation_404Route_ShouldShow404Page" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="c7e8d9de-ca31-9465-e5df-b020badc2db3">
+      <Execution id="946e4935-dc0b-45e6-b58d-3224b303c1fa" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_404Route_ShouldShow404Page" />
+    </UnitTest>
+    <UnitTest name="Navigation_HealthCheck_ShouldReturn200" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3e1c2ad0-c279-c0f1-978f-7b195530c4e1">
+      <Execution id="b7ae2c7e-2a70-4450-829c-c9896cb1d6ce" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.NavigationTests" name="Navigation_HealthCheck_ShouldReturn200" />
+    </UnitTest>
+    <UnitTest name="RestaurantForm_Create_ShouldRenderFormFields" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="f6d42343-a999-b0db-6d2d-46b6aca1cc4d">
+      <Execution id="7f38372b-9c24-4cec-b8ce-6e4aa498c45a" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantForm_Create_ShouldRenderFormFields" />
+    </UnitTest>
+    <UnitTest name="OrderList_StatusFilters_ShouldBeVisible" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3d13e00a-88d9-29b4-10bc-0cb5c1a54ca7">
+      <Execution id="2435941b-8335-405b-92ad-a2d0723bd995" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_StatusFilters_ShouldBeVisible" />
+    </UnitTest>
+    <UnitTest name="Reports_ShouldLoad_WithTitle" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b0049c3c-8e69-840e-be7e-a8efed174654">
+      <Execution id="60bcdccf-268f-4e8a-995c-035ddeebd79c" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.ReportsTests" name="Reports_ShouldLoad_WithTitle" />
+    </UnitTest>
+    <UnitTest name="OrderList_ShouldDisplayDefaultOrders" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="6c34dc16-5e32-bb39-afd1-ae732102dd8c">
+      <Execution id="6752c547-1123-4613-ad02-4f483df005d1" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.OrderTests" name="OrderList_ShouldDisplayDefaultOrders" />
+    </UnitTest>
+    <UnitTest name="RestaurantDetails_ShouldLoad_WithCorrectData" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="b9a906a5-b5e8-a2d2-3cca-71202b57f55c">
+      <Execution id="05c06472-db07-4e9a-aa41-c7433447f9aa" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.RestaurantTests" name="RestaurantDetails_ShouldLoad_WithCorrectData" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="b7405c7c-ca22-1666-b8a9-5d7f2a9e4e56" executionId="c835dbad-7986-4e8d-b910-63729dbea0af" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9a906a5-b5e8-a2d2-3cca-71202b57f55c" executionId="05c06472-db07-4e9a-aa41-c7433447f9aa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="06c1aff6-28b5-d3ba-e9ed-edc69aaac3f2" executionId="b366f876-3731-4246-8b5a-49d1ed48f7ec" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="871a2b0a-f2e9-8e8b-3bd9-6a7f7b9eedcb" executionId="9167f1aa-4489-43bc-951b-cf04675227da" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9224dbcd-de1f-80d0-5a52-655a4632da46" executionId="db0f0ba4-59cf-496d-b347-3bb38cab86b1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7855cefb-3a2f-cdb9-4c7f-439cc4aa379a" executionId="7a3317e8-618e-4ad9-8f79-2217646bbd0e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3e1c2ad0-c279-c0f1-978f-7b195530c4e1" executionId="b7ae2c7e-2a70-4450-829c-c9896cb1d6ce" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6e68461b-d4c6-5ffa-310a-0fbc63a54323" executionId="999a4f2d-457c-4dc5-9a30-0d6592a9e42b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c7e8d9de-ca31-9465-e5df-b020badc2db3" executionId="946e4935-dc0b-45e6-b58d-3224b303c1fa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="62c76d62-7c25-3880-968e-e21c1f411acb" executionId="3dc0575b-0257-41e3-bc08-834b29b2a5bc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6ab64960-b900-d385-34c5-2e15c5cd0e66" executionId="1f210881-e49e-461b-bdf1-6f9967576048" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c34dc16-5e32-bb39-afd1-ae732102dd8c" executionId="6752c547-1123-4613-ad02-4f483df005d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ceef0496-b326-ce88-3539-5743d4cda2af" executionId="710ef234-e019-405e-90cd-d00c3b37c56c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f4c042b9-e6a4-0308-8343-9204814c29d8" executionId="4c5dd7f9-2f5a-4e19-8846-1b729ec71215" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3d13e00a-88d9-29b4-10bc-0cb5c1a54ca7" executionId="2435941b-8335-405b-92ad-a2d0723bd995" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b0049c3c-8e69-840e-be7e-a8efed174654" executionId="60bcdccf-268f-4e8a-995c-035ddeebd79c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dd06fa32-d09b-e717-ee53-e0c4a5ae69d8" executionId="09af8a1d-0fc5-4a0b-b1bf-db3ee8a9dc2e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="14cc680f-3284-6126-d4e4-6dac68b00ec3" executionId="9e8734e5-0d75-42e9-bea6-6e9dcd3d96e1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5feb6c41-5f70-d176-538a-34d0e474b879" executionId="21c0dd44-6198-41de-abbf-e3ad1638aff8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="76847d41-c79a-cd41-d0b9-81eea12aceea" executionId="c8889b48-e380-4d9f-9a4e-2947a2e62b5d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa866dab-da6d-bce6-7262-674c334a18c0" executionId="9888548a-0fa2-42e5-baf4-c38dce0d0078" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="96d2d27d-380e-e78a-14f3-24cfe852ff2e" executionId="dec40c71-f830-48f9-ba51-4724f34a278e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d0fa8e13-77b7-02cd-f1ad-37da3aa3ba13" executionId="091c489e-9df1-4a61-a27d-af20d8106bbb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5648c2e1-80d7-9340-3f8e-6ffb840ed505" executionId="e309f72c-9d08-478b-a00a-f21eadfbb2c4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="74ea3d1e-1062-e223-0eac-3232078bb5ff" executionId="a4ee53e1-2e01-42c9-8565-37752f0c5cd7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e75d5964-6dd3-e7c5-e9ad-ceef5a820c5b" executionId="21a2ab2f-28d7-4232-b3c7-f1858e37bce1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8d22e843-eb41-3641-412b-595d82b041a7" executionId="b5c158c9-5270-4084-8228-9731077fbab0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f6d42343-a999-b0db-6d2d-46b6aca1cc4d" executionId="7f38372b-9c24-4cec-b8ce-6e4aa498c45a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="be605db7-5691-7f91-dd87-393bd9bf1210" executionId="c03a1f93-672a-480b-9bd3-0b9bd0460352" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d96fef05-4059-374c-f261-9d3f0aa9ffb9" executionId="7b86254b-a99c-42bd-a70d-1aa64be9b5df" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bb5a7d85-c87d-a61d-ff83-97a612d79a69" executionId="625acbe0-a5e0-4b02-92f6-a8e0e08a7038" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7e32e90e-f33c-e180-95fc-3c25661d0dcb" executionId="1062a393-56a0-4f79-b9ad-b6c12a9cbe92" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5296417e-3960-6fbf-f3a5-18ba1d8148d0" executionId="c794121b-e636-4554-94bc-b438e23194f1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1e2139db-68ae-fbc3-550a-d43fc426b056" executionId="3fa30216-695b-4270-b648-07b506e4b05f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="54ad897b-3f8e-a559-a9f7-13ba2928bfeb" executionId="1d1b6bce-2d42-4ca9-896f-6c9d1886ba2a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Wyniki, których nie ma na liście" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Wszystkie załadowane wyniki" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="35" executed="35" passed="0" failed="35" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>NUnit Adapter 5.0.0.0: Test execution started&#xD;
+Running all tests in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll&#xD;
+   NUnit3TestExecutor discovered 35 of 35 NUnit test cases using Current Discovery mode, Non-Explicit run&#xD;
+NUnit Adapter 5.0.0.0: Test execution complete&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

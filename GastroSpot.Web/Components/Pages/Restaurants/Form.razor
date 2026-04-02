@@ -1,0 +1,145 @@
+@page "/restaurants/new"
+@page "/restaurants/{Id:int}/edit"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IRestaurantService RestaurantService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+
+<PageTitle>@(_isNew ? "Nowa restauracja" : "Edytuj restaurację") - GASTRO-SPOT</PageTitle>
+
+<div class="mb-4">
+    <h1>@(_isNew ? "Nowa restauracja" : "Edytuj restaurację")</h1>
+    <a href="/restaurants" class="text-decoration-none">← Wróć do restauracji</a>
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <div class="card p-4" style="max-width:700px;">
+        <EditForm Model="@_model" OnValidSubmit="@SaveAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger mb-3" />
+
+            <div class="mb-3">
+                <label class="form-label">Nazwa <span class="text-danger">*</span></label>
+                <RadzenTextBox @bind-Value="_model.Name" id="name" placeholder="Wpisz nazwę restauracji…"
+                               class="w-100" aria-required="true" />
+                <ValidationMessage For="@(() => _model.Name)" class="text-danger small" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Opis</label>
+                <RadzenTextArea @bind-Value="_model.Description" Rows="3"
+                                placeholder="Krótki opis restauracji" class="w-100" />
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-8">
+                    <label class="form-label">Adres <span class="text-danger">*</span></label>
+                    <RadzenTextBox @bind-Value="_model.Address" placeholder="Ulica i numer…"
+                                   class="w-100" aria-required="true" />
+                    <ValidationMessage For="@(() => _model.Address)" class="text-danger small" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Miasto <span class="text-danger">*</span></label>
+                    <RadzenTextBox @bind-Value="_model.City" placeholder="Nazwa miasta…"
+                                   class="w-100" aria-required="true" />
+                    <ValidationMessage For="@(() => _model.City)" class="text-danger small" />
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Telefon</label>
+                    <RadzenTextBox @bind-Value="_model.Phone" placeholder="+48 22 123 4567" class="w-100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">E-mail</label>
+                    <RadzenTextBox @bind-Value="_model.Email" placeholder="kontakt@restauracja.pl" class="w-100" />
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <RadzenDropDown @bind-Value="_model.Status"
+                                    Data="@_restaurantStatuses"
+                                    class="w-100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Pojemność</label>
+                    <RadzenNumeric @bind-Value="_model.Capacity" Min="1" Max="9999" class="w-100" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                              ButtonType="ButtonType.Submit" Disabled="@_saving" />
+                <RadzenButton Text="Anuluj" Icon="cancel" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined"
+                              Click="@(() => NavigationManager.NavigateTo("/restaurants"))" />
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private Restaurant _model = new();
+    private bool _loading = true;
+    private bool _saving;
+    private readonly RestaurantStatus[] _restaurantStatuses = Enum.GetValues<RestaurantStatus>();
+    private bool _isNew => Id is null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue)
+        {
+            var r = await RestaurantService.GetByIdAsync(Id.Value);
+            if (r is not null)
+                _model = r;
+            else
+                NavigationManager.NavigateTo("/restaurants");
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            if (_isNew)
+                await RestaurantService.CreateAsync(_model);
+            else
+                await RestaurantService.UpdateAsync(_model);
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Zapisano",
+                Detail = $"'{_model.Name}' zostało zapisane.",
+                Duration = 3000
+            });
+            NavigationManager.NavigateTo("/restaurants");
+        }
+        catch
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd",
+                Detail = "Nie udało się zapisać restauracji. Spróbuj ponownie.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

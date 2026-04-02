@@ -1,0 +1,45 @@
+@page "/Error"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@layout MainLayout
+@using System.Diagnostics
+@using GastroSpot.Shared.Components.Base
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>Error - GASTRO-SPOT</PageTitle>
+
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; padding: 48px 24px;">
+    <RadzenIcon Icon="error_outline" Style="font-size: 96px; color: var(--gs-color-error); margin-bottom: 24px;" />
+    <h1 style="color: var(--gs-color-on-surface); font-size: 48px; font-weight: 700; margin: 0 0 8px 0;">Oops!</h1>
+    <h2 style="color: var(--gs-color-on-surface); margin: 0 0 16px 0;">An error occurred</h2>
+    <p style="color: var(--gs-color-on-surface-variant); max-width: 480px; margin: 0 0 24px 0;">
+        An unexpected error occurred while processing your request.
+        Our team has been notified and is working on a fix.
+    </p>
+
+    @if (ShowRequestId)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat" Style="max-width: 480px; margin-bottom: 24px; text-align: left;">
+            <strong>Request ID:</strong> <code>@RequestId</code>
+        </RadzenAlert>
+    }
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+        <GSButton Text="Go to Dashboard" Icon="home" ButtonStyle="ButtonStyle.Primary"
+                 OnClick="@(() => Navigation.NavigateTo("/"))" />
+        <GSButton Text="Try Again" Icon="refresh" ButtonStyle="ButtonStyle.Light"
+                 Variant="Variant.Outlined"
+                 OnClick="@(() => Navigation.NavigateTo(Navigation.Uri, true))" />
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

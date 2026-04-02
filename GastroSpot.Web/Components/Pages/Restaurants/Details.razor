@@ -1,0 +1,127 @@
+@page "/restaurants/{Id:int}"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IRestaurantService RestaurantService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<PageTitle>@(_restaurant?.Name ?? "Restaurant") - GASTRO-SPOT</PageTitle>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+}
+else if (_restaurant is null)
+{
+    <div class="text-center py-5">
+        <p class="text-muted">Restaurant not found.</p>
+        <RadzenButton Text="Back to Restaurants" Click="@(() => NavigationManager.NavigateTo("/restaurants"))" />
+    </div>
+}
+else
+{
+    <div class="gs-page-header d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <a href="/restaurants" class="text-decoration-none">← Back to Restaurants</a>
+            <h1 class="mb-1 mt-2">@_restaurant.Name</h1>
+            <span class="gs-status-badge badge bg-@GetStatusColor(_restaurant.Status)">@_restaurant.Status</span>
+        </div>
+        <div class="d-flex gap-2">
+            <RadzenButton Text="Menu" Icon="menu_book" ButtonStyle="ButtonStyle.Success"
+                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{Id}/menu"))" />
+            <RadzenButton Text="Edit" Icon="edit" ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{Id}/edit"))" />
+            <RadzenButton Text="Delete" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                          Variant="Variant.Outlined" Click="@DeleteAsync" />
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2 class="h5 mb-3">Details</h2>
+                @if (!string.IsNullOrEmpty(_restaurant.Description))
+                {
+                    <p class="text-muted">@_restaurant.Description</p>
+                }
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Address</dt>
+                    <dd class="col-sm-8">@_restaurant.Address, @_restaurant.City</dd>
+                    @if (!string.IsNullOrEmpty(_restaurant.Phone))
+                    {
+                        <dt class="col-sm-4">Phone</dt>
+                        <dd class="col-sm-8">@_restaurant.Phone</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(_restaurant.Email))
+                    {
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@_restaurant.Email</dd>
+                    }
+                    <dt class="col-sm-4">Capacity</dt>
+                    <dd class="col-sm-8">@_restaurant.Capacity seats</dd>
+                    <dt class="col-sm-4">Rating</dt>
+                    <dd class="col-sm-8">@_restaurant.AverageRating.ToString("F1") / 5.0</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Menu</h2>
+                    <a href="/restaurants/@Id/menu" class="btn btn-sm btn-outline-primary">View Full Menu</a>
+                </div>
+                <p class="text-muted small">Manage menu items for this restaurant.</p>
+                <RadzenButton Text="Add Menu Item" Icon="add" ButtonStyle="ButtonStyle.Success"
+                              Size="ButtonSize.Small"
+                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{Id}/menu/new"))" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Restaurant? _restaurant;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _restaurant = await RestaurantService.GetByIdAsync(Id);
+        _loading = false;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_restaurant is null) return;
+        var confirmed = await DialogService.Confirm(
+            $"Delete '{_restaurant.Name}'?",
+            "Confirm Delete",
+            new ConfirmOptions { OkButtonText = "Delete", CancelButtonText = "Cancel" });
+
+        if (confirmed == true)
+        {
+            await RestaurantService.DeleteAsync(Id);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Deleted",
+                Detail = "Restaurant deleted.",
+                Duration = 3000
+            });
+            NavigationManager.NavigateTo("/restaurants");
+        }
+    }
+
+    private string GetStatusColor(RestaurantStatus status) => status switch
+    {
+        RestaurantStatus.Active => "success",
+        RestaurantStatus.Inactive => "secondary",
+        RestaurantStatus.Closed => "danger",
+        _ => "warning"
+    };
+}

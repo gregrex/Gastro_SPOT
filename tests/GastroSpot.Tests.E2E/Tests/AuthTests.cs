@@ -1,0 +1,113 @@
+using Microsoft.Playwright;
+using Microsoft.Playwright.NUnit;
+using NUnit.Framework;
+
+namespace GastroSpot.Tests.E2E.Tests;
+
+[TestFixture]
+[Parallelizable(ParallelScope.Self)]
+public class AuthTests : GastroSpotTestBase
+{
+    [Test]
+    [Category("Auth")]
+    public async Task Login_ValidCredentials_ShouldSucceed()
+    {
+        await Page.GotoAsync($"{BaseUrl}/login");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        await Page.FillAsync("input#email", AdminEmail);
+        await Page.FillAsync("input#password", AdminPassword);
+        await Page.ClickAsync("button[type='submit']");
+
+        await Page.WaitForURLAsync(url => !url.Contains("/login"),
+            new PageWaitForURLOptions { Timeout = 10000 });
+        Page.Url.Should().NotContain("/login");
+    }
+
+    [Test]
+    [Category("Auth")]
+    public async Task Login_InvalidCredentials_ShouldShowError()
+    {
+        await Page.GotoAsync($"{BaseUrl}/login");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        await Page.FillAsync("input#email", "wrong@example.com");
+        await Page.FillAsync("input#password", "wrongpassword");
+        await Page.ClickAsync("button[type='submit']");
+
+        // Page should stay on login and show error
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        Page.Url.Should().Contain("/login");
+
+        var errorText = Page.Locator(".gs-alert-error");
+        await Expect(errorText).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 5000 });
+    }
+
+    [Test]
+    [Category("Auth")]
+    public async Task Login_EmptyFields_ShouldShowValidationErrors()
+    {
+        await Page.GotoAsync($"{BaseUrl}/login");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        await Page.ClickAsync("button[type='submit']");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        // Validation messages should appear
+        var validationMessages = Page.Locator(".gs-validation-message");
+        var count = await validationMessages.CountAsync();
+        count.Should().BeGreaterThan(0, "validation messages should appear for empty fields");
+    }
+
+    [Test]
+    [Category("Auth")]
+    public async Task Logout_WhenLoggedIn_ShouldRedirectToLogin()
+    {
+        await LoginAsAdminAsync();
+
+        // Navigate to logout
+        await LogoutAsync();
+
+        await Page.WaitForURLAsync(url => url.Contains("/login"),
+            new PageWaitForURLOptions { Timeout = 10000 });
+        Page.Url.Should().Contain("/login");
+    }
+
+    [Test]
+    [Category("Auth")]
+    public async Task Settings_WithoutAuth_ShouldRedirectToLogin()
+    {
+        // Ensure logged out
+        await LogoutAsync();
+
+        await Page.GotoAsync($"{BaseUrl}/settings");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        Page.Url.Should().Contain("/login",
+            "unauthenticated access to /settings should redirect to login");
+    }
+
+    [Test]
+    [Category("Auth")]
+    public async Task LoginPage_ShouldDisplayLoginForm()
+    {
+        await Page.GotoAsync($"{BaseUrl}/login");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        await Expect(Page.Locator("input#email")).ToBeVisibleAsync();
+        await Expect(Page.Locator("input#password")).ToBeVisibleAsync();
+        await Expect(Page.Locator("button[type='submit']")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    [Category("Auth")]
+    public async Task RegisterPage_ShouldDisplayRegisterForm()
+    {
+        await Page.GotoAsync($"{BaseUrl}/register");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        await Expect(Page.Locator("input[autocomplete='email']")).ToBeVisibleAsync();
+        await Expect(Page.Locator("input[autocomplete='new-password']")).ToBeVisibleAsync();
+        await Expect(Page.Locator("button[type='submit']")).ToBeVisibleAsync();
+    }
+}

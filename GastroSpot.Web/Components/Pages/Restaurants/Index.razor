@@ -1,0 +1,144 @@
+@page "/restaurants"
+@rendermode InteractiveServer
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@using Radzen.Blazor
+@using GastroSpot.Shared.Components.Base
+@inject IRestaurantService RestaurantService
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<PageTitle>Restauracje - GASTRO-SPOT</PageTitle>
+
+<nav class="rz-breadcrumb mb-3" aria-label="breadcrumb">
+    <span class="rz-breadcrumb-item"><a href="/">Strona główna</a></span>
+    <span class="rz-breadcrumb-item rz-breadcrumb-item-active">Restauracje</span>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">Restauracje</h1>
+        <p class="text-muted mb-0">Zarządzaj lokalizacjami restauracji</p>
+    </div>
+    <RadzenButton Text="Dodaj restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                  Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+</div>
+
+<div class="card p-3 mb-3">
+    <input class="form-control gs-search-input" placeholder="Szukaj restauracji…"
+           @bind="_searchTerm" @bind:event="oninput" @onkeyup="OnSearch" />
+</div>
+
+@if (_loading)
+{
+    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-2" />
+}
+
+@if (!_loading && _restaurants.Count == 0)
+{
+    <div class="text-center py-5 text-muted">
+        <span class="material-icons" style="font-size:3rem;">store_mall_directory</span>
+        <p class="mt-2">Nie znaleziono restauracji.</p>
+        <RadzenButton Text="Dodaj pierwszą restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+    </div>
+}
+else
+{
+    <RadzenDataGrid Data="@_restaurants" TItem="Restaurant" AllowPaging="true" PageSize="10"
+                    AllowSorting="true" class="rz-grid-table" RowClick="@OnRowClick">
+        <Columns>
+            <RadzenDataGridColumn TItem="Restaurant" Property="Name" Title="Nazwa" />
+            <RadzenDataGridColumn TItem="Restaurant" Property="City" Title="Miasto" />
+            <RadzenDataGridColumn TItem="Restaurant" Property="Phone" Title="Telefon" />
+            <RadzenDataGridColumn TItem="Restaurant" Property="Status" Title="Status">
+                <Template Context="r">
+                    <span class="gs-status-badge badge bg-@GetStatusColor(r.Status)">@GetStatusLabel(r.Status)</span>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="Restaurant" Property="Capacity" Title="Pojemność" />
+            <RadzenDataGridColumn TItem="Restaurant" Title="Akcje" Sortable="false">
+                <Template Context="r">
+                    <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}"))"
+                                  class="me-1" title="View" />
+                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}/edit"))"
+                                  class="me-1" title="Edit" />
+                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                  Click="@(async () => await DeleteAsync(r))" title="Delete" />
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
+
+@code {
+    private bool _loading = true;
+    private List<Restaurant> _restaurants = new();
+    private string _searchTerm = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _restaurants = await RestaurantService.GetAllAsync();
+        _loading = false;
+    }
+
+    private async Task OnSearch()
+    {
+        if (string.IsNullOrWhiteSpace(_searchTerm))
+            await LoadAsync();
+        else
+            _restaurants = await RestaurantService.SearchAsync(_searchTerm);
+    }
+
+    private void OnRowClick(DataGridRowMouseEventArgs<Restaurant> args)
+    {
+        if (args.Data is null) return;
+        NavigationManager.NavigateTo($"/restaurants/{args.Data.Id}");
+    }
+
+    private async Task DeleteAsync(Restaurant restaurant)
+    {
+        var confirmed = await DialogService.Confirm(
+            $"Usunąć '{restaurant.Name}'?",
+            "Potwierdź usunięcie",
+            new ConfirmOptions { OkButtonText = "Usuń", CancelButtonText = "Anuluj" });
+
+        if (confirmed == true)
+        {
+            await RestaurantService.DeleteAsync(restaurant.Id);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Usunięto",
+                Detail = $"'{restaurant.Name}' zostało usunięte.",
+                Duration = 3000
+            });
+            await LoadAsync();
+        }
+    }
+
+    private string GetStatusColor(RestaurantStatus status) => status switch
+    {
+        RestaurantStatus.Active => "success",
+        RestaurantStatus.Inactive => "secondary",
+        RestaurantStatus.Closed => "danger",
+        _ => "warning"
+    };
+
+    private static string GetStatusLabel(RestaurantStatus s) => s switch
+    {
+        RestaurantStatus.Active => "Aktywna",
+        RestaurantStatus.Inactive => "Nieaktywna",
+        RestaurantStatus.Closed => "Zamknięta",
+        _ => s.ToString()
+    };
+}

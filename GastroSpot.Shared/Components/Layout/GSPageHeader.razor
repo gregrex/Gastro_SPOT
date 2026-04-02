@@ -1,0 +1,56 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<div class="gs-page-header">
+    <div>
+        @if (ShowBreadcrumbs && Breadcrumbs != null)
+        {
+            <RadzenBreadCrumb>
+                @foreach (var crumb in Breadcrumbs)
+                {
+                    <RadzenBreadCrumbItem Text="@crumb.Text" Path="@crumb.Path" />
+                }
+            </RadzenBreadCrumb>
+        }
+        <h1>@Title</h1>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <p style="color: var(--gs-color-on-surface-variant); margin: 8px 0 0 0;">@Subtitle</p>
+        }
+    </div>
+    
+    <div class="gs-page-header-actions">
+        @if (SecondaryActions != null)
+        {
+            @SecondaryActions
+        }
+        
+        @if (ShowPrimaryAction)
+        {
+            <RadzenButton Text="@PrimaryActionText" 
+                         Icon="@PrimaryActionIcon"
+                         ButtonStyle="ButtonStyle.Primary" 
+                         Click="@OnPrimaryAction"
+                         Disabled="@PrimaryActionDisabled" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public bool ShowBreadcrumbs { get; set; } = true;
+    [Parameter] public List<BreadcrumbItem>? Breadcrumbs { get; set; }
+    [Parameter] public bool ShowPrimaryAction { get; set; } = true;
+    [Parameter] public string PrimaryActionText { get; set; } = "Action";
+    [Parameter] public string? PrimaryActionIcon { get; set; }
+    [Parameter] public bool PrimaryActionDisabled { get; set; }
+    [Parameter] public EventCallback OnPrimaryAction { get; set; }
+    [Parameter] public RenderFragment? SecondaryActions { get; set; }
+    
+    public class BreadcrumbItem
+    {
+        public string Text { get; set; } = "";
+        public string? Path { get; set; }
+    }
+}

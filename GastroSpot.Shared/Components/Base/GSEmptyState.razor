@@ -1,0 +1,29 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<div class="@($"gs-state-empty {CssClass}")">
+    <RadzenIcon Icon="@Icon" Style="font-size: 64px; opacity: 0.6;" />
+    <h3>@Title</h3>
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <p>@Message</p>
+    }
+    @if (ShowAction && !string.IsNullOrEmpty(ActionText))
+    {
+        <RadzenButton Text="@ActionText" 
+                     Icon="@ActionIcon"
+                     ButtonStyle="ButtonStyle.Primary" 
+                     Click="@OnAction" />
+    }
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "inbox";
+    [Parameter] public string Title { get; set; } = "No items found";
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool ShowAction { get; set; } = true;
+    [Parameter] public string? ActionText { get; set; } = "Add Item";
+    [Parameter] public string? ActionIcon { get; set; } = "add";
+    [Parameter] public EventCallback OnAction { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+}

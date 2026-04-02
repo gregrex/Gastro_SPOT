@@ -1,0 +1,116 @@
+@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+
+<div class="gs-form-group @CssClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="gs-form-label">
+            @Label
+            @if (Required)
+            {
+                <span class="gs-text-error">*</span>
+            }
+        </label>
+    }
+    
+    <RadzenTextBox 
+        Value="@Value"
+        ValueChanged="@(async (string? v) => { Value = v; await ValueChanged.InvokeAsync(v); })"
+        Placeholder="@Placeholder"
+        Disabled="@Disabled"
+        ReadOnly="@ReadOnly"
+        MaxLength="@MaxLength"
+        class="@InputCssClass"
+        aria-label="@(AriaLabel ?? Label)"
+        aria-required="@Required"
+        aria-describedby="@(HasError ? $"{Id}-error" : null)" />
+    
+    @if (HasError && !string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div id="@($"{Id}-error")" class="gs-text-error gs-mt-1" role="alert">
+            <small>@ErrorMessage</small>
+        </div>
+    }
+    
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <div class="gs-text-on-surface-variant gs-mt-1">
+            <small>@HelperText</small>
+        </div>
+    }
+</div>
+
+@code {
+    private static int _idCounter = 0;
+    private readonly string Id = $"gs-textfield-{++_idCounter}";
+    
+    /// <summary>
+    /// Field label
+    /// </summary>
+    [Parameter] public string? Label { get; set; }
+    
+    /// <summary>
+    /// Bound value
+    /// </summary>
+    [Parameter] public string? Value { get; set; }
+    
+    /// <summary>
+    /// Value changed callback
+    /// </summary>
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    
+    /// <summary>
+    /// Placeholder text
+    /// </summary>
+    [Parameter] public string? Placeholder { get; set; }
+    
+    /// <summary>
+    /// Required field indicator
+    /// </summary>
+    [Parameter] public bool Required { get; set; }
+    
+    /// <summary>
+    /// Disabled state
+    /// </summary>
+    [Parameter] public bool Disabled { get; set; }
+    
+    /// <summary>
+    /// Read-only state
+    /// </summary>
+    [Parameter] public bool ReadOnly { get; set; }
+    
+    /// <summary>
+    /// Maximum length
+    /// </summary>
+    [Parameter] public int? MaxLength { get; set; }
+    
+    /// <summary>
+    /// Helper text displayed below input
+    /// </summary>
+    [Parameter] public string? HelperText { get; set; }
+    
+    /// <summary>
+    /// Error message
+    /// </summary>
+    [Parameter] public string? ErrorMessage { get; set; }
+    
+    /// <summary>
+    /// Has error state
+    /// </summary>
+    [Parameter] public bool HasError { get; set; }
+    
+    /// <summary>
+    /// Additional CSS classes for container
+    /// </summary>
+    [Parameter] public string? CssClass { get; set; }
+    
+    /// <summary>
+    /// Additional CSS classes for input
+    /// </summary>
+    [Parameter] public string? InputCssClass { get; set; }
+    
+    /// <summary>
+    /// ARIA label for accessibility
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+}

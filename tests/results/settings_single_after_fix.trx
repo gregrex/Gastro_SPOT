@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="279ac483-08db-4596-9f29-bc46446e0d1e" name="dockerssh@GREXAI 2026-03-30 12:17:51" runUser="grexAI\dockerssh" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-03-30T12:17:51.5880230+02:00" queuing="2026-03-30T12:17:51.5880233+02:00" start="2026-03-30T12:16:32.8485678+02:00" finish="2026-03-30T12:17:51.5938040+02:00" />
+  <TestSettings name="default" id="fa4b501a-610f-43bc-82d2-f37f36e041da">
+    <Deployment runDeploymentRoot="dockerssh_GREXAI_2026-03-30_12_17_51" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f1da0f86-b582-45d4-ac6b-14a70fc7cd95" testId="3843c26e-4fbf-6e77-a179-107f1fe8524a" testName="Settings_SaveGeneral_ShouldShowNotification" computerName="GREXAI" duration="00:01:17.7653300" startTime="2026-03-30T12:16:33.6386163+02:00" endTime="2026-03-30T12:17:51.4038828+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f1da0f86-b582-45d4-ac6b-14a70fc7cd95" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Settings_SaveGeneral_ShouldShowNotification" storage="c:\projekty\gastro_spot\tests\gastrospot.tests.e2e\bin\debug\net10.0\gastrospot.tests.e2e.dll" id="3843c26e-4fbf-6e77-a179-107f1fe8524a">
+      <Execution id="f1da0f86-b582-45d4-ac6b-14a70fc7cd95" />
+      <TestMethod codeBase="C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll" adapterTypeName="executor://nunit3testexecutor/" className="GastroSpot.Tests.E2E.Tests.SettingsTests" name="Settings_SaveGeneral_ShouldShowNotification" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3843c26e-4fbf-6e77-a179-107f1fe8524a" executionId="f1da0f86-b582-45d4-ac6b-14a70fc7cd95" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Wyniki, których nie ma na liście" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Wszystkie załadowane wyniki" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>NUnit Adapter 5.0.0.0: Test execution started&#xD;
+Running selected tests in C:\projekty\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll&#xD;
+   NUnit3TestExecutor discovered 1 of 1 NUnit test cases using Current Discovery mode, Non-Explicit run&#xD;
+NUnit Adapter 5.0.0.0: Test execution complete&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>
