@@ -100,9 +100,19 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        _allItems = await MenuItemService.GetAllAsync();
-        _filtered = _allItems;
-        _loading = false;
+        try
+        {
+            _allItems = await MenuItemService.GetAllAsync();
+            _filtered = _allItems;
+        }
+        catch (Exception)
+        {
+            // GlobalIndex działa z pustą listą — nie blokuj
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private void ApplySearch()

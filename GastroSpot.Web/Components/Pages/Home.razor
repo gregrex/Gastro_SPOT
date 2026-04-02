@@ -101,25 +101,35 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var restaurantsTask = RestaurantService.GetAllAsync();
-        var ordersTask = OrderService.GetAllAsync();
-        var menuTask = MenuItemService.GetAllAsync();
+        try
+        {
+            var restaurantsTask = RestaurantService.GetAllAsync();
+            var ordersTask = OrderService.GetAllAsync();
+            var menuTask = MenuItemService.GetAllAsync();
 
-        await Task.WhenAll(restaurantsTask, ordersTask, menuTask);
+            await Task.WhenAll(restaurantsTask, ordersTask, menuTask);
 
-        _restaurants = restaurantsTask.Result;
-        _menuItemsCount = menuTask.Result.Count(m => m.IsAvailable);
-        var orders = ordersTask.Result;
+            _restaurants = restaurantsTask.Result;
+            _menuItemsCount = menuTask.Result.Count(m => m.IsAvailable);
+            var orders = ordersTask.Result;
 
-        _recentOrders = orders.Take(10).ToList();
-        _activeOrders = orders.Count(o =>
-            o.Status == OrderStatus.Preparing ||
-            o.Status == OrderStatus.Confirmed ||
-            o.Status == OrderStatus.Ready);
-        _pendingOrders = orders.Count(o => o.Status == OrderStatus.Pending);
-        _todayRevenue = orders
-            .Where(o => o.OrderDate.Date == DateTime.Today && o.Status != OrderStatus.Cancelled)
-            .Sum(o => o.TotalAmount);
-        _loading = false;
+            _recentOrders = orders.Take(10).ToList();
+            _activeOrders = orders.Count(o =>
+                o.Status == OrderStatus.Preparing ||
+                o.Status == OrderStatus.Confirmed ||
+                o.Status == OrderStatus.Ready);
+            _pendingOrders = orders.Count(o => o.Status == OrderStatus.Pending);
+            _todayRevenue = orders
+                .Where(o => o.OrderDate.Date == DateTime.Today && o.Status != OrderStatus.Cancelled)
+                .Sum(o => o.TotalAmount);
+        }
+        catch (Exception)
+        {
+            // Dashboard działa dalej z pustymi danymi — nie blokuj ładowania strony
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 }

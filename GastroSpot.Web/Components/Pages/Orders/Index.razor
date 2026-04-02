@@ -92,9 +92,25 @@ else
     private async Task LoadAsync()
     {
         _loading = true;
-        _orders = await OrderService.GetAllAsync();
-        ApplyFilter();
-        _loading = false;
+        try
+        {
+            _orders = await OrderService.GetAllAsync();
+            ApplyFilter();
+        }
+        catch (Exception)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd ładowania",
+                Detail = "Nie udało się pobrać zamówień. Odśwież stronę.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private void FilterByStatus(string status)
@@ -138,15 +154,28 @@ else
 
         if (confirmed == true)
         {
-            await OrderService.DeleteAsync(order.Id);
-            NotificationService.Notify(new NotificationMessage
+            try
             {
-                Severity = NotificationSeverity.Success,
-                Summary = "Usunięto",
-                Detail = $"Zamówienie #{order.Id} zostało usunięte.",
-                Duration = 3000
-            });
-            await LoadAsync();
+                await OrderService.DeleteAsync(order.Id);
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Usunięto",
+                    Detail = $"Zamówienie #{order.Id} zostało usunięte.",
+                    Duration = 3000
+                });
+                await LoadAsync();
+            }
+            catch (Exception)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Błąd",
+                    Detail = "Nie udało się usunąć zamówienia.",
+                    Duration = 4000
+                });
+            }
         }
     }
 

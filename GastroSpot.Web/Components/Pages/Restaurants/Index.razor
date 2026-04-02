@@ -87,16 +87,45 @@ else
     private async Task LoadAsync()
     {
         _loading = true;
-        _restaurants = await RestaurantService.GetAllAsync();
-        _loading = false;
+        try
+        {
+            _restaurants = await RestaurantService.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd ładowania",
+                Detail = "Nie udało się pobrać restauracji. Odśwież stronę.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private async Task OnSearch()
     {
-        if (string.IsNullOrWhiteSpace(_searchTerm))
-            await LoadAsync();
-        else
-            _restaurants = await RestaurantService.SearchAsync(_searchTerm);
+        try
+        {
+            if (string.IsNullOrWhiteSpace(_searchTerm))
+                await LoadAsync();
+            else
+                _restaurants = await RestaurantService.SearchAsync(_searchTerm);
+        }
+        catch (Exception)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd wyszukiwania",
+                Detail = "Nie udało się wyszukać restauracji.",
+                Duration = 4000
+            });
+        }
     }
 
     private void OnRowClick(DataGridRowMouseEventArgs<Restaurant> args)
@@ -114,15 +143,28 @@ else
 
         if (confirmed == true)
         {
-            await RestaurantService.DeleteAsync(restaurant.Id);
-            NotificationService.Notify(new NotificationMessage
+            try
             {
-                Severity = NotificationSeverity.Success,
-                Summary = "Usunięto",
-                Detail = $"'{restaurant.Name}' zostało usunięte.",
-                Duration = 3000
-            });
-            await LoadAsync();
+                await RestaurantService.DeleteAsync(restaurant.Id);
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Usunięto",
+                    Detail = $"'{restaurant.Name}' zostało usunięte.",
+                    Duration = 3000
+                });
+                await LoadAsync();
+            }
+            catch (Exception)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Błąd",
+                    Detail = "Nie udało się usunąć restauracji.",
+                    Duration = 4000
+                });
+            }
         }
     }
 

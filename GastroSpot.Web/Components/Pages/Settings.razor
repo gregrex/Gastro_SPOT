@@ -109,9 +109,19 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await LoadSettingsAsync();
-        _loading = false;
-        StateHasChanged();
+        try
+        {
+            await LoadSettingsAsync();
+        }
+        catch (Exception)
+        {
+            // JS interop niedostępny (SSR/prerender) — Settings załaduje domyślne wartości
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
     }
 
     private async Task LoadSettingsAsync()

@@ -12,6 +12,7 @@
 @inject IOrderService OrderService
 @inject IRestaurantService RestaurantService
 @inject IJSRuntime JS
+@inject NotificationService NotificationService
 
 <PageTitle>Raporty &amp; Analityka - GASTRO-SPOT</PageTitle>
 
@@ -185,52 +186,67 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var ordersTask = OrderService.GetAllAsync();
-        var restaurantsTask = RestaurantService.GetAllAsync();
-        await Task.WhenAll(ordersTask, restaurantsTask);
-
-        _orders = ordersTask.Result;
-        _restaurants = restaurantsTask.Result;
-
-        _totalOrders = _orders.Count;
-        _totalRevenue = _orders.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
-        _avgOrderValue = _totalOrders > 0 ? _totalRevenue / _totalOrders : 0;
-        _completedOrders = _orders.Count(o => o.Status == OrderStatus.Completed || o.Status == OrderStatus.Delivered);
-
-        _statusData = Enum.GetValues<OrderStatus>()
-            .Select(s => new ChartItem { Label = s.ToString(), Value = _orders.Count(o => o.Status == s) })
-            .Where(x => x.Value > 0)
-            .ToList();
-
-        _typeData = Enum.GetValues<OrderType>()
-            .Select(t => new ChartItem { Label = t.ToString(), Value = _orders.Count(o => o.Type == t) })
-            .Where(x => x.Value > 0)
-            .ToList();
-
-        _restaurantRevenue = _restaurants.Select(r => new ChartItem
+        try
         {
-            Label = r.Name.Length > 14 ? r.Name[..14] + "…" : r.Name,
-            Value = (int)_orders
-                .Where(o => o.RestaurantId == r.Id && o.Status != OrderStatus.Cancelled)
-                .Sum(o => o.TotalAmount)
-        }).ToList();
+            var ordersTask = OrderService.GetAllAsync();
+            var restaurantsTask = RestaurantService.GetAllAsync();
+            await Task.WhenAll(ordersTask, restaurantsTask);
 
-        _restaurantPerf = _restaurants.Select(r =>
-        {
-            var ro = _orders.Where(o => o.RestaurantId == r.Id).ToList();
-            var revenue = ro.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
-            var count = ro.Count;
-            return new RestaurantPerfRow
+            _orders = ordersTask.Result;
+            _restaurants = restaurantsTask.Result;
+
+            _totalOrders = _orders.Count;
+            _totalRevenue = _orders.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
+            _avgOrderValue = _totalOrders > 0 ? _totalRevenue / _totalOrders : 0;
+            _completedOrders = _orders.Count(o => o.Status == OrderStatus.Completed || o.Status == OrderStatus.Delivered);
+
+            _statusData = Enum.GetValues<OrderStatus>()
+                .Select(s => new ChartItem { Label = s.ToString(), Value = _orders.Count(o => o.Status == s) })
+                .Where(x => x.Value > 0)
+                .ToList();
+
+            _typeData = Enum.GetValues<OrderType>()
+                .Select(t => new ChartItem { Label = t.ToString(), Value = _orders.Count(o => o.Type == t) })
+                .Where(x => x.Value > 0)
+                .ToList();
+
+            _restaurantRevenue = _restaurants.Select(r => new ChartItem
             {
-                Name = r.Name,
-                OrderCount = count,
-                Revenue = revenue,
-                AvgOrder = count > 0 ? revenue / count : 0,
-                CancelRate = count > 0 ? (decimal)ro.Count(o => o.Status == OrderStatus.Cancelled) / count : 0,
-            };
-        }).OrderByDescending(r => r.Revenue).ToList();
+                Label = r.Name.Length > 14 ? r.Name[..14] + "…" : r.Name,
+                Value = (int)_orders
+                    .Where(o => o.RestaurantId == r.Id && o.Status != OrderStatus.Cancelled)
+                    .Sum(o => o.TotalAmount)
+            }).ToList();
 
-        _loading = false;
+            _restaurantPerf = _restaurants.Select(r =>
+            {
+                var ro = _orders.Where(o => o.RestaurantId == r.Id).ToList();
+                var revenue = ro.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
+                var count = ro.Count;
+                return new RestaurantPerfRow
+                {
+                    Name = r.Name,
+                    OrderCount = count,
+                    Revenue = revenue,
+                    AvgOrder = count > 0 ? revenue / count : 0,
+                    CancelRate = count > 0 ? (decimal)ro.Count(o => o.Status == OrderStatus.Cancelled) / count : 0,
+                };
+            }).OrderByDescending(r => r.Revenue).ToList();
+        }
+        catch (Exception)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd ładowania raportów",
+                Detail = "Nie udało się załadować danych raportowych. Odśwież stronę.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private async Task ExportCsvAsync()

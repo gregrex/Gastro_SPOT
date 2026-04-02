@@ -94,23 +94,56 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        _restaurant = await RestaurantService.GetByIdAsync(RestaurantId);
+        try
+        {
+            _restaurant = await RestaurantService.GetByIdAsync(RestaurantId);
+        }
+        catch (Exception) { /* kontynuuj — restaurant nie krytyczne dla listy */ }
         await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
         _loading = true;
-        _items = await MenuItemService.GetByRestaurantIdAsync(RestaurantId);
-        _loading = false;
+        try
+        {
+            _items = await MenuItemService.GetByRestaurantIdAsync(RestaurantId);
+        }
+        catch (Exception)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd ładowania",
+                Detail = "Nie udało się pobrać pozycji menu. Odśwież stronę.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private async Task OnSearch()
     {
-        if (string.IsNullOrWhiteSpace(_searchTerm))
-            await LoadAsync();
-        else
-            _items = await MenuItemService.SearchAsync(RestaurantId, _searchTerm);
+        try
+        {
+            if (string.IsNullOrWhiteSpace(_searchTerm))
+                await LoadAsync();
+            else
+                _items = await MenuItemService.SearchAsync(RestaurantId, _searchTerm);
+        }
+        catch (Exception)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd wyszukiwania",
+                Detail = "Nie udało się wyszukać pozycji menu.",
+                Duration = 4000
+            });
+        }
     }
 
     private async Task DeleteAsync(MenuItem item)
@@ -122,15 +155,28 @@ else
 
         if (confirmed == true)
         {
-            await MenuItemService.DeleteAsync(item.Id);
-            NotificationService.Notify(new NotificationMessage
+            try
             {
-                Severity = NotificationSeverity.Success,
-                Summary = "Usunięto",
-                Detail = $"'{item.Name}' zostało usunięte.",
-                Duration = 3000
-            });
-            await LoadAsync();
+                await MenuItemService.DeleteAsync(item.Id);
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Usunięto",
+                    Detail = $"'{item.Name}' zostało usunięte.",
+                    Duration = 3000
+                });
+                await LoadAsync();
+            }
+            catch (Exception)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Błąd",
+                    Detail = "Nie udało się usunąć pozycji menu.",
+                    Duration = 4000
+                });
+            }
         }
     }
 
