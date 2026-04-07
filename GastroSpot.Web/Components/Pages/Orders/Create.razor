@@ -1,5 +1,6 @@
 @page "/orders/new"
 @rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,Manager,Staff")]
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
@@ -9,6 +10,7 @@
 @inject IMenuItemService MenuItemService
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Nowe zamówienie - GASTRO-SPOT</PageTitle>
 
@@ -147,6 +149,7 @@ else
 }
 
 @code {
+    private ILogger _logger = default!;
     private Order _model = new() { Items = new() };
     private List<Restaurant> _restaurants = new();
     private List<MenuItem> _menuItems = new();
@@ -159,6 +162,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         _restaurants = await RestaurantService.GetAllAsync();
         _loading = false;
     }
@@ -234,8 +238,9 @@ else
             });
             NavigationManager.NavigateTo("/orders");
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas tworzenia zamówienia dla restauracji #{RestaurantId}", _model.RestaurantId);
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,

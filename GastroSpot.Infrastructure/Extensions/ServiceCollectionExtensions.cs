@@ -2,10 +2,13 @@ using GastroSpot.Infrastructure.Data;
 using GastroSpot.Infrastructure.Services;
 using GastroSpot.Shared.Models;
 using GastroSpot.Shared.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace GastroSpot.Infrastructure.Extensions;
 
@@ -59,6 +62,11 @@ public static class ServiceCollectionExtensions
             options.AccessDeniedPath = "/access-denied";
             options.SlidingExpiration = true;
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            // Zabezpieczenia cookie sesji (OWASP ASVS 3.4)
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.Cookie.Name = ".GastroSpot.Auth";
         });
 
         // Register EF Core service implementations
@@ -71,6 +79,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// Applies pending migrations and seeds initial data (admin user, roles).
+    /// Demo users and demo orders are only seeded in non-Production environments.
     /// Call this during app startup after building the host.
     /// </summary>
     public static async Task InitializeDatabaseAsync(this IServiceProvider services)
@@ -79,13 +88,19 @@ public static class ServiceCollectionExtensions
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
 
         await db.Database.MigrateAsync();
 
         await SeedRolesAsync(roleManager);
         await SeedAdminUserAsync(userManager, services.GetRequiredService<IConfiguration>());
-        await SeedDemoUsersAsync(userManager);
-        await SeedExtendedDemoDataAsync(db);
+
+        // Demo users and demo orders: only in Development / Staging — never in Production
+        if (!env.IsProduction())
+        {
+            await SeedDemoUsersAsync(userManager);
+            await SeedExtendedDemoDataAsync(db);
+        }
     }
 
     /// <summary>
@@ -250,6 +265,17 @@ public static class ServiceCollectionExtensions
     {
         var adminEmail = configuration["Seed:AdminEmail"] ?? "admin@gastrospot.local";
         var adminPassword = configuration["Seed:AdminPassword"] ?? "Admin@1234";
+
+        // Ostrzeżenie jeśli domyślne hasło admina nie zostało nadpisane w konfiguracji produkcyjnej
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+        if (isProduction && adminPassword == "Admin@1234")
+        {
+            // Rzuć wyjątek w produkcji — domyślne hasło jest niedopuszczalne
+            throw new InvalidOperationException(
+                "BŁĄD BEZPIECZEŃSTWA: Zmienna Seed__AdminPassword nie została ustawiona. " +
+                "Ustaw ją przez zmienną środowiskową lub konfigurację produkcyjną. " +
+                "Nie wolno używać domyślnego hasła 'Admin@1234' w środowisku produkcyjnym.");
+        }
 
         if (await userManager.FindByEmailAsync(adminEmail) is null)
         {

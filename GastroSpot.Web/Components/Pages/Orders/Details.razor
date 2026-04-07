@@ -7,6 +7,7 @@
 @inject IOrderService OrderService
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Zamówienie #@Id - GASTRO-SPOT</PageTitle>
 
@@ -167,6 +168,7 @@ else
 @code {
     [Parameter] public int Id { get; set; }
 
+    private ILogger _logger = default!;
     private Order? _order;
     private bool _loading = true;
     private bool _showStatusUpdate;
@@ -175,13 +177,24 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        _order = await OrderService.GetByIdAsync(Id);
-        if (_order is not null)
+        _logger = LoggerFactory.CreateLogger(GetType());
+        try
         {
-            var next = GetAllowedNextStatuses(_order.Status);
-            _newStatus = next.Count > 0 ? next[0] : _order.Status;
+            _order = await OrderService.GetByIdAsync(Id);
+            if (_order is not null)
+            {
+                var next = GetAllowedNextStatuses(_order.Status);
+                _newStatus = next.Count > 0 ? next[0] : _order.Status;
+            }
         }
-        _loading = false;
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd podczas ładowania zamówienia #{Id}", Id);
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private void ShowStatusUpdate() => _showStatusUpdate = true;
@@ -189,17 +202,31 @@ else
     private async Task UpdateStatusAsync()
     {
         if (_order is null) return;
-        _order = await OrderService.UpdateStatusAsync(Id, _newStatus);
-        _showStatusUpdate = false;
-        NotificationService.Notify(new NotificationMessage
+        try
         {
-            Severity = NotificationSeverity.Success,
-            Summary = "Zaktualizowano",
-            Detail = $"Status zmieniony na: {GetStatusLabel(_newStatus)}.",
-            Duration = 3000
-        });
-        var next = GetAllowedNextStatuses(_order.Status);
-        _newStatus = next.Count > 0 ? next[0] : _order.Status;
+            _order = await OrderService.UpdateStatusAsync(Id, _newStatus);
+            _showStatusUpdate = false;
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Zaktualizowano",
+                Detail = $"Status zmieniony na: {OrderHelpers.GetStatusLabel(_newStatus)}.",
+                Duration = 3000
+            });
+            var next = GetAllowedNextStatuses(_order.Status);
+            _newStatus = next.Count > 0 ? next[0] : _order.Status;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd podczas zmiany statusu zamówienia #{Id}", Id);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Błąd",
+                Detail = "Nie udało się zmienić statusu zamówienia.",
+                Duration = 4000
+            });
+        }
     }
 
     private static List<OrderStatus> GetAllowedNextStatuses(OrderStatus current) => current switch
@@ -212,37 +239,9 @@ else
         _                      => []
     };
 
-    private static string GetStatusLabel(OrderStatus s) => s switch
-    {
-        OrderStatus.Pending    => "Oczekujące",
-        OrderStatus.Confirmed  => "Potwierdzone",
-        OrderStatus.Preparing  => "W przygotowaniu",
-        OrderStatus.Ready      => "Gotowe",
-        OrderStatus.Delivered  => "Dostarczone",
-        OrderStatus.Completed  => "Zakończone",
-        OrderStatus.Cancelled  => "Anulowane",
-        _ => s.ToString()
-    };
-
-    private static string GetTypeLabel(OrderType t) => t switch
-    {
-        OrderType.DineIn   => "Na miejscu",
-        OrderType.TakeAway => "Na wynos",
-        OrderType.Delivery => "Dostawa",
-        _ => t.ToString()
-    };
-
-    private string GetStatusColor(OrderStatus status) => status switch
-    {
-        OrderStatus.Pending => "warning",
-        OrderStatus.Confirmed => "info",
-        OrderStatus.Preparing => "primary",
-        OrderStatus.Ready => "success",
-        OrderStatus.Delivered => "success",
-        OrderStatus.Completed => "secondary",
-        OrderStatus.Cancelled => "danger",
-        _ => "secondary"
-    };
+    private static string GetStatusLabel(OrderStatus s) => OrderHelpers.GetStatusLabel(s);
+    private static string GetTypeLabel(OrderType t) => OrderHelpers.GetTypeLabel(t);
+    private string GetStatusColor(OrderStatus s) => OrderHelpers.GetStatusColor(s);
 
     private record TimelineStep(
         OrderStatus Status, string Label, string Icon,

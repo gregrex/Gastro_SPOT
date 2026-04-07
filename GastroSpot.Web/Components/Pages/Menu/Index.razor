@@ -9,21 +9,26 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
 @inject DialogService DialogService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Menu - GASTRO-SPOT</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <a href="/restaurants/@RestaurantId" class="text-decoration-none">← Back to Restaurant</a>
+        <a href="/restaurants/@RestaurantId" class="text-decoration-none">← Wróć do restauracji</a>
         <h1 class="mb-1 mt-2">Menu @(_restaurant is not null ? $"— {_restaurant.Name}" : string.Empty)</h1>
-        <p class="text-muted mb-0">Manage menu items for this restaurant</p>
+        <p class="text-muted mb-0">Zarządzaj pozycjami menu tej restauracji</p>
     </div>
-    <RadzenButton Text="Add Item" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/new"))" />
+    <AuthorizeView Roles="Admin,Manager">
+        <Authorized>
+            <RadzenButton Text="Dodaj pozycję" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/new"))" />
+        </Authorized>
+    </AuthorizeView>
 </div>
 
 <div class="card p-3 mb-3">
-    <input class="form-control gs-search-input" placeholder="Search menu items..."
+    <input class="form-control gs-search-input" placeholder="Szukaj pozycji menu…"
            @bind="_searchTerm" @bind:event="oninput" @onkeyup="OnSearch" />
 </div>
 
@@ -73,11 +78,15 @@ else
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="MenuItem" Title="Akcje" Sortable="false">
                 <Template Context="m">
-                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/{m.Id}/edit"))"
-                                  class="me-1" title="Edit" />
-                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                  Click="@(async () => await DeleteAsync(m))" title="Delete" />
+                    <AuthorizeView Roles="Admin,Manager">
+                        <Authorized>
+                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/{m.Id}/edit"))"
+                                          class="me-1" title="Edytuj" />
+                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                          Click="@(async () => await DeleteAsync(m))" title="Usuń" />
+                        </Authorized>
+                    </AuthorizeView>
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -87,6 +96,7 @@ else
 @code {
     [Parameter] public int RestaurantId { get; set; }
 
+    private ILogger _logger = default!;
     private bool _loading = true;
     private List<MenuItem> _items = new();
     private Restaurant? _restaurant;
@@ -94,11 +104,12 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         try
         {
             _restaurant = await RestaurantService.GetByIdAsync(RestaurantId);
         }
-        catch (Exception) { /* kontynuuj — restaurant nie krytyczne dla listy */ }
+        catch (Exception ex) { _logger.LogWarning(ex, "Nie udało się załadować restauracji #{Id}", RestaurantId); }
         await LoadAsync();
     }
 
@@ -109,8 +120,9 @@ else
         {
             _items = await MenuItemService.GetByRestaurantIdAsync(RestaurantId);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas ładowania menu restauracji #{Id}", RestaurantId);
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,
@@ -134,8 +146,9 @@ else
             else
                 _items = await MenuItemService.SearchAsync(RestaurantId, _searchTerm);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas wyszukiwania menu restauracji #{Id}", RestaurantId);
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,
@@ -167,8 +180,9 @@ else
                 });
                 await LoadAsync();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Błąd podczas usuwania pozycji menu '{Name}'", item.Name);
                 NotificationService.Notify(new NotificationMessage
                 {
                     Severity = NotificationSeverity.Error,
@@ -180,14 +194,5 @@ else
         }
     }
 
-    private static string GetCategoryLabel(MenuCategory c) => c switch
-    {
-        MenuCategory.Starter  => "Przystawka",
-        MenuCategory.Main     => "Danie główne",
-        MenuCategory.Dessert  => "Deser",
-        MenuCategory.Beverage => "Napój",
-        MenuCategory.Side     => "Dodatek",
-        MenuCategory.Special  => "Specjalność",
-        _ => c.ToString()
-    };
+    private static string GetCategoryLabel(MenuCategory c) => OrderHelpers.GetMenuCategoryLabel(c);
 }

@@ -136,6 +136,7 @@ else
         _darkMode           = await GetBoolAsync("gs_darkMode",       _darkMode);
         _itemsPerPage       = await GetIntAsync("gs_itemsPerPage",    _itemsPerPage);
         _defaultOrderType   = await GetAsync("gs_defaultOrderType",   _defaultOrderType);
+        await ApplyThemeAsync();
     }
 
     private async Task SaveGeneral()
@@ -160,7 +161,14 @@ else
         await JS.InvokeVoidAsync("localStorage.setItem", "gs_darkMode",         _darkMode.ToString());
         await JS.InvokeVoidAsync("localStorage.setItem", "gs_itemsPerPage",     _itemsPerPage.ToString());
         await JS.InvokeVoidAsync("localStorage.setItem", "gs_defaultOrderType", _defaultOrderType);
+        await ApplyThemeAsync();
         Notify("Ustawienia wyświetlania zapisane.");
+    }
+
+    private async Task ApplyThemeAsync()
+    {
+        var theme = _darkMode ? "dark" : "light";
+        await JS.InvokeVoidAsync("document.documentElement.setAttribute", "data-theme", theme);
     }
 
     private async Task ResetSettings()

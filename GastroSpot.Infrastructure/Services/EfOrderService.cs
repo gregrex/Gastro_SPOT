@@ -70,6 +70,12 @@ public class EfOrderService : IOrderService
         await using var db = await _factory.CreateDbContextAsync();
         var order = await db.Orders.FindAsync(orderId)
             ?? throw new KeyNotFoundException($"Zamówienie #{orderId} nie istnieje");
+
+        // Blokada zmiany statusu z terminalnych stanów (Completed, Cancelled)
+        if (order.Status is OrderStatus.Completed or OrderStatus.Cancelled)
+            throw new InvalidOperationException(
+                $"Nie można zmienić statusu zamówienia #{orderId} — jest w stanie terminalnym ({order.Status}).");
+
         var oldStatus = order.Status;
         order.Status = newStatus;
         await db.SaveChangesAsync();

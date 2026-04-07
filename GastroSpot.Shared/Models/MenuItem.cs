@@ -9,7 +9,7 @@ public class MenuItem
     public int RestaurantId { get; set; }
     
     [Required(ErrorMessage = "Nazwa jest wymagana")]
-    [StringLength(100, ErrorMessage = "Nazwa nie może przekraczać 100 znaków")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Nazwa musi mieć od 2 do 100 znaków")]
     public string Name { get; set; } = string.Empty;
     
     [StringLength(500, ErrorMessage = "Opis nie może przekraczać 500 znaków")]
@@ -29,6 +29,7 @@ public class MenuItem
     
     public bool IsGlutenFree { get; set; }
     
+    [Range(0, 999, ErrorMessage = "Czas przygotowania musi być między 0 a 999 minut")]
     public int PreparationTime { get; set; } // in minutes
     
     [Url(ErrorMessage = "Nieprawidłowy adres URL zdjęcia")]

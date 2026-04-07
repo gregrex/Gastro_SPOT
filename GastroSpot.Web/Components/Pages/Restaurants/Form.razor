@@ -1,6 +1,7 @@
 @page "/restaurants/new"
 @page "/restaurants/{Id:int}/edit"
 @rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,Manager")]
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
@@ -8,6 +9,7 @@
 @inject IRestaurantService RestaurantService
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>@(_isNew ? "Nowa restauracja" : "Edytuj restaurację") - GASTRO-SPOT</PageTitle>
 
@@ -89,6 +91,7 @@ else
 @code {
     [Parameter] public int? Id { get; set; }
 
+    private ILogger _logger = default!;
     private Restaurant _model = new();
     private bool _loading = true;
     private bool _saving;
@@ -97,6 +100,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         if (Id.HasValue)
         {
             var r = await RestaurantService.GetByIdAsync(Id.Value);
@@ -127,8 +131,9 @@ else
             });
             NavigationManager.NavigateTo("/restaurants");
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas zapisywania restauracji '{Name}'", _model.Name);
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,

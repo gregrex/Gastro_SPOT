@@ -5,5 +5,5 @@ namespace GastroSpot.MauiApp;
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate
 {
-    protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+    protected override MauiHostingApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 }

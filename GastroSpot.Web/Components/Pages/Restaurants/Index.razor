@@ -8,6 +8,7 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
 @inject DialogService DialogService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Restauracje - GASTRO-SPOT</PageTitle>
 
@@ -21,8 +22,12 @@
         <h1 class="mb-1">Restauracje</h1>
         <p class="text-muted mb-0">Zarządzaj lokalizacjami restauracji</p>
     </div>
-    <RadzenButton Text="Dodaj restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                  Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+    <AuthorizeView Roles="Admin,Manager">
+        <Authorized>
+            <RadzenButton Text="Dodaj restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+        </Authorized>
+    </AuthorizeView>
 </div>
 
 <div class="card p-3 mb-3">
@@ -62,12 +67,16 @@ else
                 <Template Context="r">
                     <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                   Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}"))"
-                                  class="me-1" title="View" />
-                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}/edit"))"
-                                  class="me-1" title="Edit" />
-                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                  Click="@(async () => await DeleteAsync(r))" title="Delete" />
+                                  class="me-1" title="Szczegóły" />
+                    <AuthorizeView Roles="Admin,Manager">
+                        <Authorized>
+                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}/edit"))"
+                                          class="me-1" title="Edytuj" />
+                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                          Click="@(async () => await DeleteAsync(r))" title="Usuń" />
+                        </Authorized>
+                    </AuthorizeView>
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -75,12 +84,14 @@ else
 }
 
 @code {
+    private ILogger _logger = default!;
     private bool _loading = true;
     private List<Restaurant> _restaurants = new();
     private string _searchTerm = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         await LoadAsync();
     }
 
@@ -116,8 +127,9 @@ else
             else
                 _restaurants = await RestaurantService.SearchAsync(_searchTerm);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas wyszukiwania restauracji: {Term}", _searchTerm);
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,
@@ -155,8 +167,9 @@ else
                 });
                 await LoadAsync();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Błąd podczas usuwania restauracji #{Id}", restaurant.Id);
                 NotificationService.Notify(new NotificationMessage
                 {
                     Severity = NotificationSeverity.Error,

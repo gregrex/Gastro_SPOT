@@ -6,28 +6,28 @@
 @using Radzen.Blazor
 @inject NavigationManager Navigation
 
-<PageTitle>Error - GASTRO-SPOT</PageTitle>
+<PageTitle>Błąd - GASTRO-SPOT</PageTitle>
 
 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; padding: 48px 24px;">
     <RadzenIcon Icon="error_outline" Style="font-size: 96px; color: var(--gs-color-error); margin-bottom: 24px;" />
-    <h1 style="color: var(--gs-color-on-surface); font-size: 48px; font-weight: 700; margin: 0 0 8px 0;">Oops!</h1>
-    <h2 style="color: var(--gs-color-on-surface); margin: 0 0 16px 0;">An error occurred</h2>
+    <h1 style="color: var(--gs-color-on-surface); font-size: 48px; font-weight: 700; margin: 0 0 8px 0;">Ups!</h1>
+    <h2 style="color: var(--gs-color-on-surface); margin: 0 0 16px 0;">Wystąpił błąd</h2>
     <p style="color: var(--gs-color-on-surface-variant); max-width: 480px; margin: 0 0 24px 0;">
-        An unexpected error occurred while processing your request.
-        Our team has been notified and is working on a fix.
+        Podczas przetwarzania żądania wystąpił nieoczekiwany błąd.
+        Jeśli problem się powtarza, skontaktuj się z administratorem.
     </p>
 
     @if (ShowRequestId)
     {
         <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat" Style="max-width: 480px; margin-bottom: 24px; text-align: left;">
-            <strong>Request ID:</strong> <code>@RequestId</code>
+            <strong>ID żądania:</strong> <code>@RequestId</code>
         </RadzenAlert>
     }
 
     <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
-        <GSButton Text="Go to Dashboard" Icon="home" ButtonStyle="ButtonStyle.Primary"
+        <GSButton Text="Strona główna" Icon="home" ButtonStyle="ButtonStyle.Primary"
                  OnClick="@(() => Navigation.NavigateTo("/"))" />
-        <GSButton Text="Try Again" Icon="refresh" ButtonStyle="ButtonStyle.Light"
+        <GSButton Text="Spróbuj ponownie" Icon="refresh" ButtonStyle="ButtonStyle.Light"
                  Variant="Variant.Outlined"
                  OnClick="@(() => Navigation.NavigateTo(Navigation.Uri, true))" />
     </div>

@@ -93,6 +93,8 @@ body {
     min-height: calc(100vh - var(--gs-topbar-height));
     background-color: var(--gs-color-background);
     transition: margin-left var(--gs-transition-base) var(--gs-transition-ease);
+    /* Padding dla treści stron — bez dodatkowej klasy gs-content */
+    padding: var(--gs-content-padding);
 }
 
 .gs-main.sidebar-collapsed {

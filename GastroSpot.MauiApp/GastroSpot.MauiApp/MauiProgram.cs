@@ -6,9 +6,9 @@ namespace GastroSpot.MauiApp;
 
 public static class MauiProgram
 {
-    public static MauiApp CreateMauiApp()
+    public static MauiHostingApp CreateMauiApp()
     {
-        var builder = MauiApp.CreateBuilder();
+        var builder = MauiHostingApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>

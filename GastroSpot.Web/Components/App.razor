@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 
 <head>
     <meta charset="utf-8" />
@@ -7,6 +7,10 @@
     <base href="/" />
     <ResourcePreloader />
     
+    <!-- Inicjalizacja motywu przed renderingiem (zapobiega FOUC) -->
+    <script>
+        (function(){var d=localStorage.getItem('gs_darkMode');document.documentElement.setAttribute('data-theme',d==='false'?'light':'dark');})();
+    </script>
     <!-- Radzen Blazor CSS -->
     <link rel="stylesheet" href="_content/Radzen.Blazor/css/material-base.css">
     <link rel="stylesheet" href="_content/Radzen.Blazor/css/dark.css">

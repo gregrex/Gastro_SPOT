@@ -173,4 +173,80 @@ public class RestaurantAndMenuItemValidationTests
         var m = ValidMenuItem();
         Validate(m).Should().BeEmpty();
     }
+
+    // ── Nowe walidacje z audytu (MinimumLength, PreparationTime Range) ────────
+
+    [Fact]
+    public void MenuItem_WhenNameIsSingleChar_FailsValidation()
+    {
+        var m = ValidMenuItem();
+        m.Name = "A";
+        Validate(m).Should().Contain(v => v.MemberNames.Contains(nameof(MenuItem.Name)));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1000)]
+    public void MenuItem_WhenPreparationTimeOutOfRange_FailsValidation(int minutes)
+    {
+        var m = ValidMenuItem();
+        m.PreparationTime = minutes;
+        Validate(m).Should().Contain(v => v.MemberNames.Contains(nameof(MenuItem.PreparationTime)));
+    }
+
+    [Fact]
+    public void MenuItem_WhenPreparationTimeInRange_PassesValidation()
+    {
+        var m = ValidMenuItem();
+        m.PreparationTime = 15;
+        Validate(m).Should().NotContain(v => v.MemberNames.Contains(nameof(MenuItem.PreparationTime)));
+    }
+
+    // ── Nowe walidacje Restaurant (MinimumLength, PostalCode regex, Capacity) ─
+
+    [Fact]
+    public void Restaurant_WhenNameIsSingleChar_FailsValidation()
+    {
+        var r = ValidRestaurant();
+        r.Name = "A";
+        Validate(r).Should().Contain(v => v.MemberNames.Contains(nameof(Restaurant.Name)));
+    }
+
+    [Theory]
+    [InlineData("1234")]
+    [InlineData("12-34")]
+    [InlineData("AB-CDE")]
+    [InlineData("12345")]
+    public void Restaurant_WhenPostalCodeIsInvalidFormat_FailsValidation(string code)
+    {
+        var r = ValidRestaurant();
+        r.PostalCode = code;
+        Validate(r).Should().Contain(v => v.MemberNames.Contains(nameof(Restaurant.PostalCode)));
+    }
+
+    [Fact]
+    public void Restaurant_WhenPostalCodeIsValidPolishFormat_PassesValidation()
+    {
+        var r = ValidRestaurant();
+        r.PostalCode = "00-001";
+        Validate(r).Should().NotContain(v => v.MemberNames.Contains(nameof(Restaurant.PostalCode)));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(10000)]
+    public void Restaurant_WhenCapacityOutOfRange_FailsValidation(int capacity)
+    {
+        var r = ValidRestaurant();
+        r.Capacity = capacity;
+        Validate(r).Should().Contain(v => v.MemberNames.Contains(nameof(Restaurant.Capacity)));
+    }
+
+    [Fact]
+    public void Restaurant_WhenCapacityInRange_PassesValidation()
+    {
+        var r = ValidRestaurant();
+        r.Capacity = 100;
+        Validate(r).Should().NotContain(v => v.MemberNames.Contains(nameof(Restaurant.Capacity)));
+    }
 }

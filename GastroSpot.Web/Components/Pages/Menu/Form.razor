@@ -1,6 +1,7 @@
 @page "/restaurants/{RestaurantId:int}/menu/new"
 @page "/restaurants/{RestaurantId:int}/menu/{Id:int}/edit"
 @rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,Manager")]
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
@@ -8,6 +9,7 @@
 @inject IMenuItemService MenuItemService
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>@(_isNew ? "Nowa pozycja menu" : "Edytuj pozycję menu") - GASTRO-SPOT</PageTitle>
 
@@ -92,6 +94,7 @@ else
     [Parameter] public int RestaurantId { get; set; }
     [Parameter] public int? Id { get; set; }
 
+    private ILogger _logger = default!;
     private MenuItem _model = new();
     private bool _loading = true;
     private bool _saving;
@@ -100,19 +103,31 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        if (Id.HasValue)
+        _logger = LoggerFactory.CreateLogger(GetType());
+        try
         {
-            var item = await MenuItemService.GetByIdAsync(Id.Value);
-            if (item is not null)
-                _model = item;
+            if (Id.HasValue)
+            {
+                var item = await MenuItemService.GetByIdAsync(Id.Value);
+                if (item is not null)
+                    _model = item;
+                else
+                    NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+            }
             else
-                NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+            {
+                _model.RestaurantId = RestaurantId;
+            }
         }
-        else
+        catch (Exception ex)
         {
-            _model.RestaurantId = RestaurantId;
+            _logger.LogError(ex, "Błąd podczas ładowania pozycji menu #{Id}", Id);
+            NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
         }
-        _loading = false;
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private async Task SaveAsync()
@@ -137,6 +152,7 @@ else
         }
         catch
         {
+            _logger.LogError("Błąd podczas zapisywania pozycji menu '{Name}'", _model.Name);
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,

@@ -4,6 +4,7 @@ using GastroSpot.Web.Components.Account;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Caching.Memory;
 using Radzen;
 using Serilog;
 using Serilog.Events;
@@ -45,13 +46,23 @@ builder.Services.AddRadzenComponents();
 // Add health checks
 builder.Services.AddHealthChecks();
 
-// Rate limiting — ochrona przed brute-force (szczególnie endpoint /login)
+// Memory cache used for path-based rate limiting in Blazor SSR middleware
+builder.Services.AddMemoryCache();
+
+// Rate limiting — ochrona przed brute-force (szczególnie endpoint /login i /register)
 builder.Services.AddRateLimiter(options =>
 {
     options.AddFixedWindowLimiter("login", limiterOptions =>
     {
         limiterOptions.PermitLimit = 10;
         limiterOptions.Window = TimeSpan.FromMinutes(1);
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 0;
+    });
+    options.AddFixedWindowLimiter("register", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 5;
+        limiterOptions.Window = TimeSpan.FromMinutes(5);
         limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         limiterOptions.QueueLimit = 0;
     });
@@ -78,6 +89,13 @@ try
 {
     await app.Services.InitializeDatabaseAsync();
 }
+catch (InvalidOperationException ex) when (ex.Message.Contains("BŁĄD BEZPIECZEŃSTWA"))
+{
+    // Błąd konfiguracji bezpieczeństwa — nie wolno kontynuować (np. domyślne hasło admin w produkcji)
+    Log.Fatal(ex, "Krytyczny błąd konfiguracji bezpieczeństwa. Aplikacja nie może uruchomić się.");
+    await Log.CloseAndFlushAsync();
+    Environment.Exit(1);
+}
 catch (Exception ex)
 {
     Log.Error(ex, "Database initialization failed. Continuing without database...");
@@ -98,21 +116,52 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-    if (!app.Environment.IsDevelopment())
-    {
-        // CSP w produkcji — Blazor SignalR wymaga connect-src 'self' + ws:
-        context.Response.Headers["Content-Security-Policy"] =
-            "default-src 'self'; " +
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-            "font-src 'self' https://fonts.gstatic.com; " +
-            "img-src 'self' data:; " +
-            "connect-src 'self' ws: wss:;";
-    }
+
+    // CSP stosowany we wszystkich środowiskach. Blazor SignalR wymaga connect-src 'self' + ws:/wss:.
+    // 'unsafe-inline' i 'unsafe-eval' są wymagane przez Blazor Server (wbudowane skrypty i hot-reload).
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' https://fonts.gstatic.com; " +
+        "img-src 'self' data:; " +
+        "connect-src 'self' ws: wss:;";
+
     await next();
 });
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
+// Ręczna ochrona rate-limit dla Blazor SSR stron /login i /register (POST).
+// Blazor SSR nie obsługuje [EnableRateLimiting] na poziomie komponentów, więc
+// implementujemy throttling przez MemoryCache + middleware.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value?.ToLowerInvariant();
+    var isPost = context.Request.Method.Equals("POST", StringComparison.OrdinalIgnoreCase);
+    if (isPost && (path == "/register" || path == "/login"))
+    {
+        var cache = context.RequestServices.GetRequiredService<IMemoryCache>();
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var (limit, windowMinutes) = path == "/register" ? (5, 5) : (10, 1);
+        var key = $"rl_{path}_{ip}";
+        var attempts = cache.GetOrCreate(key, e =>
+        {
+            e.AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(windowMinutes);
+            return 0;
+        });
+        if (attempts >= limit)
+        {
+            context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            context.Response.Headers["Retry-After"] = (windowMinutes * 60).ToString();
+            await context.Response.WriteAsync("Zbyt wiele prób. Spróbuj ponownie za chwilę.");
+            return;
+        }
+        cache.Set(key, attempts + 1, DateTimeOffset.UtcNow.AddMinutes(windowMinutes));
+    }
+    await next();
+});
+
 app.UseRateLimiter();
 
 app.UseAuthentication();

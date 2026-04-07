@@ -197,4 +197,108 @@ public class ServiceSecurityTests : IDisposable
             i.RestaurantId.Should().Be(1, "nie powinno zwracać pozycji menu z innych restauracji")
         );
     }
+
+    // ── XSS payloads in stored data ───────────────────────────────────────────
+
+    [Theory]
+    [InlineData("<script>alert('xss')</script>")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("<img src=x onerror=alert(1)>")]
+    [InlineData("'\"><svg/onload=alert(1)>")]
+    public async Task CreateOrder_WithXssPayloadsInCustomerName_StoresLiterallyWithoutExecution(string xssPayload)
+    {
+        // EF Core zapisuje dane jako literal string — bez wykonania.
+        // Blazor renderuje je przez Razor encoding (@value) — nie jako surowy HTML.
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = xssPayload,
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            }
+        };
+
+        var created = await _orderService.CreateAsync(order);
+
+        // Dane muszą być przechowywane dokładnie tak jak zostały podane
+        // (encoding jest odpowiedzialnością warstwy prezentacji)
+        created.CustomerName.Should().Be(xssPayload);
+        created.Id.Should().BeGreaterThan(0);
+    }
+
+    // ── Boundary / extreme value attacks ─────────────────────────────────────
+
+    [Fact]
+    public async Task CreateOrder_WithMaxLengthCustomerName_DoesNotThrow()
+    {
+        var maxName = new string('A', 100);
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = maxName,
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            }
+        };
+
+        var created = await _orderService.CreateAsync(order);
+        created.CustomerName.Should().HaveLength(100);
+    }
+
+    [Fact]
+    public async Task UpdateStatus_FromTerminalState_ThrowsInvalidOperation()
+    {
+        // Tworzenie zamówienia w stanie Completed (terminal)
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Terminal State Test",
+            Status = OrderStatus.Completed,
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            }
+        };
+        var created = await _orderService.CreateAsync(order);
+
+        // Próba zmiany statusu z Completed (status terminalny) powinna być zablokowana
+        var act = async () => await _orderService.UpdateStatusAsync(created.Id, OrderStatus.Pending);
+        await act.Should().ThrowAsync<InvalidOperationException>(
+            "nie można cofnąć zamówienia z terminalnego stanu Completed");
+    }
+
+    [Fact]
+    public async Task UpdateStatus_FromCancelledState_ThrowsInvalidOperation()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Cancelled State Test",
+            Status = OrderStatus.Cancelled,
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            }
+        };
+        var created = await _orderService.CreateAsync(order);
+
+        var act = async () => await _orderService.UpdateStatusAsync(created.Id, OrderStatus.Pending);
+        await act.Should().ThrowAsync<InvalidOperationException>(
+            "nie można zmienić statusu anulowanego zamówienia");
+    }
+
+    // ── MenuItem cross-restaurant contamination ───────────────────────────────
+
+    [Fact]
+    public async Task SearchMenuItems_ForRestaurant2_DoesNotReturnRestaurant1Items()
+    {
+        var restaurant1Items = await _menuItemService.GetByRestaurantIdAsync(1);
+        var restaurant2Items = await _menuItemService.GetByRestaurantIdAsync(2);
+
+        var r1Ids = restaurant1Items.Select(i => i.Id).ToHashSet();
+        restaurant2Items.Should().NotContain(i => r1Ids.Contains(i.Id),
+            "pozycje menu restauracji 2 nie powinny zawierać elementów z restauracji 1");
+    }
 }

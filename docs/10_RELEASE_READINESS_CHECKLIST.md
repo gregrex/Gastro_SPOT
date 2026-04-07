@@ -22,6 +22,9 @@
 | 1.12 | Admin password konfigurowalny | ✅ | Seed:AdminPassword |
 | 1.13 | **PRZED WDROŻENIEM: zmienić admin password** | ⚠️ | Zmienić Admin@1234 |
 | 1.14 | HTTPS (Caddy reverse proxy) | ✅ | Automatyczny TLS |
+| 1.15 | Role-based auth na stronach CRUD (Admin/Manager) | ✅ | Restaurants, Menu, Orders — AuthorizeView |
+| 1.16 | Seed demo data tylko poza Production | ✅ | IHostEnvironment guard w InitializeDatabaseAsync |
+| 1.17 | HSTS header w Caddyfile | ✅ | max-age=31536000; includeSubDomains; preload |
 
 ## Sekcja 2: Walidacja danych
 
@@ -44,7 +47,7 @@
 | 3.2 | Testy walidacji modeli | ✅ | 27 nowych |
 | 3.3 | Testy bezpieczeństwa serwisów | ✅ | 18 nowych |
 | 3.4 | Testy E2E (Playwright) | ✅ | ~51 |
-| 3.5 | Wszystkie testy przechodzą | ✅ | 164/164 |
+| 3.5 | Wszystkie testy przechodzą | ✅ | **187/187** |
 | 3.6 | 0 błędów buildu | ✅ | 0 errors |
 | 3.7 | 0 ostrzeżeń buildu | ✅ | 0 warnings |
 
@@ -58,6 +61,9 @@
 | 4.4 | try/finally na loading states | ✅ |
 | 4.5 | Spójny język UI (PL) | ✅ |
 | 4.6 | Brak hardkodowanych sekretów w kodzie | ✅ |
+| 4.7 | Dark mode działa dynamicznie (localStorage + data-theme) | ✅ |
+| 4.8 | MauiApp namespace conflict naprawiony | ✅ | `MauiHostingApp` alias |
+| 4.9 | Seed demo data chroniona przed Production | ✅ | `IHostEnvironment` guard |
 
 ## Sekcja 5: DevOps i deployment
 

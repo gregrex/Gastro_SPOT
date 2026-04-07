@@ -8,6 +8,7 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
 @inject DialogService DialogService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Zamówienia - GASTRO-SPOT</PageTitle>
 
@@ -68,8 +69,12 @@ else
                     <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                   Click="@(() => NavigationManager.NavigateTo($"/orders/{o.Id}"))"
                                   class="me-1" title="Podgląd" />
-                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                  Click="@(async () => await DeleteAsync(o))" title="Usuń" />
+                    <AuthorizeView Roles="Admin,Manager">
+                        <Authorized>
+                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                          Click="@(async () => await DeleteAsync(o))" title="Usuń" />
+                        </Authorized>
+                    </AuthorizeView>
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -77,6 +82,7 @@ else
 }
 
 @code {
+    private ILogger _logger = default!;
     private bool _loading = true;
     private List<Order> _orders = new();
     private List<Order> _filtered = new();
@@ -86,6 +92,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         await LoadAsync();
     }
 
@@ -97,12 +104,11 @@ else
             _orders = await OrderService.GetAllAsync();
             ApplyFilter();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas ładowania zamówień");
             NotificationService.Notify(new NotificationMessage
             {
-                Severity = NotificationSeverity.Error,
-                Summary = "Błąd ładowania",
                 Detail = "Nie udało się pobrać zamówień. Odśwież stronę.",
                 Duration = 5000
             });
@@ -166,8 +172,9 @@ else
                 });
                 await LoadAsync();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Błąd podczas usuwania zamówienia #{Id}", order.Id);
                 NotificationService.Notify(new NotificationMessage
                 {
                     Severity = NotificationSeverity.Error,

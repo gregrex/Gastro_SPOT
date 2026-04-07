@@ -80,9 +80,13 @@ else
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="MenuItem" Title="Akcje" Sortable="false" Width="80px">
                             <Template Context="m">
-                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{restaurantId}/menu/{m.Id}/edit"))"
-                                              title="Edytuj" />
+                                <AuthorizeView Roles="Admin,Manager">
+                                    <Authorized>
+                                        <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                                      Click="@(() => NavigationManager.NavigateTo($"/restaurants/{restaurantId}/menu/{m.Id}/edit"))"
+                                                      title="Edytuj" />
+                                    </Authorized>
+                                </AuthorizeView>
                             </Template>
                         </RadzenDataGridColumn>
                     </Columns>

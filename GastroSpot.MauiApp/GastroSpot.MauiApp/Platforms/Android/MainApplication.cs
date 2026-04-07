@@ -11,5 +11,5 @@ public class MainApplication : MauiApplication
     {
     }
 
-    protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+    protected override MauiHostingApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 }

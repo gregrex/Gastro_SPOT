@@ -81,7 +81,10 @@
 
         if (HttpContext.User.Identity?.IsAuthenticated == true)
         {
-            NavigationManager.NavigateTo(ReturnUrl ?? "/");
+            var redirectTo = ReturnUrl;
+            if (string.IsNullOrEmpty(redirectTo) || !Uri.IsWellFormedUriString(redirectTo, UriKind.Relative))
+                redirectTo = "/";
+            NavigationManager.NavigateTo(redirectTo);
             return;
         }
 
@@ -93,7 +96,11 @@
             if (result.Succeeded)
             {
                 Logger.LogInformation("Użytkownik {Email} zalogował się.", Input.Email);
-                NavigationManager.NavigateTo(ReturnUrl ?? "/");
+                // Walidacja ReturnUrl — ochrona przed open redirect (OWASP A01)
+                var redirectTo = ReturnUrl;
+                if (string.IsNullOrEmpty(redirectTo) || !Uri.IsWellFormedUriString(redirectTo, UriKind.Relative))
+                    redirectTo = "/";
+                NavigationManager.NavigateTo(redirectTo);
             }
             else if (result.IsLockedOut)
             {

@@ -13,6 +13,7 @@
 @inject IRestaurantService RestaurantService
 @inject IJSRuntime JS
 @inject NotificationService NotificationService
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Raporty &amp; Analityka - GASTRO-SPOT</PageTitle>
 
@@ -154,10 +155,12 @@ else
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="Order" Property="Status" Title="Status">
                     <Template Context="o">
-                        <span class="badge bg-@GetStatusColor(o.Status)">@o.Status</span>
+                        <span class="badge bg-@GetStatusColor(o.Status)">@GetStatusLabel(o.Status)</span>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Order" Property="Type" Title="Typ" Width="100px" />
+                <RadzenDataGridColumn TItem="Order" Property="Type" Title="Typ" Width="100px">
+                    <Template Context="o">@GetTypeLabel(o.Type)</Template>
+                </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" Width="90px" />
                 <RadzenDataGridColumn TItem="Order" Property="OrderDate" Title="Data" FormatString="{0:g}" Width="130px" />
             </Columns>
@@ -166,6 +169,7 @@ else
 }
 
 @code {
+    private ILogger _logger = default!;
     private bool _loading = true;
     private List<Order> _orders = new();
     private int _totalOrders;
@@ -186,6 +190,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         try
         {
             var ordersTask = OrderService.GetAllAsync();
@@ -233,8 +238,9 @@ else
                 };
             }).OrderByDescending(r => r.Revenue).ToList();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas ładowania danych raportów");
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Error,
@@ -311,17 +317,9 @@ else
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64);
     }
 
-    private static string GetStatusColor(OrderStatus status) => status switch
-    {
-        OrderStatus.Pending    => "warning",
-        OrderStatus.Confirmed  => "info",
-        OrderStatus.Preparing  => "primary",
-        OrderStatus.Ready      => "success",
-        OrderStatus.Delivered  => "success",
-        OrderStatus.Completed  => "secondary",
-        OrderStatus.Cancelled  => "danger",
-        _ => "secondary"
-    };
+    private static string GetStatusColor(OrderStatus s) => OrderHelpers.GetStatusColor(s);
+    private static string GetStatusLabel(OrderStatus s) => OrderHelpers.GetStatusLabel(s);
+    private static string GetTypeLabel(OrderType t) => OrderHelpers.GetTypeLabel(t);
 
     private class ChartItem
     {

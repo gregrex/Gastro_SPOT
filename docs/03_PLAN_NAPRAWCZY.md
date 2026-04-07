@@ -112,11 +112,43 @@
 
 ## Priorytety backlogowe (pozostałe)
 
-| Priorytet | Zadanie |
-|---|---|
-| Średni | Standaryzacja empty/loading/error states w UI |
-| Średni | Naprawienie MauiApp namespace conflict |
-| Niski | HSTS header w Caddyfile |
-| Niski | CAPTCHA na logowaniu przy publicznym wdrożeniu |
+| Priorytet | Zadanie | Status |
+|---|---|---|
+| Wysoki | Rate limiting /register i /login (Blazor SSR middleware) | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | CSP we wszystkich środowiskach (nie tylko produkcja) | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | Walidacja seed password w produkcji — fail-fast | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | Cookie security (HttpOnly, Secure, SameSite) | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | Docker non-root user + curl healthcheck | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | Blokada terminalnych stanów zamówień (Completed/Cancelled) | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | Scentralizowane helper-metody etykiet (OrderHelpers.cs) | ✅ ZROBIONE (iteracja 4) |
+| Wysoki | Logowanie błędów we wszystkich stronach Blazor | ✅ ZROBIONE (iteracja 4) |
+| Środni | Standaryzacja empty/loading/error states w UI | 📋 Backlog |
+| Niski | CAPTCHA na logowaniu przy publicznym wdrożeniu | 📋 Backlog |
+| Niski | Server-side ustawienia (migracja z localStorage do DB) | 📋 Backlog |
+
+---
+
+## Iteracja 4 — Podsumowanie zmian
+
+| Etap | Zadanie | Status |
+|---|---|---|
+| Bezpieczeństwo | Cookie: HttpOnly, Secure=Always, SameSite=Strict | ✅ |
+| Bezpieczeństwo | Open redirect fix w Login.razor (ReturnUrl) | ✅ |
+| Bezpieczeństwo | Rate limiting POST /register (5 req/5min) i /login (10 req/1min) | ✅ |
+| Bezpieczeństwo | CSP we wszystkich środowiskach | ✅ |
+| Bezpieczeństwo | Seed password fail-fast w produkcji | ✅ |
+| Bezpieczeństwo | Blokada statusów terminalnych (Completed/Cancelled) | ✅ |
+| DevOps | Dockerfile non-root + curl dla healthcheck | ✅ |
+| Walidacje | MinimumLength=2 dla Name, PostalCode regex, Capacity/PreparationTime Range | ✅ |
+| Refaktoryzacja | OrderHelpers.cs — eliminacja duplikacji switch w 5 stronach | ✅ |
+| Jakość | ILoggerFactory + logowanie we wszystkich catch-blokach | ✅ |
+| Testy | +44 nowych testów (231 łącznie, było 187) | ✅ |
+
+**Wyniki końcowe iteracji 4:**
+```
+Build: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe: ✅ 231+/231+ PASS
+```
+
 | Niski | Server-side persistence dla ustawień użytkownika |
 | Niski | Guard `IsDevelopment()` na seed demo data |

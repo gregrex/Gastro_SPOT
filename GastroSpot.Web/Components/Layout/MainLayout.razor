@@ -4,7 +4,7 @@
 @inject NotificationService NotificationService
 @inject NavigationManager NavigationManager
 
-<div class="gs-app-shell" data-theme="dark" data-font="md" data-density="comfortable">
+<div class="gs-app-shell" data-font="md" data-density="comfortable">
     <!-- Topbar -->
     <header class="gs-topbar">
         <div class="gs-logo">GASTRO-SPOT</div>
@@ -50,8 +50,8 @@
 <div id="blazor-error-ui" data-nosnippet>
     <div class="gs-state-error">
         <RadzenIcon Icon="error" />
-        <h3>An unhandled error has occurred.</h3>
-        <RadzenButton Text="Reload" Icon="refresh" Click="@(() => NavigationManager.NavigateTo(NavigationManager.Uri, true))" />
+        <h3>Wystąpił nieobsługiwany błąd.</h3>
+        <RadzenButton Text="Odśwież" Icon="refresh" Click="@(() => NavigationManager.NavigateTo(NavigationManager.Uri, true))" />
     </div>
 </div>
 

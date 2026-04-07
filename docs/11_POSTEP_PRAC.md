@@ -65,7 +65,43 @@ Testy jednostkowe: ✅ 164/164 PASS
 
 ---
 
-## Status todos
+## Iteracja 2 — Tłumaczenia UI, role-based auth, dark mode, padding ✅
+
+### Przeanalizowano
+- Wszystkie strony Blazor pod kątem mieszanego języka angielski/polski
+- Role-based authorization na stronach CRUD
+- Mechanizm dark mode (localStorage vs DOM)
+- Padding głównej treści stron
+- Statusy zamówień w raportach
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `wwwroot/js/utils.js` | **KRYTYCZNY BUG**: `downloadFile` tworzył Blob z raw base64 zamiast zdekodowanych bajtów → eksporty CSV i Excel były uszkodzone. Naprawione przez `atob()` + `Uint8Array`. | KRYTYCZNE |
+| `wwwroot/js/utils.js` | Dodano IIFE do inicjalizacji `data-theme` na starcie (odczyt z localStorage) | WYSOKIE |
+| `Components/App.razor` | Inline script w `<head>` zapobiega FOUC przy ciemnym motywie; `lang="en"` → `lang="pl"` | ŚREDNIE |
+| `Components/Layout/MainLayout.razor` | Usunięto hardcoded `data-theme="dark"` z `.gs-app-shell`; przetłumaczono blazor-error-ui na PL | WYSOKIE |
+| `Components/Pages/Restaurants/Details.razor` | Całkowite tłumaczenie z angielskiego na polski; dodano `GetStatusLabel()`; try/catch w DeleteAsync | WYSOKIE |
+| `Components/Pages/Restaurants/Index.razor` | Przyciski Edytuj/Usuń/Dodaj opakowane w `<AuthorizeView Roles="Admin,Manager">` | KRYTYCZNE |
+| `Components/Pages/Restaurants/Form.razor` | Dodano `[Authorize(Roles = "Admin,Manager")]` | KRYTYCZNE |
+| `Components/Pages/Menu/Index.razor` | Tłumaczenie tekstów EN→PL; przyciski Edytuj/Usuń/Dodaj opakowane w `<AuthorizeView Roles="Admin,Manager">` | KRYTYCZNE |
+| `Components/Pages/Menu/Form.razor` | Dodano `[Authorize(Roles = "Admin,Manager")]` | KRYTYCZNE |
+| `Components/Pages/Orders/Create.razor` | Dodano `[Authorize(Roles = "Admin,Manager,Staff")]` | WYSOKIE |
+| `Components/Pages/Reports/Index.razor` | Dodano `GetStatusLabel()` i `GetTypeLabel()` → statusy wyświetlane po polsku | ŚREDNIE |
+| `Components/Pages/Settings.razor` | `SaveDisplay()` i `LoadSettingsAsync()` wywołują `ApplyThemeAsync()` → dark mode faktycznie działa | WYSOKIE |
+| `wwwroot/css/app.css` | Dodano `padding: var(--gs-content-padding)` do `.gs-main` → treść nie przylega do krawędzi | ŚREDNIE |
+
+### Wyniki build + testów
+
+```
+Build: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe: ✅ 164/164 PASS
+```
+
+---
+
+
 
 | ID | Zadanie | Status |
 |---|---|---|
@@ -91,11 +127,72 @@ Testy jednostkowe: ✅ 164/164 PASS
 
 ---
 
-## Co pozostało do zrobienia (backlog)
+## Iteracja 4 — Logowanie, walidacje modeli, rate limiting, refaktoryzacja ✅
 
-1. **UI empty/loading states** — standaryzacja Skeleton/Spinner/EmptyState komponentów
-2. **MauiApp namespace fix** — `GastroSpot.MauiApp` klasa vs namespace
-3. **HSTS w Caddyfile** — `Strict-Transport-Security` header
-4. **Seed data guard** — `if (IsDevelopment())` na seed demo data
-5. **CAPTCHA** — rozważyć dla publicznego wdrożenia
-6. **Server-side ustawienia** — migracja z localStorage do DB
+### Przeanalizowano
+- Wzorzec `@inject ILogger<ComponentName>` — powoduje błędy parsowania Razor (generics interpretowane jako HTML)
+- Brakujące walidacje na modelach Restaurant i MenuItem (MinimumLength, PostalCode regex, Range)
+- Duplikacja switch-expressions dla statusów/typów w 5+ stronach Blazor
+- Brak rate limitingu dla POST /register i /login (policy była zarejestrowana ale nie podpięta)
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `GastroSpot.Shared/Models/Restaurant.cs` | `MinimumLength=2` na Name; PostalCode regex `^\d{2}-\d{3}$`; `Range(0,9999)` na Capacity | WYSOKIE |
+| `GastroSpot.Shared/Models/MenuItem.cs` | `MinimumLength=2` na Name; `Range(0,999)` na PreparationTime | WYSOKIE |
+| `GastroSpot.Shared/Models/OrderHelpers.cs` | **NOWY plik** — scentralizowane helper-metody eliminujące ~5x duplikację switch-expressions | ŚREDNIE |
+| `Program.cs` | `AddMemoryCache()` + middleware rate-limiting dla POST /register (5 req/5min) i /login (10 req/1min) | WYSOKIE |
+| `Program.cs` | Usunięty martwy `using Microsoft.AspNetCore.RateLimiting` (policy nie były stosowane do endpoint-ów); dodany `using Microsoft.Extensions.Caching.Memory` | ŚREDNIE |
+| `Login.razor` | Walidacja ReturnUrl przez `Uri.IsWellFormedUriString(..., UriKind.Relative)` — ochrona przed open redirect | KRYTYCZNE |
+| `ServiceCollectionExtensions.cs` | Cookie security: `HttpOnly=true`, `SecurePolicy=Always`, `SameSite=Strict`, explicitna nazwa cookie | KRYTYCZNE |
+| `Dockerfile` | Dodano `adduser appuser`, `chown`, `USER appuser` — kontener nie działa jako root | WYSOKIE |
+| Wszystkie strony Blazor (8 plików) | Zamieniono `@inject ILogger<X>` na `@inject ILoggerFactory` + `_logger = LoggerFactory.CreateLogger(GetType())` — naprawa błędów parsowania Razor | WYSOKIE |
+| `Orders/Details.razor`, `Reports/Index.razor`, `Menu/Index.razor`, `Restaurants/Details.razor` | Zastąpiono lokalne switch-expressions wywołaniami `OrderHelpers.*` | ŚREDNIE |
+| `GastroSpot.Shared/Class1.cs` | Usunięty martwy plik | NISKIE |
+
+### Testy dodane
+
+| Plik | Opis | Liczba |
+|---|---|---|
+| `Models/OrderHelpersTests.cs` | **NOWY** — 21 testów wszystkich metod pomocniczych | +21 |
+| `Models/RestaurantAndMenuItemValidationTests.cs` | +10 testów nowych walidacji (MinimumLength, PostalCode, Capacity, PreparationTime) | +10 |
+
+### Wyniki build + testów
+
+```
+Build GastroSpot.Web:     ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe:        ✅ 231/231 PASS (było 187)
+```
+
+---
+
+
+
+---
+
+## Iteracja 3 — Role-based auth, dark mode guard, MauiApp fix, HSTS ✅
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `Components/Pages/Home.razor` | `@order.Status` → `GetHomeStatusLabel()` (PL); przycisk "Dodaj restaurację" w `AuthorizeView Roles="Admin,Manager"` | WYSOKIE |
+| `Components/Pages/Orders/Index.razor` | Przycisk "Usuń" owinięty w `AuthorizeView Roles="Admin,Manager"` | KRYTYCZNE |
+| `GastroSpot.MauiApp/GlobalUsings.cs` | Alias `MauiApp` → `MauiHostingApp` — naprawia CS0118 (namespace used as type) | WYSOKIE |
+| `GastroSpot.MauiApp/MauiProgram.cs` | Używa `MauiHostingApp` zamiast `MauiApp` | WYSOKIE |
+| `Platforms/Android/MainApplication.cs` | `CreateMauiApp()` → `MauiHostingApp` return type | WYSOKIE |
+| `Platforms/iOS/AppDelegate.cs` | `CreateMauiApp()` → `MauiHostingApp` return type | WYSOKIE |
+| `Platforms/MacCatalyst/AppDelegate.cs` | `CreateMauiApp()` → `MauiHostingApp` return type | WYSOKIE |
+| `Platforms/Windows/App.xaml.cs` | `CreateMauiApp()` → `MauiHostingApp` return type | WYSOKIE |
+| `ServiceCollectionExtensions.cs` | `SeedDemoUsersAsync` i `SeedExtendedDemoDataAsync` chronione przez `!env.IsProduction()` | KRYTYCZNE |
+| `Caddyfile` | Dodano blok `header` z HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy | WYSOKIE |
+
+### Wyniki build + testów
+
+```
+Build GastroSpot.Web:       ✅ 0 błędów, 0 ostrzeżeń
+Build GastroSpot.MauiApp:   ✅ 0 błędów, 0 ostrzeżeń (Windows target)
+Testy jednostkowe:          ✅ 187/187 PASS
+```
+
