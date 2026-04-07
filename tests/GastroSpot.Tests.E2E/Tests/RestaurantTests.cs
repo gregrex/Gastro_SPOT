@@ -171,7 +171,7 @@ public class RestaurantTests : GastroSpotTestBase
     {
         await NavigateToAsync("/restaurants/1");
 
-        var editButton = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Edit" }).First;
+        var editButton = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Edytuj" }).First;
         await Expect(editButton).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 10000 });
     }
 
@@ -194,7 +194,7 @@ public class RestaurantTests : GastroSpotTestBase
     {
         await NavigateToAsync("/restaurants/1");
 
-        var deleteButton = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Delete" }).First;
+        var deleteButton = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Usuń" }).First;
         await Expect(deleteButton).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 10000 });
     }
 
@@ -203,8 +203,8 @@ public class RestaurantTests : GastroSpotTestBase
     {
         await NavigateToAsync("/restaurants/1");
 
-        // Should show restaurant detail sections
-        await Expect(Page.Locator("text=Details")).ToBeVisibleAsync(
+        // Should show restaurant detail sections (PL labels)
+        await Expect(Page.Locator("text=Szczegóły")).ToBeVisibleAsync(
             new LocatorAssertionsToBeVisibleOptions { Timeout = 10000 });
         await Expect(Page.Locator("h2").Filter(new LocatorFilterOptions { HasText = "Menu" }).First)
             .ToBeVisibleAsync();

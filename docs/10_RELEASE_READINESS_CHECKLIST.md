@@ -20,11 +20,17 @@
 | 1.10 | Bezpieczne cookie auth | ✅ | HttpOnly, SlidingExpiration=8h |
 | 1.11 | Connection string poza repozytorium | ✅ | .env + zmienne środowiskowe |
 | 1.12 | Admin password konfigurowalny | ✅ | Seed:AdminPassword |
-| 1.13 | **PRZED WDROŻENIEM: zmienić admin password** | ⚠️ | Zmienić Admin@1234 |
+| 1.13 | **PRZED WDROŻENIEM: zmienić admin password** | ⚠️ | Zmienić w .env (fail-fast blokuje domyślne w Prod) |
 | 1.14 | HTTPS (Caddy reverse proxy) | ✅ | Automatyczny TLS |
 | 1.15 | Role-based auth na stronach CRUD (Admin/Manager) | ✅ | Restaurants, Menu, Orders — AuthorizeView |
 | 1.16 | Seed demo data tylko poza Production | ✅ | IHostEnvironment guard w InitializeDatabaseAsync |
 | 1.17 | HSTS header w Caddyfile | ✅ | max-age=31536000; includeSubDomains; preload |
+| 1.18 | Cookie security (HttpOnly, SameSite=Strict, Secure) | ✅ | ServiceCollectionExtensions |
+| 1.19 | Ochrona open redirect w Login.razor | ✅ | Uri.IsWellFormedUriString Relative |
+| 1.20 | Kontener Docker nie działa jako root | ✅ | appuser w Dockerfile |
+| 1.21 | Terminal state guard w UpdateStatusAsync | ✅ | Completed/Cancelled → InvalidOperationException |
+| 1.22 | GlobalIndex /menu wymaga autoryzacji | ✅ | @attribute [Authorize] dodany |
+| 1.23 | .env.example bez domyślnego hasła Admin@1234 | ✅ | CHANGE_ME_STRONG_PASSWORD |
 
 ## Sekcja 2: Walidacja danych
 
@@ -43,11 +49,11 @@
 
 | # | Wymaganie | Status | Liczba |
 |---|---|---|---|
-| 3.1 | Testy jednostkowe serwisów EF | ✅ | 113 |
-| 3.2 | Testy walidacji modeli | ✅ | 27 nowych |
-| 3.3 | Testy bezpieczeństwa serwisów | ✅ | 18 nowych |
-| 3.4 | Testy E2E (Playwright) | ✅ | ~51 |
-| 3.5 | Wszystkie testy przechodzą | ✅ | **187/187** |
+| 3.1 | Testy jednostkowe serwisów EF | ✅ | 243 (EfOrder: +4 terminal state) |
+| 3.2 | Testy walidacji modeli | ✅ | w puli 243 |
+| 3.3 | Testy bezpieczeństwa serwisów | ✅ | w puli 243 |
+| 3.4 | Testy E2E (Playwright) | ✅ | ~62 (+ ValidationTests, BusinessFlowTests) |
+| 3.5 | Wszystkie testy przechodzą | ✅ | **243/243 unit** |
 | 3.6 | 0 błędów buildu | ✅ | 0 errors |
 | 3.7 | 0 ostrzeżeń buildu | ✅ | 0 warnings |
 
@@ -64,6 +70,10 @@
 | 4.7 | Dark mode działa dynamicznie (localStorage + data-theme) | ✅ |
 | 4.8 | MauiApp namespace conflict naprawiony | ✅ | `MauiHostingApp` alias |
 | 4.9 | Seed demo data chroniona przed Production | ✅ | `IHostEnvironment` guard |
+| 4.10 | OrderHelpers — centralizacja switch-expressions | ✅ | Eliminacja ~5× duplikacji |
+| 4.11 | ILoggerFactory pattern na wszystkich stronach Blazor | ✅ | Zamiast `@inject ILogger<T>` |
+| 4.12 | Error state UI na stronach ładujących dane | ✅ | `_error` string + alert danger |
+| 4.13 | E2E testy używają polskich tekstów UI | ✅ | Naprawiono stale angielskie selektory |
 
 ## Sekcja 5: DevOps i deployment
 

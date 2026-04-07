@@ -203,7 +203,38 @@ Commity:  5585485, 44f320d, b3d2b65
 
 ---
 
+## Iteracja 6 — E2E bug-fixes, testy przepływów biznesowych, lądowanie marketing ✅
 
+### Przeanalizowano
+- Stale angielskie selektory w testach E2E po polonizacji UI (Edytuj/Usuń/Dodaj pozycję/Szukaj)
+- Brak testów negatywnych (auth redirect, błędna walidacja formularza) w E2E
+- Brak pełnych testów przepływu biznesowego (dashboard → restauracja → menu → zamówienie)
+- Wygaśnięcie numerów w Release Readiness Checklist (113 → 243, 187/187 → 243/243)
+
+### Naprawiono
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `RestaurantTests.cs` | `"Edit"` → `"Edytuj"`, `"Delete"` → `"Usuń"`, `text=Details` → `"Szczegóły"` | WYSOKIE |
+| `MenuTests.cs` | `"Add Item"` → `"Dodaj pozycję"`, `placeholder*='Search'` → `placeholder*='Szukaj'` | WYSOKIE |
+| `NavigationTests.cs` | Tytuł 404: `"Page Not Found"` → `"Nie znaleziono strony"` | ŚREDNIE |
+| `docs/10_RELEASE_READINESS_CHECKLIST.md` | Sekcja 3: 187/187 → 243/243; Sekcja 1: +6 nowych pozycji bezpieczeństwa; Sekcja 4: +4 pozycje jakości | NISKIE |
+| `docs/landing.html` | **NOWY** — one-page marketing website z dark theme | NISKIE |
+
+### Testy dodane
+
+| Plik | Opis | Liczba |
+|---|---|---|
+| `ValidationTests.cs` | **NOWY** — 7 testów E2E: empty form, invalid postal code, auth redirect dla 6 ścieżek, 404 | +7 |
+| `BusinessFlowTests.cs` | **NOWY** — 6 testów E2E przepływu biznesowego: dashboard, restauracja→menu, orders/new, order details, reports, /menu auth | +6 |
+
+### Wyniki build + testów
+
+```
+Build GastroSpot.Web:       ✅ 0 błędów, 0 ostrzeżeń
+Build GastroSpot.Tests.E2E: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe:          ✅ 243/243 PASS
+```
 
 ---
 

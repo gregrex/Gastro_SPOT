@@ -52,7 +52,7 @@ public class NavigationTests : GastroSpotTestBase
         await LoginAsAdminAsync();
         await NavigateToAsync("/this-page-does-not-exist-xyz");
 
-        await Expect(Page).ToHaveTitleAsync("Page Not Found - GASTRO-SPOT",
+        await Expect(Page).ToHaveTitleAsync("Nie znaleziono strony - GASTRO-SPOT",
             new PageAssertionsToHaveTitleOptions { Timeout = 10000 });
         await Expect(Page.Locator("h1").Filter(new LocatorFilterOptions { HasText = "404" }))
             .ToBeVisibleAsync();

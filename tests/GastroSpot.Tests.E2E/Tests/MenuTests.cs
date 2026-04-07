@@ -56,7 +56,7 @@ public class MenuTests : GastroSpotTestBase
     {
         await NavigateToAsync("/restaurants/1/menu");
 
-        var addBtn = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Add Item" }).First;
+        var addBtn = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Dodaj pozycję" }).First;
         await Expect(addBtn).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 15000 });
     }
 
@@ -65,7 +65,7 @@ public class MenuTests : GastroSpotTestBase
     {
         await NavigateToAsync("/restaurants/1/menu");
 
-        var addBtn = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Add Item" }).First;
+        var addBtn = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Dodaj pozycję" }).First;
         await Expect(addBtn).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 15000 });
         await addBtn.ClickAsync();
 
@@ -143,7 +143,7 @@ public class MenuTests : GastroSpotTestBase
             "() => { const g = document.querySelector('.rz-data-grid'); return g && g.innerText.includes('Margherita'); }",
             new PageWaitForFunctionOptions { Timeout = 45000 });
 
-        var searchBox = Page.Locator("input[placeholder*='Search']");
+        var searchBox = Page.Locator("input[placeholder*='Szukaj']");
         await Expect(searchBox).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 5000 });
 
         await searchBox.FillAsync("Margherita");
