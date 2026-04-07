@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GASTRO-SPOT — System zarządzania restauracjami</title>
+  <style>
+    /* ─── Reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      line-height: 1.6;
+    }
+
+    /* ─── Design tokens ────────────────────────────────────────────── */
+    :root {
+      --accent:   #f97316;
+      --accent2:  #fb923c;
+      --blue:     #38bdf8;
+      --green:    #4ade80;
+      --purple:   #a78bfa;
+      --surface:  #161b22;
+      --surface2: #21262d;
+      --border:   #30363d;
+      --muted:    #8b949e;
+      --radius:   12px;
+      --radius-sm: 6px;
+    }
+
+    /* ─── Utility ──────────────────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .badge-orange  { background: rgba(249,115,22,.15); color: var(--accent); border: 1px solid rgba(249,115,22,.3); }
+    .badge-blue    { background: rgba(56,189,248,.1);  color: var(--blue);   border: 1px solid rgba(56,189,248,.25); }
+    .badge-green   { background: rgba(74,222,128,.1);  color: var(--green);  border: 1px solid rgba(74,222,128,.25); }
+    .badge-purple  { background: rgba(167,139,250,.1); color: var(--purple); border: 1px solid rgba(167,139,250,.25); }
+
+    /* ─── NAV ───────────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,17,23,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      font-size: 1.25rem; font-weight: 800; color: var(--accent);
+      text-decoration: none; letter-spacing: -.5px;
+    }
+    .nav-logo span { color: #e6edf3; }
+    nav ul { display: flex; gap: 28px; list-style: none; }
+    nav ul a {
+      color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500;
+      transition: color .2s;
+    }
+    nav ul a:hover { color: #e6edf3; }
+    .nav-cta {
+      background: var(--accent); color: #fff; padding: 8px 18px;
+      border-radius: var(--radius-sm); font-weight: 600; font-size: .85rem;
+      text-decoration: none; transition: background .2s;
+    }
+    .nav-cta:hover { background: var(--accent2); }
+
+    /* ─── HERO ──────────────────────────────────────────────────────── */
+    #hero {
+      padding: 100px 0 80px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(249,115,22,.15) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(56,189,248,.07) 0%, transparent 60%);
+    }
+    #hero .overline {
+      margin-bottom: 20px;
+    }
+    #hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+      margin-bottom: 24px;
+    }
+    #hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2) 60%, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #hero p {
+      font-size: 1.2rem; color: var(--muted); max-width: 620px; margin: 0 auto 40px;
+    }
+    .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: #fff; padding: 14px 28px;
+      border-radius: var(--radius-sm); font-weight: 700; font-size: 1rem;
+      text-decoration: none; transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(249,115,22,.3); }
+    .btn-outline {
+      background: transparent; color: #e6edf3; padding: 14px 28px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 1rem; text-decoration: none; transition: all .2s;
+    }
+    .btn-outline:hover { border-color: var(--muted); background: var(--surface2); }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 48px; margin-top: 64px;
+      padding-top: 48px; border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .hero-stat .value { font-size: 2rem; font-weight: 800; color: #e6edf3; }
+    .hero-stat .label { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+
+    /* ─── SECTION headers ───────────────────────────────────────────── */
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-header h2 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; margin-top: 12px; margin-bottom: 12px;
+    }
+    .section-header p { color: var(--muted); font-size: 1.05rem; max-width: 560px; margin: 0 auto; }
+
+    section { padding: 96px 0; }
+
+    /* ─── FEATURES ──────────────────────────────────────────────────── */
+    #features { background: var(--surface); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+    }
+    .feature-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+    .feature-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p  { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+    /* ─── MODULES ───────────────────────────────────────────────────── */
+    .modules-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+    }
+    .module-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; position: relative; overflow: hidden;
+    }
+    .module-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .module-card.orange::before { background: var(--accent); }
+    .module-card.blue::before   { background: var(--blue); }
+    .module-card.green::before  { background: var(--green); }
+    .module-card.purple::before { background: var(--purple); }
+    .module-card .icon { font-size: 1.8rem; margin-bottom: 12px; }
+    .module-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .module-card p { color: var(--muted); font-size: .85rem; }
+    .module-card ul { color: var(--muted); font-size: .85rem; padding-left: 16px; margin-top: 8px; }
+    .module-card ul li { margin-bottom: 4px; }
+
+    /* ─── QUICKSTART ────────────────────────────────────────────────── */
+    #quickstart { background: var(--surface); }
+    .steps-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .step-list { display: flex; flex-direction: column; gap: 24px; }
+    .step {
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0; width: 36px; height: 36px;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .9rem; color: #fff;
+    }
+    .step-content h4 { font-weight: 700; margin-bottom: 4px; }
+    .step-content p { color: var(--muted); font-size: .9rem; }
+
+    .code-block {
+      background: #010409; border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .code-block-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--surface2); border-bottom: 1px solid var(--border);
+    }
+    .code-block-header span { font-size: .8rem; color: var(--muted); font-weight: 500; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #febc2e; }
+    .dot.g { background: #28c840; }
+    .code-block pre {
+      padding: 20px; font-size: .85rem; line-height: 1.7;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      overflow-x: auto;
+    }
+    .c-comment { color: #6a9955; }
+    .c-cmd     { color: #569cd6; }
+    .c-url     { color: var(--blue); text-decoration: underline; }
+    .c-val     { color: #ce9178; }
+    .c-flag    { color: #4ec9b0; }
+
+    /* ─── TECH STACK ────────────────────────────────────────────────── */
+    .tech-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px;
+    }
+    .tech-pill {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      text-align: center; font-size: .85rem; font-weight: 600; color: #e6edf3;
+      transition: border-color .2s;
+    }
+    .tech-pill:hover { border-color: var(--accent); }
+    .tech-pill .tech-icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+    .tech-pill .tech-sub  { display: block; font-size: .72rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+    /* ─── SECURITY ──────────────────────────────────────────────────── */
+    #security { background: var(--surface); }
+    .security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .sec-item {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .sec-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+    .sec-item h4 { font-size: .95rem; font-weight: 700; margin-bottom: 4px; }
+    .sec-item p  { font-size: .85rem; color: var(--muted); }
+
+    /* ─── ROLES ─────────────────────────────────────────────────────── */
+    .roles-table { width: 100%; border-collapse: collapse; }
+    .roles-table th, .roles-table td {
+      padding: 12px 16px; text-align: left;
+      border-bottom: 1px solid var(--border); font-size: .9rem;
+    }
+    .roles-table th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; }
+    .roles-table td:first-child { font-weight: 600; }
+    .check { color: var(--green); }
+    .cross { color: var(--muted); opacity: .4; }
+
+    /* ─── DOCKER ────────────────────────────────────────────────────── */
+    .docker-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+
+    /* ─── CTA ───────────────────────────────────────────────────────── */
+    #cta {
+      text-align: center;
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 50%, rgba(249,115,22,.1) 0%, transparent 70%);
+    }
+    #cta h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin: 16px 0 16px; }
+    #cta p  { color: var(--muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto 40px; }
+
+    /* ─── FOOTER ────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+    }
+    footer .inner {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    footer .logo { font-size: 1.1rem; font-weight: 800; color: var(--accent); }
+    footer .logo span { color: var(--muted); }
+    footer p { color: var(--muted); font-size: .85rem; }
+    footer .links { display: flex; gap: 20px; }
+    footer .links a { color: var(--muted); text-decoration: none; font-size: .85rem; }
+    footer .links a:hover { color: #e6edf3; }
+
+    /* ─── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav ul { display: none; }
+      .steps-wrapper, .docker-steps, .security-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAV ════════════════════════════════════════════════════════════ -->
+<nav>
+  <div class="container inner">
+    <a href="#hero" class="nav-logo">GASTRO<span>-SPOT</span></a>
+    <ul>
+      <li><a href="#features">Funkcje</a></li>
+      <li><a href="#modules">Moduły</a></li>
+      <li><a href="#quickstart">Start</a></li>
+      <li><a href="#security">Bezpieczeństwo</a></li>
+      <li><a href="#docker">Docker</a></li>
+    </ul>
+    <a href="#quickstart" class="nav-cta">⚡ Uruchom teraz</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ════════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="container">
+    <div class="overline">
+      <span class="badge badge-orange">🍽️ System gastronomiczny</span>
+    </div>
+    <h1>Zarządzaj restauracją<br><em>profesjonalnie i szybko</em></h1>
+    <p>
+      GASTRO-SPOT to kompletny system zarządzania restauracjami — zamówienia, menu,
+      raporty i wiele lokali w jednym miejscu. Gotowy do wdrożenia w 2 minuty.
+    </p>
+    <div class="hero-buttons">
+      <a href="#quickstart" class="btn-primary">
+        ⚡ Szybki start — lokalnie
+      </a>
+      <a href="#docker" class="btn-outline">
+        🐳 Uruchom przez Docker
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="value">243</div>
+        <div class="label">testów jednostkowych</div>
+      </div>
+      <div class="hero-stat">
+        <div class="value">51</div>
+        <div class="label">testów E2E</div>
+      </div>
+      <div class="hero-stat">
+        <div class="value">.NET 10</div>
+        <div class="label">Blazor Server</div>
+      </div>
+      <div class="hero-stat">
+        <div class="value">0</div>
+        <div class="label">błędów buildu</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ════════════════════════════════════════════════════════ -->
+<section id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-blue">Dlaczego GASTRO-SPOT?</span>
+      <h2>Wszystko czego potrzebuje restauracja</h2>
+      <p>Od przyjęcia zamówienia po raport przychodów — jeden system, zero kompromisów.</p>
+    </div>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(249,115,22,.12);">📋</div>
+        <h3>Zarządzanie zamówieniami</h3>
+        <p>Twórz, śledź i aktualizuj zamówienia w czasie rzeczywistym. Statusy od złożenia do dostarczenia z pełną historią.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(56,189,248,.12);">🏪</div>
+        <h3>Wiele restauracji</h3>
+        <p>Zarządzaj siecią lokali z jednego panelu. Każda restauracja ma własne menu, zamówienia i statystyki.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(74,222,128,.12);">📊</div>
+        <h3>Raporty i analizy</h3>
+        <p>Przychody, trendy, najpopularniejsze dania. Eksport do CSV i Excel. Filtry po dacie, restauracji i kategorii.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(167,139,250,.12);">📱</div>
+        <h3>Aplikacja mobilna (MAUI)</h3>
+        <p>Natywna aplikacja na Android i iOS zbudowana na .NET MAUI. Ten sam backend, pełna funkcjonalność w kieszeni.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(249,115,22,.12);">🔒</div>
+        <h3>Bezpieczeństwo klasy produkcyjnej</h3>
+        <p>OWASP Top 10, CSP, HSTS, rate limiting, cookie HttpOnly+SameSite, blokada brute-force, role-based access.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(56,189,248,.12);">🐳</div>
+        <h3>Docker gotowy od razu</h3>
+        <p>Jeden plik <code>docker compose up</code> uruchamia całość: aplikację, PostgreSQL i reverse proxy Caddy z HTTPS.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MODULES ══════════════════════════════════════════════════════════ -->
+<section id="modules">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-orange">Moduły systemu</span>
+      <h2>Co znajdziesz w środku</h2>
+      <p>Kompletny zestaw narzędzi skrojony pod gastronomię.</p>
+    </div>
+    <div class="modules-grid">
+
+      <div class="module-card orange">
+        <div class="icon">🏠</div>
+        <h3>Dashboard</h3>
+        <p>Panel główny z KPI w czasie rzeczywistym</p>
+        <ul>
+          <li>Liczba aktywnych zamówień</li>
+          <li>Przychód dzienny</li>
+          <li>Oczekujące zamówienia (alert)</li>
+          <li>Ostatnie 10 zamówień</li>
+        </ul>
+      </div>
+
+      <div class="module-card blue">
+        <div class="icon">🍽️</div>
+        <h3>Restauracje</h3>
+        <p>Zarządzanie lokalami gastronomicznymi</p>
+        <ul>
+          <li>Dodawanie/edycja restauracji</li>
+          <li>Status: Otwarta / Zamknięta</li>
+          <li>Adres, godziny, pojemność</li>
+          <li>Widok menu dla lokalu</li>
+        </ul>
+      </div>
+
+      <div class="module-card green">
+        <div class="icon">🧾</div>
+        <h3>Zamówienia</h3>
+        <p>Pełny cykl życia zamówienia</p>
+        <ul>
+          <li>Typy: Na miejscu, Odbiór, Dostawa</li>
+          <li>7 statusów z timeline</li>
+          <li>Wyszukiwanie i filtry</li>
+          <li>Ochrona przed zmianą stanu terminalnego</li>
+        </ul>
+      </div>
+
+      <div class="module-card purple">
+        <div class="icon">🍕</div>
+        <h3>Menu</h3>
+        <p>Pozycje menu per restauracja</p>
+        <ul>
+          <li>Kategorie (Przystawki, Dania, Desery...)</li>
+          <li>Ceny i czas przygotowania</li>
+          <li>Dostępność / niedostępność</li>
+          <li>Globalny widok wszystkich pozycji</li>
+        </ul>
+      </div>
+
+      <div class="module-card orange">
+        <div class="icon">📈</div>
+        <h3>Raporty</h3>
+        <p>Analityka i eksport danych</p>
+        <ul>
+          <li>Przychody z filtrami</li>
+          <li>Eksport CSV i Excel</li>
+          <li>Statystyki per restauracja</li>
+        </ul>
+      </div>
+
+      <div class="module-card blue">
+        <div class="icon">⚙️</div>
+        <h3>Ustawienia</h3>
+        <p>Personalizacja i konfiguracja</p>
+        <ul>
+          <li>Tryb jasny / ciemny</li>
+          <li>Waluta i strefa czasowa</li>
+          <li>Powiadomienia</li>
+          <li>Domyślny typ zamówienia</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUICKSTART ═══════════════════════════════════════════════════════ -->
+<section id="quickstart" style="background:var(--surface);">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-green">Szybki start</span>
+      <h2>Gotowy w 2 minuty — lokalnie</h2>
+      <p>Wymagane tylko .NET 10 SDK. Baza SQLite tworzy się automatycznie.</p>
+    </div>
+
+    <div class="steps-wrapper">
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Pobierz .NET 10 SDK</h4>
+            <p>Jeśli jeszcze nie masz — <a href="https://dotnet.microsoft.com/download/dotnet/10.0" style="color:var(--blue);" target="_blank">dotnet.microsoft.com</a>. Bezpłatny i multiplatformowy.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Uruchom aplikację</h4>
+            <p>Wejdź do katalogu <code style="color:var(--accent);">GastroSpot.Web</code> i wykonaj <code style="color:var(--accent);">dotnet run</code>. SQLite gotowe.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Otwórz przeglądarkę</h4>
+            <p>Przejdź na <strong>http://localhost:5103</strong> i zaloguj się danymi administratora.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Eksploruj dane demo</h4>
+            <p>System zawiera 3 restauracje, menu i zamówienia gotowe do przetestowania wszystkich funkcji.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots">
+            <div class="dot r"></div>
+            <div class="dot y"></div>
+            <div class="dot g"></div>
+          </div>
+          <span>PowerShell / Terminal</span>
+        </div>
+        <pre><span class="c-comment"># 1. Sklonuj repozytorium</span>
+<span class="c-cmd">git clone</span> https://github.com/your-org/gastro-spot
+<span class="c-cmd">cd</span> gastro-spot
+
+<span class="c-comment"># 2. Uruchom aplikację</span>
+<span class="c-cmd">cd</span> GastroSpot.Web
+<span class="c-cmd">dotnet run</span>
+
+<span class="c-comment"># 3. Otwórz przeglądarkę</span>
+<span class="c-url">http://localhost:5103</span>
+
+<span class="c-comment"># Dane logowania demo:</span>
+Email:  <span class="c-val">admin@gastrospot.local</span>
+Hasło:  <span class="c-val">Admin@1234</span>
+
+<span class="c-comment"># Uruchom testy jednostkowe (243 szt.):</span>
+<span class="c-cmd">dotnet test</span> tests/GastroSpot.Tests.Unit</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECH STACK ════════════════════════════════════════════════════════ -->
+<section id="tech">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-purple">Technologia</span>
+      <h2>Zbudowany na najnowszym stosie .NET</h2>
+      <p>Sprawdzone, nowoczesne technologie — bez zbędnych zależności.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-pill">
+        <span class="tech-icon">⚡</span>
+        .NET 10
+        <span class="tech-sub">ASP.NET Core + Blazor</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">🗃️</span>
+        EF Core 10
+        <span class="tech-sub">ORM + Migrations</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">🐘</span>
+        PostgreSQL 16
+        <span class="tech-sub">SQLite w dev</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">🎨</span>
+        Radzen Blazor
+        <span class="tech-sub">Material 3 Dark</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">📱</span>
+        .NET MAUI
+        <span class="tech-sub">Android / iOS</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">🧪</span>
+        xUnit + Playwright
+        <span class="tech-sub">Unit + E2E testy</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">🐳</span>
+        Docker Compose
+        <span class="tech-sub">Produkcja w 1 cmd</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">🔀</span>
+        Caddy 2
+        <span class="tech-sub">Reverse proxy + TLS</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">📝</span>
+        Serilog
+        <span class="tech-sub">Structured logging</span>
+      </div>
+      <div class="tech-pill">
+        <span class="tech-icon">👤</span>
+        ASP.NET Identity
+        <span class="tech-sub">Role-based auth</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECURITY ═════════════════════════════════════════════════════════ -->
+<section id="security">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-orange">Bezpieczeństwo</span>
+      <h2>Produkcyjny poziom ochrony</h2>
+      <p>Zbudowany zgodnie z OWASP Top 10, OWASP ASVS i zasadą <em>secure by default</em>.</p>
+    </div>
+    <div class="security-grid">
+
+      <div class="sec-item">
+        <div class="sec-icon">🛡️</div>
+        <div>
+          <h4>Nagłówki bezpieczeństwa HTTP</h4>
+          <p>CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy — aktywne we wszystkich środowiskach.</p>
+        </div>
+      </div>
+
+      <div class="sec-item">
+        <div class="sec-icon">🔐</div>
+        <div>
+          <h4>Bezpieczne ciasteczka sesji</h4>
+          <p>HttpOnly, Secure, SameSite=Strict, czas wygaśnięcia 8h. Brak wrażliwych danych po stronie klienta.</p>
+        </div>
+      </div>
+
+      <div class="sec-item">
+        <div class="sec-icon">⏱️</div>
+        <div>
+          <h4>Rate limiting i ochrona brute-force</h4>
+          <p>Ograniczenie prób logowania (10/min), rejestracji (5/5min). Lockout po 5 nieudanych próbach (15 min).</p>
+        </div>
+      </div>
+
+      <div class="sec-item">
+        <div class="sec-icon">👥</div>
+        <div>
+          <h4>Role-based access control</h4>
+          <p>Trzy role: Admin, Manager, Staff. Każda strona i akcja sprawdza uprawnienia. Brak "security through obscurity".</p>
+        </div>
+      </div>
+
+      <div class="sec-item">
+        <div class="sec-icon">🚫</div>
+        <div>
+          <h4>Ochrona przed manipulacją danych</h4>
+          <p>TotalAmount recalculated server-side. Status zamówień terminalnych zablokowany przed cofnięciem.</p>
+        </div>
+      </div>
+
+      <div class="sec-item">
+        <div class="sec-icon">🔑</div>
+        <div>
+          <h4>Fail-fast dla słabych haseł produkcyjnych</h4>
+          <p>Aplikacja odmawia startu jeśli w środowisku Production ustawione jest domyślne hasło administratora.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ROLES ════════════════════════════════════════════════════════════ -->
+<section id="roles">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-blue">Role użytkowników</span>
+      <h2>Kontrola dostępu dla każdego stanowiska</h2>
+      <p>Każdy pracownik widzi tylko to, co potrzebuje.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <table class="roles-table">
+        <thead>
+          <tr>
+            <th>Funkcja</th>
+            <th>👑 Admin</th>
+            <th>🏢 Manager</th>
+            <th>👷 Staff</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Dashboard i raporty</td>    <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Przeglądanie zamówień</td>  <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Tworzenie zamówień</td>     <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Edycja menu</td>            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">—</span></td></tr>
+          <tr><td>Zarządzanie restauracjami</td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">—</span></td></tr>
+          <tr><td>Usuwanie zamówień</td>      <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">—</span></td></tr>
+          <tr><td>Zarządzanie użytkownikami</td><td><span class="check">✓</span></td><td><span class="cross">—</span></td><td><span class="cross">—</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DOCKER ═══════════════════════════════════════════════════════════ -->
+<section id="docker" style="background:var(--surface);">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-blue">Wdrożenie produkcyjne</span>
+      <h2>Jeden polecenie — pełny stack</h2>
+      <p>PostgreSQL + Aplikacja + Caddy proxy z automatycznym TLS. Gotowe.</p>
+    </div>
+
+    <div class="docker-steps">
+      <div>
+        <div class="step-list">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Skopiuj konfigurację</h4>
+              <p>Plik <code style="color:var(--accent);">.env.example</code> → <code style="color:var(--accent);">.env</code>. Ustaw własne hasła bazy i admina.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Uruchom stack</h4>
+              <p><code style="color:var(--accent);">docker compose up -d --build</code> — buduje obraz, startuje PostgreSQL i Caddy proxy.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Gotowe</h4>
+              <p>Aplikacja dostępna na <strong>http://localhost</strong> przez Caddy lub bezpośrednio na <strong>:8080</strong>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Health check wbudowany</h4>
+              <p>Endpoint <code style="color:var(--accent);">/health</code> — Docker restart policy i monitoring od razu gotowe.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots">
+            <div class="dot r"></div>
+            <div class="dot y"></div>
+            <div class="dot g"></div>
+          </div>
+          <span>docker / .env</span>
+        </div>
+        <pre><span class="c-comment"># 1. Skopiuj i edytuj konfigurację</span>
+<span class="c-cmd">Copy-Item</span> .env.example .env
+
+<span class="c-comment"># Ustaw w .env:</span>
+<span class="c-flag">SEED_ADMIN_PASSWORD</span>=<span class="c-val">TwojeSilneHaslo@99</span>
+<span class="c-flag">POSTGRES_PASSWORD</span>=<span class="c-val">BezpieczneHasloDB</span>
+
+<span class="c-comment"># 2. Uruchom cały stack</span>
+<span class="c-cmd">docker compose up</span> <span class="c-flag">-d --build</span>
+
+<span class="c-comment"># 3. Sprawdź status</span>
+<span class="c-cmd">docker compose ps</span>
+<span class="c-cmd">curl</span> http://localhost/health
+
+<span class="c-comment"># Dostępy:</span>
+<span class="c-url">http://localhost</span>       <span class="c-comment">(Caddy)</span>
+<span class="c-url">http://localhost:8080</span>  <span class="c-comment">(bezpośredni)</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ══════════════════════════════════════════════════════════════ -->
+<section id="cta">
+  <div class="container">
+    <span class="badge badge-orange">Zaczynamy?</span>
+    <h2>Gotowy do uruchomienia<br>już dziś</h2>
+    <p>
+      Bez licencji, bez rejestracji. Open-source, MIT.<br>
+      Pełna dokumentacja techniczna w katalogu <code style="color:var(--accent);">/docs</code>.
+    </p>
+    <div class="hero-buttons">
+      <a href="#quickstart" class="btn-primary">⚡ Start lokalny (2 min)</a>
+      <a href="#docker"     class="btn-outline">🐳 Uruchom Docker</a>
+    </div>
+
+    <div style="margin-top:64px; display:flex; justify-content:center; gap:32px; flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">✓</div>
+        <div style="font-size:.85rem;color:var(--muted);">Produkcyjny build<br>0 błędów</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">✓</div>
+        <div style="font-size:.85rem;color:var(--muted);">243 testy<br>jednostkowe</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">✓</div>
+        <div style="font-size:.85rem;color:var(--muted);">OWASP Top 10<br>zabezpieczony</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">✓</div>
+        <div style="font-size:.85rem;color:var(--muted);">Docker-ready<br>z PostgreSQL</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">✓</div>
+        <div style="font-size:.85rem;color:var(--muted);">Aplikacja mobilna<br>.NET MAUI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container inner">
+    <div>
+      <div class="logo">GASTRO<span>-SPOT</span></div>
+      <p>System zarządzania restauracjami · .NET 10 + Blazor</p>
+    </div>
+    <div class="links">
+      <a href="#features">Funkcje</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#docker">Docker</a>
+      <a href="#security">Bezpieczeństwo</a>
+      <a href="docs/ARCHITECTURE.md">Architektura</a>
+      <a href="docs/DEPLOY.md">Deployment</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
