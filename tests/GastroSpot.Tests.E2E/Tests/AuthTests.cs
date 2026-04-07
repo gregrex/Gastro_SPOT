@@ -101,6 +101,19 @@ public class AuthTests : GastroSpotTestBase
 
     [Test]
     [Category("Auth")]
+    public async Task Menu_WithoutAuth_ShouldRedirectToLogin()
+    {
+        await LogoutAsync();
+
+        await Page.GotoAsync($"{BaseUrl}/menu");
+        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        Page.Url.Should().Contain("/login",
+            "unauthenticated access to /menu should redirect to login");
+    }
+
+    [Test]
+    [Category("Auth")]
     public async Task RegisterPage_ShouldDisplayRegisterForm()
     {
         await Page.GotoAsync($"{BaseUrl}/register");

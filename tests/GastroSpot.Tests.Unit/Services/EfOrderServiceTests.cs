@@ -219,4 +219,56 @@ public class EfOrderServiceTests : IDisposable
         var result = await _service.SearchAsync(string.Empty);
         result.Should().HaveCount(5);
     }
+
+
+    // ── UpdateStatus terminal states ──────────────────────────────────────────
+
+    [Theory]
+    [InlineData(OrderStatus.Completed)]
+    [InlineData(OrderStatus.Cancelled)]
+    public async Task UpdateStatusAsync_FromTerminalState_ThrowsInvalidOperationException(OrderStatus terminal)
+    {
+        // Arrange: utwórz świeże zamówienie, ustaw stan terminalny
+        var fresh = await _service.CreateAsync(new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Terminal Test",
+            Status = OrderStatus.Pending,
+            Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
+        });
+        await _service.UpdateStatusAsync(fresh.Id, terminal);
+
+        // Act: próba zmiany stanu z terminalnego
+        var act = async () => await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Pending);
+
+        // Assert
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*terminalnym*");
+    }
+
+    [Fact]
+    public async Task UpdateStatusAsync_CompletedToCompleted_ThrowsInvalidOperationException()
+    {
+        var fresh = await _service.CreateAsync(new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Completed Test",
+            Status = OrderStatus.Pending,
+            Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
+        });
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Completed);
+
+        var act = async () => await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Completed);
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task UpdateStatusAsync_BeforeTerminalState_Succeeds()
+    {
+        // Pending → Preparing → Ready → Completed jest dozwolone
+        await _service.UpdateStatusAsync(4, OrderStatus.Preparing);
+        await _service.UpdateStatusAsync(4, OrderStatus.Ready);
+        var result = await _service.UpdateStatusAsync(4, OrderStatus.Completed);
+        result.Status.Should().Be(OrderStatus.Completed);
+    }
 }
