@@ -28,6 +28,13 @@
 {
     <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
 }
+else if (_error is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+        <RadzenIcon Icon="error_outline" />
+        <span>@_error</span>
+    </div>
+}
 else if (_filtered.Count == 0)
 {
     <div class="text-center py-5 text-muted">
@@ -101,6 +108,7 @@ else
 @code {
     private ILogger _logger = default!;
     private bool _loading = true;
+    private string? _error;
     private List<MenuItem> _allItems = new();
     private List<MenuItem> _filtered = new();
     private string _searchTerm = string.Empty;
@@ -116,7 +124,7 @@ else
         catch (Exception ex)
         {
             _logger.LogError(ex, "Błąd podczas ładowania globalnego menu");
-            // GlobalIndex działa z pustą listą — nie blokuj
+            _error = "Nie udało się załadować pozycji menu. Odśwież stronę.";
         }
         finally
         {

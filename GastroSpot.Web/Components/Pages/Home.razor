@@ -21,6 +21,14 @@
 }
 else
 {
+    @if (_error is not null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert">
+            <RadzenIcon Icon="error_outline" />
+            <span>@_error</span>
+        </div>
+    }
+
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/restaurants")'>
@@ -84,7 +92,7 @@ else
                     <RadzenDataGridColumn TItem="Order" Property="CustomerName" Title="Klient" />
                     <RadzenDataGridColumn TItem="Order" Property="Status" Title="Status">
                         <Template Context="order">
-                            <span class="gs-status-badge badge bg-@GetHomeStatusColor(order.Status)">@GetHomeStatusLabel(order.Status)</span>
+                            <span class="gs-status-badge badge bg-@OrderHelpers.GetStatusColor(order.Status)">@OrderHelpers.GetStatusLabel(order.Status)</span>
                         </Template>
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" />
@@ -98,6 +106,7 @@ else
 @code {
     private ILogger _logger = default!;
     private bool _loading = true;
+    private string? _error;
     private List<Restaurant> _restaurants = new();
     private List<Order> _recentOrders = new();
     private int _menuItemsCount;
@@ -133,7 +142,7 @@ else
         catch (Exception ex)
         {
             _logger.LogError(ex, "Błąd podczas ładowania danych dashboardu");
-            // Dashboard działa dalej z pustymi danymi — nie blokuj ładowania strony
+            _error = "Nie udało się załadować danych. Odśwież stronę.";
         }
         finally
         {
@@ -141,27 +150,6 @@ else
         }
     }
 
-    private static string GetHomeStatusLabel(OrderStatus s) => s switch
-    {
-        OrderStatus.Pending    => "Oczekujące",
-        OrderStatus.Confirmed  => "Potwierdzone",
-        OrderStatus.Preparing  => "W przygotowaniu",
-        OrderStatus.Ready      => "Gotowe",
-        OrderStatus.Delivered  => "Dostarczone",
-        OrderStatus.Completed  => "Zakończone",
-        OrderStatus.Cancelled  => "Anulowane",
-        _ => s.ToString()
-    };
-
-    private static string GetHomeStatusColor(OrderStatus s) => s switch
-    {
-        OrderStatus.Pending   => "warning",
-        OrderStatus.Confirmed => "info",
-        OrderStatus.Preparing => "primary",
-        OrderStatus.Ready     => "success",
-        OrderStatus.Delivered => "success",
-        OrderStatus.Completed => "secondary",
-        OrderStatus.Cancelled => "danger",
-        _ => "secondary"
-    };
+    private static string GetHomeStatusLabel(OrderStatus s) => OrderHelpers.GetStatusLabel(s);
+    private static string GetHomeStatusColor(OrderStatus s) => OrderHelpers.GetStatusColor(s);
 }
