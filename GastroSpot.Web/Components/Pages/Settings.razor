@@ -7,6 +7,7 @@
 @using GastroSpot.Shared.Components.Base
 @inject NotificationService NotificationService
 @inject IJSRuntime JS
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Ustawienia - GASTRO-SPOT</PageTitle>
 
@@ -88,6 +89,7 @@ else
 }
 
 @code {
+    private ILogger _logger = default!;
     private bool _loading = true;
 
     private string _appName = "GASTRO-SPOT";
@@ -109,13 +111,14 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        _logger = LoggerFactory.CreateLogger(GetType());
         try
         {
             await LoadSettingsAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // JS interop niedostępny (SSR/prerender) — Settings załaduje domyślne wartości
+            _logger.LogWarning(ex, "Błąd ładowania ustawień z localStorage (SSR/prerender) — użyto wartości domyślnych");
         }
         finally
         {

@@ -68,7 +68,7 @@ GastroSpot.Shared/       ← Modele, interfejsy, komponenty shared
 GastroSpot.MauiApp/      ← Aplikacja mobilna (MAUI)
 tests/
   GastroSpot.Tests.E2E/  ← Testy E2E (Playwright, 51 testów)
-  GastroSpot.Tests.Unit/ ← Testy jednostkowe (113 testów)
+  GastroSpot.Tests.Unit/ ← Testy jednostkowe (239 testów)
 docs/                    ← Dokumentacja
 tools/                   ← Skrypty narzędziowe
 ```
@@ -94,7 +94,7 @@ tools/                   ← Skrypty narzędziowe
 ## 🧪 Testy
 
 ```powershell
-# Jednostkowe (113 testów)
+# Jednostkowe (239 testów)
 dotnet test tests/GastroSpot.Tests.Unit
 
 # E2E / Playwright (51 testów) — wymaga działającej aplikacji na :5103

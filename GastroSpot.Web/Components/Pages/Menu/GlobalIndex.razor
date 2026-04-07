@@ -1,5 +1,6 @@
 @page "/menu"
 @rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
@@ -7,6 +8,7 @@
 @inject IMenuItemService MenuItemService
 @inject IRestaurantService RestaurantService
 @inject NavigationManager NavigationManager
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Menu - GASTRO-SPOT</PageTitle>
 
@@ -97,6 +99,7 @@ else
 }
 
 @code {
+    private ILogger _logger = default!;
     private bool _loading = true;
     private List<MenuItem> _allItems = new();
     private List<MenuItem> _filtered = new();
@@ -104,13 +107,15 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _logger = LoggerFactory.CreateLogger(GetType());
         try
         {
             _allItems = await MenuItemService.GetAllAsync();
             _filtered = _allItems;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Błąd podczas ładowania globalnego menu");
             // GlobalIndex działa z pustą listą — nie blokuj
         }
         finally
@@ -134,14 +139,5 @@ else
             m.Category.ToString().ToLower().Contains(term)).ToList();
     }
 
-    private static string GetCategoryLabel(MenuCategory c) => c switch
-    {
-        MenuCategory.Starter => "Przystawka",
-        MenuCategory.Main => "Danie główne",
-        MenuCategory.Dessert => "Deser",
-        MenuCategory.Beverage => "Napój",
-        MenuCategory.Side => "Dodatek",
-        MenuCategory.Special => "Specjalność",
-        _ => c.ToString()
-    };
+    private static string GetCategoryLabel(MenuCategory c) => OrderHelpers.GetMenuCategoryLabel(c);
 }
