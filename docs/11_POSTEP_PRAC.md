@@ -167,6 +167,42 @@ Testy jednostkowe:        ✅ 231/231 PASS (było 187)
 
 ---
 
+## Iteracja 5 — Authorize GlobalIndex, error states, testy terminal state ✅
+
+### Przeanalizowano
+- Brakujące `@attribute [Authorize]` na `/menu` (GlobalIndex.razor) — endpoint był publiczny
+- Brak UI error state na stronach ładujących dane asynchronicznie
+- Duplikacja switch-expressions w Home.razor
+- Seed data order #2 w statusie `Completed` — testy EfOrderService używały błędnych ID
+
+### Naprawiono
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `GlobalIndex.razor` | Dodano `@attribute [Authorize]` — /menu wymagało autoryzacji | KRYTYCZNE |
+| `GlobalIndex.razor` | ILoggerFactory + _error state UI + OrderHelpers.GetMenuCategoryLabel | WYSOKIE |
+| `Settings.razor` | ILoggerFactory + logowanie w OnAfterRenderAsync | ŚREDNIE |
+| `Home.razor` | `_error` string + alert UI przy błędzie ładowania + OrderHelpers zastępuje lokalne switch | WYSOKIE |
+| `.env.example` | Zmiana domyślnego `Admin@1234` na `CHANGE_ME_STRONG_PASSWORD` | WYSOKIE |
+| `README.md` | Aktualizacja: 113 → 239 testów jednostkowych | NISKIE |
+
+### Testy dodane
+
+| Plik | Opis | Liczba |
+|---|---|---|
+| `EfOrderServiceTests.cs` | Terminal state: Completed/Cancelled blokują zmianę statusu (świeże zamówienia) | +4 |
+| `AuthTests.cs` (E2E) | Test przekierowania /menu → /login bez auth | +1 |
+
+### Wyniki build + testów
+
+```
+Build GastroSpot.Web:     ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe:        ✅ 243/243 PASS
+Commity:  5585485, 44f320d, b3d2b65
+```
+
+---
+
 
 
 ---
