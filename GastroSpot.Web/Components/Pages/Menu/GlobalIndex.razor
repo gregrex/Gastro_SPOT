@@ -26,21 +26,20 @@
 
 @if (_loading)
 {
-    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+    <GSLoadingState Message="Ładowanie pozycji menu..." CssClass="mb-4" />
 }
 else if (_error is not null)
 {
-    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
-        <RadzenIcon Icon="error_outline" />
-        <span>@_error</span>
-    </div>
+    <GSErrorState Title="Nie udało się załadować menu"
+                  Message="@_error"
+                  OnRetry="OnInitializedAsync" />
 }
 else if (_filtered.Count == 0)
 {
-    <div class="text-center py-5 text-muted">
-        <span class="material-icons" style="font-size:3rem;">menu_book</span>
-        <p class="mt-2">Nie znaleziono pozycji menu.</p>
-    </div>
+    <GSEmptyState Icon="menu_book"
+                  Title="Brak pozycji menu"
+                  Message="Nie znaleziono pozycji menu dla bieżącego wyszukiwania."
+                  ShowAction="false" />
 }
 else
 {

@@ -70,7 +70,7 @@ jobs:
       - name: Start Application
         run: |
           ASPNETCORE_URLS="http://0.0.0.0:5103" \
-          ASPNETCORE_ENVIRONMENT="Production" \
+          ASPNETCORE_ENVIRONMENT="Testing" \
           dotnet publish/GastroSpot.Web.dll &
           APP_PID=$!
           echo "APP_PID=$APP_PID" >> $GITHUB_ENV

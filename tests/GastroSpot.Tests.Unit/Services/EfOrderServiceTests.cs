@@ -14,7 +14,7 @@ public class EfOrderServiceTests : IDisposable
     public EfOrderServiceTests()
     {
         _factory = new TestDbContextFactory();
-        _service = new EfOrderService(_factory, NullLogger<EfOrderService>.Instance);
+        _service = new EfOrderService(_factory, NullLogger<EfOrderService>.Instance, new TestCurrentUserContext());
     }
 
     public void Dispose() => _factory.Dispose();
@@ -106,6 +106,7 @@ public class EfOrderServiceTests : IDisposable
         created.Id.Should().BeGreaterThan(0);
         created.OrderDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
         created.TotalAmount.Should().Be(64m); // recalculated server-side
+        created.CreatedByUserId.Should().Be("test-user");
 
         (await _service.GetAllAsync()).Should().HaveCount(6);
     }
@@ -152,6 +153,7 @@ public class EfOrderServiceTests : IDisposable
         var updated = await _service.UpdateStatusAsync(1, OrderStatus.Preparing);
 
         updated.Status.Should().Be(OrderStatus.Preparing);
+        updated.UpdatedByUserId.Should().Be("test-user");
 
         var reloaded = await _service.GetByIdAsync(1);
         reloaded!.Status.Should().Be(OrderStatus.Preparing);
@@ -178,6 +180,7 @@ public class EfOrderServiceTests : IDisposable
 
         updated.CustomerName.Should().Be("Updated Customer");
         updated.TotalAmount.Should().Be(99.99m);
+        updated.UpdatedByUserId.Should().Be("test-user");
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────

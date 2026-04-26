@@ -8,85 +8,190 @@
 @inject NotificationService NotificationService
 @inject IJSRuntime JS
 @inject ILoggerFactory LoggerFactory
+@inject IUserPreferencesService UserPreferencesService
 
 <PageTitle>Ustawienia - GASTRO-SPOT</PageTitle>
 
-<h1>Ustawienia</h1>
-<p class="text-muted mb-4">Konfiguracja aplikacji i preferencje.</p>
+<section class="gs-settings-page">
+    <div class="gs-page-hero gs-settings-hero">
+        <div class="gs-settings-hero-copy">
+            <span class="gs-page-eyebrow">Preferencje konta</span>
+            <h1>Ustawienia</h1>
+            <p>Skonfiguruj interfejs, powiadomienia i domyślne zachowanie aplikacji. Zmiany zapisują się na Twoim koncie i synchronizują z przeglądarką.</p>
+        </div>
+        <div class="gs-settings-hero-meta">
+            <div class="gs-settings-meta-card">
+                <span>Motyw</span>
+                <strong>@GetThemeLabel()</strong>
+            </div>
+            <div class="gs-settings-meta-card">
+                <span>Język</span>
+                <strong>@_language.ToUpperInvariant()</strong>
+            </div>
+            <div class="gs-settings-meta-card">
+                <span>Widok list</span>
+                <strong>@_itemsPerPage / str.</strong>
+            </div>
+        </div>
+    </div>
 
-@if (_loading)
-{
-    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-4" />
-}
-else
-{
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h2 class="h5 mb-3">Ustawienia ogólne</h2>
-            <RadzenFormField Text="Nazwa aplikacji" class="w-100 mb-3">
-                <RadzenTextBox @bind-Value="@_appName" class="w-100" />
-            </RadzenFormField>
-            <RadzenFormField Text="Waluta" class="w-100 mb-3">
-                <RadzenDropDown @bind-Value="@_currency" Data="@_currencies" class="w-100" />
-            </RadzenFormField>
-            <RadzenFormField Text="Strefa czasowa" class="w-100 mb-3">
-                <RadzenDropDown @bind-Value="@_timezone" Data="@_timezones" class="w-100" />
-            </RadzenFormField>
-            <RadzenFormField Text="Język interfejsu" class="w-100 mb-3">
-                <RadzenDropDown @bind-Value="@_language" Data="@_languages" class="w-100" />
-            </RadzenFormField>
-            <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveGeneral" />
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h2 class="h5 mb-3">Ustawienia powiadomień</h2>
-            <div class="mb-3">
-                <RadzenCheckBox @bind-Value="@_emailNotifications" Name="emailNotif" />
-                <RadzenLabel Text="Powiadomienia e-mail" Component="emailNotif" class="ms-2" />
+    @if (_loading)
+    {
+        <GSLoadingState Message="Ładowanie ustawień konta..." />
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-xl-6">
+                <section class="gs-card gs-settings-card">
+                    <div class="gs-settings-card-header">
+                        <div class="gs-settings-icon">
+                            <RadzenIcon Icon="tune" />
+                        </div>
+                        <div>
+                            <h2>Ustawienia ogólne</h2>
+                            <p>Podstawowe preferencje konta i lokalizacja interfejsu.</p>
+                        </div>
+                    </div>
+
+                    <RadzenFormField Text="Nazwa aplikacji" class="w-100 mb-3">
+                        <RadzenTextBox @bind-Value="@_appName" class="w-100" />
+                    </RadzenFormField>
+                    <RadzenFormField Text="Waluta" class="w-100 mb-3">
+                        <RadzenDropDown @bind-Value="@_currency" Data="@_currencies" class="w-100" />
+                    </RadzenFormField>
+                    <RadzenFormField Text="Strefa czasowa" class="w-100 mb-3">
+                        <RadzenDropDown @bind-Value="@_timezone" Data="@_timezones" class="w-100" />
+                    </RadzenFormField>
+                    <RadzenFormField Text="Język interfejsu" class="w-100 mb-0">
+                        <RadzenDropDown @bind-Value="@_language" Data="@_languages" class="w-100" />
+                    </RadzenFormField>
+
+                    <div class="gs-settings-card-actions">
+                        <RadzenButton Text="Zapisz ustawienia ogólne" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveGeneral" />
+                    </div>
+                </section>
             </div>
-            <div class="mb-3">
-                <RadzenCheckBox @bind-Value="@_smsNotifications" Name="smsNotif" />
-                <RadzenLabel Text="Powiadomienia SMS" Component="smsNotif" class="ms-2" />
+
+            <div class="col-xl-6">
+                <section class="gs-card gs-settings-card">
+                    <div class="gs-settings-card-header">
+                        <div class="gs-settings-icon">
+                            <RadzenIcon Icon="notifications_active" />
+                        </div>
+                        <div>
+                            <h2>Powiadomienia</h2>
+                            <p>Określ, które zdarzenia mają wymagać Twojej uwagi.</p>
+                        </div>
+                    </div>
+
+                    <div class="gs-settings-toggle">
+                        <div>
+                            <h3>Powiadomienia e-mail</h3>
+                            <p>Otrzymuj komunikaty o istotnych zmianach i zdarzeniach operacyjnych.</p>
+                        </div>
+                        <RadzenCheckBox @bind-Value="@_emailNotifications" Name="emailNotif" />
+                    </div>
+
+                    <div class="gs-settings-toggle">
+                        <div>
+                            <h3>Powiadomienia SMS</h3>
+                            <p>Włącz szybkie alerty na telefon dla pilnych działań.</p>
+                        </div>
+                        <RadzenCheckBox @bind-Value="@_smsNotifications" Name="smsNotif" />
+                    </div>
+
+                    <div class="gs-settings-toggle">
+                        <div>
+                            <h3>Alert o nowym zamówieniu</h3>
+                            <p>Informuj od razu o nowych zamówieniach wymagających obsługi.</p>
+                        </div>
+                        <RadzenCheckBox @bind-Value="@_newOrderAlert" Name="newOrderAlert" />
+                    </div>
+
+                    <div class="gs-settings-card-actions">
+                        <RadzenButton Text="Zapisz powiadomienia" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveNotifications" />
+                    </div>
+                </section>
             </div>
-            <div class="mb-3">
-                <RadzenCheckBox @bind-Value="@_newOrderAlert" Name="newOrderAlert" />
-                <RadzenLabel Text="Alert o nowym zamówieniu" Component="newOrderAlert" class="ms-2" />
+
+            <div class="col-xl-6">
+                <section class="gs-card gs-settings-card">
+                    <div class="gs-settings-card-header">
+                        <div class="gs-settings-icon">
+                            <RadzenIcon Icon="palette" />
+                        </div>
+                        <div>
+                            <h2>Wygląd i wygoda pracy</h2>
+                            <p>Dopasuj motyw, gęstość informacji i domyślny tryb zamówień.</p>
+                        </div>
+                    </div>
+
+                    <div class="gs-settings-toggle">
+                        <div>
+                            <h3>Tryb ciemny</h3>
+                            <p>Zmienia wygląd interfejsu na ciemny wariant zgodny z design systemem.</p>
+                        </div>
+                        <RadzenCheckBox @bind-Value="@_darkMode" Name="darkMode" />
+                    </div>
+
+                    <RadzenFormField Text="Rekordów na stronę" class="w-100 mb-3">
+                        <RadzenNumeric @bind-Value="@_itemsPerPage" Min="5" Max="100" class="w-100" />
+                    </RadzenFormField>
+                    <RadzenFormField Text="Domyślny typ zamówienia" class="w-100 mb-0">
+                        <RadzenDropDown @bind-Value="@_defaultOrderType" Data="@_orderTypes" class="w-100" />
+                    </RadzenFormField>
+
+                    <div class="gs-settings-card-actions">
+                        <RadzenButton Text="Zapisz wygląd" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveDisplay" />
+                    </div>
+                </section>
             </div>
-            <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveNotifications" />
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h2 class="h5 mb-3">Wyświetlanie</h2>
-            <div class="mb-3">
-                <RadzenCheckBox @bind-Value="@_darkMode" Name="darkMode" />
-                <RadzenLabel Text="Tryb ciemny" Component="darkMode" class="ms-2" />
+
+            <div class="col-xl-6">
+                <section class="gs-card gs-settings-card gs-settings-info-card">
+                    <div class="gs-settings-card-header">
+                        <div class="gs-settings-icon">
+                            <RadzenIcon Icon="info" />
+                        </div>
+                        <div>
+                            <h2>Informacje i reset</h2>
+                            <p>Przegląd aktywnego środowiska UI oraz szybki powrót do wartości domyślnych.</p>
+                        </div>
+                    </div>
+
+                    <div class="gs-settings-info-grid">
+                        <div class="gs-settings-info-item">
+                            <span>Wersja</span>
+                            <strong>1.2.1</strong>
+                        </div>
+                        <div class="gs-settings-info-item">
+                            <span>Framework</span>
+                            <strong>.NET 10 / Blazor Server</strong>
+                        </div>
+                        <div class="gs-settings-info-item">
+                            <span>Profil UI</span>
+                            <strong>@GetThemeLabel()</strong>
+                        </div>
+                        <div class="gs-settings-info-item">
+                            <span>Synchronizacja</span>
+                            <strong>Konto + przeglądarka</strong>
+                        </div>
+                    </div>
+
+                    <div class="gs-settings-reset-box">
+                        <div>
+                            <h3>Przywróć ustawienia domyślne</h3>
+                            <p>Usuwa lokalne nadpisania i przywraca bezpieczny zestaw preferencji startowych.</p>
+                        </div>
+                        <RadzenButton Text="Resetuj ustawienia" Icon="restore" ButtonStyle="ButtonStyle.Danger"
+                                      Variant="Variant.Outlined" Click="@ResetSettings" />
+                    </div>
+                </section>
             </div>
-            <RadzenFormField Text="Rekordów na stronę" class="w-100 mb-3">
-                <RadzenNumeric @bind-Value="@_itemsPerPage" Min="5" Max="100" class="w-100" />
-            </RadzenFormField>
-            <RadzenFormField Text="Domyślny typ zamówienia" class="w-100 mb-3">
-                <RadzenDropDown @bind-Value="@_defaultOrderType" Data="@_orderTypes" class="w-100" />
-            </RadzenFormField>
-            <RadzenButton Text="Zapisz" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@SaveDisplay" />
         </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h2 class="h5 mb-3">Informacje</h2>
-            <dl class="row small text-muted mb-0">
-                <dt class="col-sm-5">Wersja</dt><dd class="col-sm-7">1.2.1</dd>
-                <dt class="col-sm-5">Framework</dt><dd class="col-sm-7">.NET 10 / Blazor Server</dd>
-            </dl>
-            <hr />
-            <RadzenButton Text="Resetuj ustawienia" Icon="restore" ButtonStyle="ButtonStyle.Danger"
-                          Variant="Variant.Outlined" Click="@ResetSettings" />
-        </div>
-    </div>
-</div>
-}
+    }
+</section>
 
 @code {
     private ILogger _logger = default!;
@@ -129,41 +234,39 @@ else
 
     private async Task LoadSettingsAsync()
     {
-        _appName            = await GetAsync("gs_appName",            _appName);
-        _currency           = await GetAsync("gs_currency",           _currency);
-        _timezone           = await GetAsync("gs_timezone",           _timezone);
-        _language           = await GetAsync("gs_language",           _language);
-        _emailNotifications = await GetBoolAsync("gs_emailNotif",     _emailNotifications);
-        _smsNotifications   = await GetBoolAsync("gs_smsNotif",       _smsNotifications);
-        _newOrderAlert      = await GetBoolAsync("gs_newOrderAlert",  _newOrderAlert);
-        _darkMode           = await GetBoolAsync("gs_darkMode",       _darkMode);
-        _itemsPerPage       = await GetIntAsync("gs_itemsPerPage",    _itemsPerPage);
-        _defaultOrderType   = await GetAsync("gs_defaultOrderType",   _defaultOrderType);
+        var serverPreferences = await UserPreferencesService.GetAsync();
+        var (browserPreferences, hasBrowserOverrides) = await GetBrowserPreferencesAsync(serverPreferences);
+        var effectivePreferences = hasBrowserOverrides ? browserPreferences : serverPreferences;
+
+        if (hasBrowserOverrides && !PreferencesEqual(serverPreferences, browserPreferences))
+            effectivePreferences = await UserPreferencesService.SaveAsync(browserPreferences);
+
+        ApplyPreferences(effectivePreferences);
+        await SyncBrowserAsync(effectivePreferences);
         await ApplyThemeAsync();
     }
 
     private async Task SaveGeneral()
     {
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_appName",  _appName);
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_currency", _currency);
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_timezone", _timezone);
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_language", _language);
+        var saved = await UserPreferencesService.SaveAsync(BuildPreferences());
+        ApplyPreferences(saved);
+        await SyncBrowserAsync(saved);
         Notify("Ustawienia ogólne zapisane.");
     }
 
     private async Task SaveNotifications()
     {
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_emailNotif",    _emailNotifications.ToString());
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_smsNotif",      _smsNotifications.ToString());
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_newOrderAlert", _newOrderAlert.ToString());
+        var saved = await UserPreferencesService.SaveAsync(BuildPreferences());
+        ApplyPreferences(saved);
+        await SyncBrowserAsync(saved);
         Notify("Ustawienia powiadomień zapisane.");
     }
 
     private async Task SaveDisplay()
     {
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_darkMode",         _darkMode.ToString());
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_itemsPerPage",     _itemsPerPage.ToString());
-        await JS.InvokeVoidAsync("localStorage.setItem", "gs_defaultOrderType", _defaultOrderType);
+        var saved = await UserPreferencesService.SaveAsync(BuildPreferences());
+        ApplyPreferences(saved);
+        await SyncBrowserAsync(saved);
         await ApplyThemeAsync();
         Notify("Ustawienia wyświetlania zapisane.");
     }
@@ -180,9 +283,10 @@ else
             "gs_emailNotif","gs_smsNotif","gs_newOrderAlert","gs_darkMode","gs_itemsPerPage","gs_defaultOrderType" })
             await JS.InvokeVoidAsync("localStorage.removeItem", key);
 
-        _appName = "GASTRO-SPOT"; _currency = "PLN"; _timezone = "Europe/Warsaw";
-        _language = "pl"; _emailNotifications = true; _smsNotifications = false;
-        _newOrderAlert = true; _darkMode = true; _itemsPerPage = 15; _defaultOrderType = "DineIn";
+        var reset = await UserPreferencesService.ResetAsync();
+        ApplyPreferences(reset);
+        await SyncBrowserAsync(reset);
+        await ApplyThemeAsync();
 
         NotificationService.Notify(new NotificationMessage
         {
@@ -193,6 +297,103 @@ else
         });
     }
 
+    private UserPreferences BuildPreferences() =>
+        new()
+        {
+            AppName = _appName,
+            Currency = _currency,
+            TimeZone = _timezone,
+            Language = _language,
+            EmailNotifications = _emailNotifications,
+            SmsNotifications = _smsNotifications,
+            NewOrderAlert = _newOrderAlert,
+            DarkMode = _darkMode,
+            ItemsPerPage = _itemsPerPage,
+            DefaultOrderType = _defaultOrderType
+        };
+
+    private void ApplyPreferences(UserPreferences preferences)
+    {
+        _appName = preferences.AppName;
+        _currency = preferences.Currency;
+        _timezone = preferences.TimeZone;
+        _language = preferences.Language;
+        _emailNotifications = preferences.EmailNotifications;
+        _smsNotifications = preferences.SmsNotifications;
+        _newOrderAlert = preferences.NewOrderAlert;
+        _darkMode = preferences.DarkMode;
+        _itemsPerPage = preferences.ItemsPerPage;
+        _defaultOrderType = preferences.DefaultOrderType;
+    }
+
+    private string GetThemeLabel() => _darkMode ? "Ciemny" : "Jasny";
+
+    private async Task SyncBrowserAsync(UserPreferences preferences)
+    {
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_appName", preferences.AppName);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_currency", preferences.Currency);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_timezone", preferences.TimeZone);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_language", preferences.Language);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_emailNotif", preferences.EmailNotifications.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_smsNotif", preferences.SmsNotifications.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_newOrderAlert", preferences.NewOrderAlert.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_darkMode", preferences.DarkMode.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_itemsPerPage", preferences.ItemsPerPage.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_defaultOrderType", preferences.DefaultOrderType);
+    }
+
+    private async Task<(UserPreferences Preferences, bool HasOverrides)> GetBrowserPreferencesAsync(UserPreferences fallback)
+    {
+        var appName = await GetOptionalAsync("gs_appName");
+        var currency = await GetOptionalAsync("gs_currency");
+        var timezone = await GetOptionalAsync("gs_timezone");
+        var language = await GetOptionalAsync("gs_language");
+        var emailNotifications = await GetOptionalBoolAsync("gs_emailNotif");
+        var smsNotifications = await GetOptionalBoolAsync("gs_smsNotif");
+        var newOrderAlert = await GetOptionalBoolAsync("gs_newOrderAlert");
+        var darkMode = await GetOptionalBoolAsync("gs_darkMode");
+        var itemsPerPage = await GetOptionalIntAsync("gs_itemsPerPage");
+        var defaultOrderType = await GetOptionalAsync("gs_defaultOrderType");
+
+        var hasOverrides =
+            appName is not null ||
+            currency is not null ||
+            timezone is not null ||
+            language is not null ||
+            emailNotifications.HasValue ||
+            smsNotifications.HasValue ||
+            newOrderAlert.HasValue ||
+            darkMode.HasValue ||
+            itemsPerPage.HasValue ||
+            defaultOrderType is not null;
+
+        return (new UserPreferences
+        {
+            AppName = appName ?? fallback.AppName,
+            Currency = currency ?? fallback.Currency,
+            TimeZone = timezone ?? fallback.TimeZone,
+            Language = language ?? fallback.Language,
+            EmailNotifications = emailNotifications ?? fallback.EmailNotifications,
+            SmsNotifications = smsNotifications ?? fallback.SmsNotifications,
+            NewOrderAlert = newOrderAlert ?? fallback.NewOrderAlert,
+            DarkMode = darkMode ?? fallback.DarkMode,
+            ItemsPerPage = itemsPerPage ?? fallback.ItemsPerPage,
+            DefaultOrderType = defaultOrderType ?? fallback.DefaultOrderType
+        }, hasOverrides);
+    }
+
+    private static bool PreferencesEqual(UserPreferences left, UserPreferences right) =>
+        left.AppName == right.AppName &&
+        left.Currency == right.Currency &&
+        left.TimeZone == right.TimeZone &&
+        left.Language == right.Language &&
+        left.EmailNotifications == right.EmailNotifications &&
+        left.SmsNotifications == right.SmsNotifications &&
+        left.NewOrderAlert == right.NewOrderAlert &&
+        left.DarkMode == right.DarkMode &&
+        left.ItemsPerPage == right.ItemsPerPage &&
+        left.DefaultOrderType == right.DefaultOrderType;
+
     private void Notify(string detail) =>
         NotificationService.Notify(new NotificationMessage
         {
@@ -202,22 +403,19 @@ else
             Duration = 3000
         });
 
-    private async Task<string> GetAsync(string key, string fallback)
+    private async Task<string?> GetOptionalAsync(string key) =>
+        await JS.InvokeAsync<string?>("localStorage.getItem", key);
+
+    private async Task<bool?> GetOptionalBoolAsync(string key)
     {
         var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
-        return string.IsNullOrEmpty(v) ? fallback : v;
+        return string.IsNullOrEmpty(v) ? null : bool.TryParse(v, out var r) ? r : null;
     }
 
-    private async Task<bool> GetBoolAsync(string key, bool fallback)
+    private async Task<int?> GetOptionalIntAsync(string key)
     {
         var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
-        return string.IsNullOrEmpty(v) ? fallback : bool.Parse(v);
-    }
-
-    private async Task<int> GetIntAsync(string key, int fallback)
-    {
-        var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
-        return int.TryParse(v, out var r) ? r : fallback;
+        return int.TryParse(v, out var r) ? r : null;
     }
 }
 

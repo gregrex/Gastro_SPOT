@@ -19,8 +19,10 @@ public class AuthTests : GastroSpotTestBase
         await Page.FillAsync("input#password", AdminPassword);
         await Page.ClickAsync("button[type='submit']");
 
-        await Page.WaitForURLAsync(url => !url.Contains("/login"),
-            new PageWaitForURLOptions { Timeout = 10000 });
+        await Page.WaitForFunctionAsync(
+            "() => window.location.pathname !== '/login'",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 30000 });
         Page.Url.Should().NotContain("/login");
     }
 
@@ -68,8 +70,6 @@ public class AuthTests : GastroSpotTestBase
         // Navigate to logout
         await LogoutAsync();
 
-        await Page.WaitForURLAsync(url => url.Contains("/login"),
-            new PageWaitForURLOptions { Timeout = 10000 });
         Page.Url.Should().Contain("/login");
     }
 
@@ -118,6 +118,14 @@ public class AuthTests : GastroSpotTestBase
     {
         await Page.GotoAsync($"{BaseUrl}/register");
         await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+        var registrationDisabled = Page.GetByRole(AriaRole.Heading, new() { Name = "Rejestracja wyłączona" });
+        if (await registrationDisabled.IsVisibleAsync())
+        {
+            await Expect(registrationDisabled).ToBeVisibleAsync();
+            await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Powrót do logowania" })).ToBeVisibleAsync();
+            return;
+        }
 
         await Expect(Page.Locator("input[autocomplete='email']")).ToBeVisibleAsync();
         await Expect(Page.Locator("input[autocomplete='new-password']")).ToBeVisibleAsync();

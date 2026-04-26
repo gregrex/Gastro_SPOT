@@ -14,7 +14,7 @@ public class EfMenuItemServiceTests : IDisposable
     public EfMenuItemServiceTests()
     {
         _factory = new TestDbContextFactory();
-        _service = new EfMenuItemService(_factory, NullLogger<EfMenuItemService>.Instance);
+        _service = new EfMenuItemService(_factory, NullLogger<EfMenuItemService>.Instance, new TestCurrentUserContext());
     }
 
     public void Dispose() => _factory.Dispose();
@@ -109,6 +109,7 @@ public class EfMenuItemServiceTests : IDisposable
 
         created.Id.Should().BeGreaterThan(0);
         created.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+        created.CreatedByUserId.Should().Be("test-user");
 
         var all = await _service.GetByRestaurantIdAsync(1);
         all.Should().Contain(m => m.Name == "Test Item");
@@ -128,6 +129,7 @@ public class EfMenuItemServiceTests : IDisposable
         updated.Name.Should().Be("Spaghetti Carbonara Updated");
         updated.Price.Should().Be(35.00m);
         updated.UpdatedAt.Should().NotBeNull();
+        updated.UpdatedByUserId.Should().Be("test-user");
 
         var reloaded = await _service.GetByIdAsync(1);
         reloaded!.Name.Should().Be("Spaghetti Carbonara Updated");

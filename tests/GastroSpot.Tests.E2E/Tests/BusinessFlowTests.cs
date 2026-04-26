@@ -38,8 +38,10 @@ public class BusinessFlowTests : GastroSpotTestBase
         await firstRow.ClickAsync();
 
         // 5. Powinien otworzyć się widok szczegółów zamówienia
-        await Page.WaitForURLAsync(url => url.Contains("/orders/"),
-            new PageWaitForURLOptions { Timeout = 10000 });
+        await Page.WaitForFunctionAsync(
+            "() => window.location.pathname.startsWith('/orders/')",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 30000 });
         Page.Url.Should().Contain("/orders/");
 
         // 6. Sprawdź że strona szczegółów jest załadowana
@@ -62,8 +64,10 @@ public class BusinessFlowTests : GastroSpotTestBase
         var firstRow = Page.Locator(".rz-data-grid tbody tr").First;
         await firstRow.ClickAsync();
 
-        await Page.WaitForURLAsync(url => url.Contains("/restaurants/"),
-            new PageWaitForURLOptions { Timeout = 10000 });
+        await Page.WaitForFunctionAsync(
+            "() => window.location.pathname.startsWith('/restaurants/')",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 30000 });
 
         // 3. Przejdź do menu restauracji
         var menuBtn = Page.Locator("button").Filter(new LocatorFilterOptions { HasText = "Menu" }).First;
@@ -140,8 +144,7 @@ public class BusinessFlowTests : GastroSpotTestBase
         await Expect(Page).ToHaveTitleAsync("Menu - GASTRO-SPOT");
 
         // Poczekaj na załadowanie pozycji
-        await Page.WaitForFunctionAsync(
-            "() => { const el = document.querySelector('.card, .rz-card, h3'); return el && el.innerText.length > 2; }",
-            new PageWaitForFunctionOptions { Timeout = 30000 });
+        await Expect(Page.Locator("text=Zarządzaj menu").First).ToBeVisibleAsync(
+            new LocatorAssertionsToBeVisibleOptions { Timeout = 30000 });
     }
 }

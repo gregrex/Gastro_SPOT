@@ -42,8 +42,14 @@ public class Restaurant
     public decimal AverageRating { get; set; }
     
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public string? CreatedByUserId { get; set; }
+
+    public string? ManagerUserId { get; set; }
     
     public DateTime? UpdatedAt { get; set; }
+
+    public string? UpdatedByUserId { get; set; }
     
     [Url(ErrorMessage = "Nieprawidłowy adres URL zdjęcia")]
     [StringLength(2048, ErrorMessage = "Adres URL zdjęcia nie może przekraczać 2048 znaków")]

@@ -14,7 +14,7 @@ public class EfRestaurantServiceTests : IDisposable
     public EfRestaurantServiceTests()
     {
         _factory = new TestDbContextFactory();
-        _service = new EfRestaurantService(_factory, NullLogger<EfRestaurantService>.Instance);
+        _service = new EfRestaurantService(_factory, NullLogger<EfRestaurantService>.Instance, new TestCurrentUserContext());
     }
 
     public void Dispose() => _factory.Dispose();
@@ -71,6 +71,7 @@ public class EfRestaurantServiceTests : IDisposable
 
         created.Id.Should().BeGreaterThan(0);
         created.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+        created.CreatedByUserId.Should().Be("test-user");
 
         var all = await _service.GetAllAsync();
         all.Should().HaveCount(4);
@@ -92,6 +93,7 @@ public class EfRestaurantServiceTests : IDisposable
         updated.City.Should().Be("Gdańsk");
         updated.UpdatedAt.Should().NotBeNull();
         updated.UpdatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+        updated.UpdatedByUserId.Should().Be("test-user");
 
         // Re-read to confirm persistence
         var reloaded = await _service.GetByIdAsync(1);

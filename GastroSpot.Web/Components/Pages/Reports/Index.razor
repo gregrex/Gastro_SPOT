@@ -12,6 +12,7 @@
 @inject IOrderService OrderService
 @inject IRestaurantService RestaurantService
 @inject IJSRuntime JS
+@inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
 @inject ILoggerFactory LoggerFactory
 
@@ -32,7 +33,22 @@
 
 @if (_loading)
 {
-    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+    <GSLoadingState Message="Ładowanie raportów..." CssClass="mb-4" />
+}
+else if (_error is not null)
+{
+    <GSErrorState Title="Nie udało się załadować raportów"
+                  Message="@_error"
+                  OnRetry="ReloadAsync" />
+}
+else if (_orders.Count == 0)
+{
+    <GSEmptyState Icon="assessment"
+                  Title="Brak danych raportowych"
+                  Message="Raporty pojawią się, gdy w systemie będą dostępne zamówienia."
+                  ActionText="Przejdź do zamówień"
+                  ActionIcon="receipt"
+                  OnAction="GoToOrders" />
 }
 else
 {
@@ -171,6 +187,7 @@ else
 @code {
     private ILogger _logger = default!;
     private bool _loading = true;
+    private string? _error;
     private List<Order> _orders = new();
     private int _totalOrders;
     private decimal _totalRevenue;
@@ -191,8 +208,15 @@ else
     protected override async Task OnInitializedAsync()
     {
         _logger = LoggerFactory.CreateLogger(GetType());
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
         try
         {
+            _error = null;
+            _loading = true;
             var ordersTask = OrderService.GetAllAsync();
             var restaurantsTask = RestaurantService.GetAllAsync();
             await Task.WhenAll(ordersTask, restaurantsTask);
@@ -241,18 +265,18 @@ else
         catch (Exception ex)
         {
             _logger.LogError(ex, "Błąd podczas ładowania danych raportów");
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Błąd ładowania raportów",
-                Detail = "Nie udało się załadować danych raportowych. Odśwież stronę.",
-                Duration = 5000
-            });
+            _error = "Nie udało się załadować danych raportowych. Odśwież stronę lub spróbuj ponownie.";
         }
         finally
         {
             _loading = false;
         }
+    }
+
+    private Task GoToOrders()
+    {
+        NavigationManager.NavigateTo("/orders");
+        return Task.CompletedTask;
     }
 
     private async Task ExportCsvAsync()

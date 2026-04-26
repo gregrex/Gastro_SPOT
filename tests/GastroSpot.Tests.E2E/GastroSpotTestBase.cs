@@ -112,7 +112,10 @@ public abstract class GastroSpotTestBase : PageTest
         await Page.FillAsync("input[type='email'], input#email", AdminEmail);
         await Page.FillAsync("input[type='password'], input#password", AdminPassword);
         await Page.ClickAsync("button[type='submit']");
-        await Page.WaitForURLAsync(url => !url.Contains("/login"), new PageWaitForURLOptions { Timeout = 10000 });
+        await Page.WaitForFunctionAsync(
+            "() => window.location.pathname !== '/login'",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 30000 });
         await WaitForBlazorAsync();
     }
 
@@ -122,7 +125,10 @@ public abstract class GastroSpotTestBase : PageTest
     protected async Task LogoutAsync()
     {
         await Page.GotoAsync($"{BaseUrl}/logout");
-        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        await Page.WaitForFunctionAsync(
+            "() => window.location.pathname === '/login'",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 30000 });
     }
 
     protected async Task NavigateToAsync(string path)

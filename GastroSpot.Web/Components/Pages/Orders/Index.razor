@@ -38,14 +38,20 @@
 
 @if (_loading)
 {
-    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+    <GSLoadingState Message="Ładowanie zamówień..." CssClass="mb-4" />
+}
+else if (_error is not null)
+{
+    <GSErrorState Title="Nie udało się załadować zamówień"
+                  Message="@_error"
+                  OnRetry="LoadAsync" />
 }
 else if (_filtered.Count == 0)
 {
-    <div class="text-center py-5 text-muted">
-        <span class="material-icons" style="font-size:3rem;">inbox</span>
-        <p class="mt-2">Nie znaleziono zamówień.</p>
-    </div>
+    <GSEmptyState Icon="inbox"
+                  Title="Brak zamówień"
+                  Message="Nie znaleziono zamówień dla bieżących filtrów."
+                  ShowAction="false" />
 }
 else
 {
@@ -84,6 +90,7 @@ else
 @code {
     private ILogger _logger = default!;
     private bool _loading = true;
+    private string? _error;
     private List<Order> _orders = new();
     private List<Order> _filtered = new();
     private string _activeFilter = "All";
@@ -101,17 +108,14 @@ else
         _loading = true;
         try
         {
+            _error = null;
             _orders = await OrderService.GetAllAsync();
             ApplyFilter();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Błąd podczas ładowania zamówień");
-            NotificationService.Notify(new NotificationMessage
-            {
-                Detail = "Nie udało się pobrać zamówień. Odśwież stronę.",
-                Duration = 5000
-            });
+            _error = "Nie udało się pobrać zamówień. Odśwież stronę lub spróbuj ponownie.";
         }
         finally
         {

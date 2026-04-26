@@ -1,7 +1,7 @@
 # Plan Naprawczy — GASTRO-SPOT
 
 **Data:** 2025  
-**Status:** Etap 1–4 ZAKOŃCZONY
+**Status:** Etap 1–4 ZAKOŃCZONY, Etap 5 W TOKU
 
 ---
 
@@ -47,8 +47,8 @@
 
 | Zadanie | Status |
 |---|---|
-| E2E pipeline w CI (GitHub Actions) | ✅ Istniejący |
-| Testy E2E: logowanie, CRUD restauracji, zamówień | Istniejące w tests/E2E |
+| E2E pipeline w CI (GitHub Actions) | ✅ Działa w środowisku `Testing` |
+| Testy E2E: logowanie, CRUD restauracji, zamówień | ✅ 72/72 PASS |
 | Playwright + NUnit konfiguracja | ✅ Istniejąca |
 
 ## Etap 5: Refaktoryzacja architektury
@@ -59,6 +59,10 @@
 | Ujednolicenie logiki serwisów | ✅ ZROBIONE |
 | Naprawienie null CS8602 warningów | ✅ ZROBIONE |
 | Martwy kod, duplikaty | Zidentyfikowane, usunięty duplikat Settings.razor |
+| Service-layer authorization guard (auth + role checks) | ✅ ZROBIONE |
+| Audit logging operacji create/update/delete/status-change | ✅ ZROBIONE |
+| Groundwork ownership: `CreatedByUserId` / `UpdatedByUserId` + migracja EF | ✅ ZROBIONE |
+| Model ownership zasobów (admin all / manager own restaurant / staff own orders) | ✅ ZROBIONE |
 
 ## Etap 6: Redesign UI/UX web
 
@@ -68,7 +72,7 @@
 | Naprawienie pomieszanych PL/EN nagłówków | ✅ ZROBIONE |
 | Usunięcie duplikatu HTML w Settings | ✅ ZROBIONE |
 | Komunikat o pustej liście zamówień | ✅ ZROBIONE |
-| Loading/empty states — standaryzacja | 📋 Backlog |
+| Loading/empty states — standaryzacja | ✅ ZROBIONE |
 | Design system — dalsze ujednolicenie | 📋 Backlog |
 
 ## Etap 7: Redesign UI/UX mobile
@@ -122,9 +126,9 @@
 | Wysoki | Blokada terminalnych stanów zamówień (Completed/Cancelled) | ✅ ZROBIONE (iteracja 4) |
 | Wysoki | Scentralizowane helper-metody etykiet (OrderHelpers.cs) | ✅ ZROBIONE (iteracja 4) |
 | Wysoki | Logowanie błędów we wszystkich stronach Blazor | ✅ ZROBIONE (iteracja 4) |
-| Środni | Standaryzacja empty/loading/error states w UI | 📋 Backlog |
+| Środni | Standaryzacja empty/loading/error states w UI | ✅ ZROBIONE |
 | Niski | CAPTCHA na logowaniu przy publicznym wdrożeniu | 📋 Backlog |
-| Niski | Server-side ustawienia (migracja z localStorage do DB) | 📋 Backlog |
+| Niski | Server-side ustawienia (migracja z localStorage do DB) | ✅ ZROBIONE |
 
 ---
 
@@ -150,5 +154,4 @@ Build: ✅ 0 błędów, 0 ostrzeżeń
 Testy jednostkowe: ✅ 231+/231+ PASS
 ```
 
-| Niski | Server-side persistence dla ustawień użytkownika |
 | Niski | Guard `IsDevelopment()` na seed demo data |

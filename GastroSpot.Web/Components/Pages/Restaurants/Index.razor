@@ -37,17 +37,32 @@
 
 @if (_loading)
 {
-    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-2" />
+    <GSLoadingState Message="Ładowanie restauracji..." CssClass="mb-4" />
 }
-
-@if (!_loading && _restaurants.Count == 0)
+else if (_error is not null)
 {
-    <div class="text-center py-5 text-muted">
-        <span class="material-icons" style="font-size:3rem;">store_mall_directory</span>
-        <p class="mt-2">Nie znaleziono restauracji.</p>
-        <RadzenButton Text="Dodaj pierwszą restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                      Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
-    </div>
+    <GSErrorState Title="Nie udało się załadować restauracji"
+                  Message="@_error"
+                  OnRetry="LoadAsync" />
+}
+else if (_restaurants.Count == 0)
+{
+    <AuthorizeView Roles="Admin,Manager">
+        <Authorized>
+            <GSEmptyState Icon="store_mall_directory"
+                          Title="Brak restauracji"
+                          Message="Nie znaleziono jeszcze żadnej restauracji."
+                          ActionText="Dodaj pierwszą restaurację"
+                          ActionIcon="add"
+                          OnAction="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+        </Authorized>
+        <NotAuthorized>
+            <GSEmptyState Icon="store_mall_directory"
+                          Title="Brak restauracji"
+                          Message="Nie znaleziono restauracji dla bieżącego zakresu dostępu."
+                          ShowAction="false" />
+        </NotAuthorized>
+    </AuthorizeView>
 }
 else
 {
@@ -86,6 +101,7 @@ else
 @code {
     private ILogger _logger = default!;
     private bool _loading = true;
+    private string? _error;
     private List<Restaurant> _restaurants = new();
     private string _searchTerm = string.Empty;
 
@@ -100,17 +116,13 @@ else
         _loading = true;
         try
         {
+            _error = null;
             _restaurants = await RestaurantService.GetAllAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Błąd ładowania",
-                Detail = "Nie udało się pobrać restauracji. Odśwież stronę.",
-                Duration = 5000
-            });
+            _logger.LogError(ex, "Błąd podczas ładowania restauracji");
+            _error = "Nie udało się pobrać listy restauracji. Odśwież stronę lub spróbuj ponownie.";
         }
         finally
         {

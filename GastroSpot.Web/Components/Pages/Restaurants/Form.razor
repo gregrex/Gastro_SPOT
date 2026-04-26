@@ -41,17 +41,22 @@ else
                                 placeholder="Krótki opis restauracji" class="w-100" />
             </div>
             <div class="row g-3 mb-3">
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <label class="form-label">Adres <span class="text-danger">*</span></label>
                     <RadzenTextBox @bind-Value="_model.Address" placeholder="Ulica i numer…"
                                    class="w-100" aria-required="true" />
                     <ValidationMessage For="@(() => _model.Address)" class="text-danger small" />
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label">Miasto <span class="text-danger">*</span></label>
                     <RadzenTextBox @bind-Value="_model.City" placeholder="Nazwa miasta…"
                                    class="w-100" aria-required="true" />
                     <ValidationMessage For="@(() => _model.City)" class="text-danger small" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Kod pocztowy</label>
+                    <RadzenTextBox @bind-Value="_model.PostalCode" placeholder="00-000" class="w-100" />
+                    <ValidationMessage For="@(() => _model.PostalCode)" class="text-danger small" />
                 </div>
             </div>
             <div class="row g-3 mb-3">

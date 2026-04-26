@@ -33,6 +33,7 @@ The script:
 
 ```powershell
 cd C:\projekty\GASTRO_SPOT\publish
+$env:ASPNETCORE_ENVIRONMENT = "Testing"
 $env:ASPNETCORE_URLS = "http://0.0.0.0:5103"
 dotnet GastroSpot.Web.dll
 ```

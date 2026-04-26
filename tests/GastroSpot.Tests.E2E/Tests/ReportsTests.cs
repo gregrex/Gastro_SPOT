@@ -32,9 +32,9 @@ public class ReportsTests : GastroSpotTestBase
             Timeout = 10000
         });
 
-        await Expect(Page.Locator("text=Total Orders")).ToBeVisibleAsync();
-        await Expect(Page.Locator("text=Total Revenue")).ToBeVisibleAsync();
-        await Expect(Page.Locator("text=Avg Order Value")).ToBeVisibleAsync();
+        await Expect(Page.Locator("text=Łącznie zamówień")).ToBeVisibleAsync();
+        await Expect(Page.Locator("text=Łączny przychód")).ToBeVisibleAsync();
+        await Expect(Page.Locator("text=Śr. wartość zamówienia")).ToBeVisibleAsync();
     }
 
     [Test]

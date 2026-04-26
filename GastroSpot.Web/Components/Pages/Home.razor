@@ -17,16 +17,15 @@
 
 @if (_loading)
 {
-    <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" class="mb-4" />
+    <GSLoadingState Message="Ładowanie dashboardu..." CssClass="mb-4" />
 }
 else
 {
     @if (_error is not null)
     {
-        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert">
-            <RadzenIcon Icon="error_outline" />
-            <span>@_error</span>
-        </div>
+        <GSErrorState Title="Nie udało się załadować dashboardu"
+                      Message="@_error"
+                      OnRetry="OnInitializedAsync" />
     }
 
     <div class="row g-3 mb-4">
@@ -82,7 +81,11 @@ else
         <h2 class="h5 mb-3">Ostatnie zamówienia</h2>
         @if (_recentOrders.Count == 0)
         {
-            <div class="text-muted text-center py-4">Brak zamówień.</div>
+            <GSEmptyState Icon="receipt_long"
+                          Title="Brak zamówień"
+                          Message="Nowe zamówienia pojawią się tutaj automatycznie."
+                          ShowAction="false"
+                          CssClass="py-4" />
         }
         else
         {
@@ -136,7 +139,7 @@ else
                 o.Status == OrderStatus.Ready);
             _pendingOrders = orders.Count(o => o.Status == OrderStatus.Pending);
             _todayRevenue = orders
-                .Where(o => o.OrderDate.Date == DateTime.Today && o.Status != OrderStatus.Cancelled)
+                .Where(o => o.OrderDate.Date == DateTime.UtcNow.Date && o.Status != OrderStatus.Cancelled)
                 .Sum(o => o.TotalAmount);
         }
         catch (Exception ex)

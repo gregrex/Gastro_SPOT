@@ -73,6 +73,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRestaurantService, EfRestaurantService>();
         services.AddScoped<IMenuItemService, EfMenuItemService>();
         services.AddScoped<IOrderService, EfOrderService>();
+        services.AddScoped<IUserPreferencesService, EfUserPreferencesService>();
 
         return services;
     }
@@ -99,8 +100,37 @@ public static class ServiceCollectionExtensions
         if (!env.IsProduction())
         {
             await SeedDemoUsersAsync(userManager);
+            await AssignDemoOwnershipAsync(db, userManager);
             await SeedExtendedDemoDataAsync(db);
         }
+    }
+
+    private static async Task AssignDemoOwnershipAsync(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    {
+        var managerUser = await userManager.FindByEmailAsync("manager@gastrospot.local");
+        if (managerUser is null)
+            return;
+
+        var restaurant = await db.Restaurants.FirstOrDefaultAsync(r => r.Id == 1);
+        if (restaurant is null)
+            return;
+
+        var changed = false;
+
+        if (restaurant.ManagerUserId != managerUser.Id)
+        {
+            restaurant.ManagerUserId = managerUser.Id;
+            changed = true;
+        }
+
+        if (string.IsNullOrWhiteSpace(restaurant.CreatedByUserId))
+        {
+            restaurant.CreatedByUserId = managerUser.Id;
+            changed = true;
+        }
+
+        if (changed)
+            await db.SaveChangesAsync();
     }
 
     /// <summary>

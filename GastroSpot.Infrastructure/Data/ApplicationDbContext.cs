@@ -17,6 +17,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(builder);
 
+        builder.Entity<ApplicationUser>(e =>
+        {
+            e.Property(u => u.PreferredAppName).IsRequired().HasMaxLength(100);
+            e.Property(u => u.PreferredCurrency).IsRequired().HasMaxLength(10);
+            e.Property(u => u.PreferredTimeZone).IsRequired().HasMaxLength(100);
+            e.Property(u => u.PreferredLanguage).IsRequired().HasMaxLength(10);
+            e.Property(u => u.ItemsPerPage).HasDefaultValue(UserPreferences.DefaultItemsPerPage);
+            e.Property(u => u.DefaultOrderType).IsRequired().HasMaxLength(50);
+        });
+
         builder.Entity<Restaurant>(e =>
         {
             e.HasKey(r => r.Id);
@@ -27,6 +37,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.Property(r => r.Phone).HasMaxLength(30);
             e.Property(r => r.Email).HasMaxLength(200);
             e.Property(r => r.Website).HasMaxLength(500);
+            e.Property(r => r.CreatedByUserId).HasMaxLength(450);
+            e.Property(r => r.ManagerUserId).HasMaxLength(450);
+            e.Property(r => r.UpdatedByUserId).HasMaxLength(450);
             e.Property(r => r.AverageRating).HasPrecision(3, 2);
             e.HasMany(r => r.MenuItems).WithOne(m => m.Restaurant).HasForeignKey(m => m.RestaurantId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -36,6 +49,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.HasKey(m => m.Id);
             e.Property(m => m.Name).IsRequired().HasMaxLength(100);
             e.Property(m => m.Description).HasMaxLength(500);
+            e.Property(m => m.CreatedByUserId).HasMaxLength(450);
+            e.Property(m => m.UpdatedByUserId).HasMaxLength(450);
             e.Property(m => m.Price).HasPrecision(10, 2);
         });
 
@@ -45,6 +60,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.Property(o => o.CustomerName).IsRequired().HasMaxLength(100);
             e.Property(o => o.CustomerPhone).HasMaxLength(30);
             e.Property(o => o.CustomerEmail).HasMaxLength(200);
+            e.Property(o => o.CreatedByUserId).HasMaxLength(450);
+            e.Property(o => o.UpdatedByUserId).HasMaxLength(450);
             e.Property(o => o.TotalAmount).HasPrecision(12, 2);
             e.Property(o => o.DeliveryAddress).HasMaxLength(500);
             e.Property(o => o.SpecialInstructions).HasMaxLength(1000);

@@ -1,4 +1,5 @@
 using GastroSpot.Infrastructure.Data;
+using GastroSpot.Infrastructure.Extensions;
 using GastroSpot.Shared.Models;
 using GastroSpot.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -10,69 +11,156 @@ public class EfMenuItemService : IMenuItemService
 {
     private readonly IDbContextFactory<ApplicationDbContext> _factory;
     private readonly ILogger<EfMenuItemService> _logger;
+    private readonly ICurrentUserContext _currentUserContext;
 
-    public EfMenuItemService(IDbContextFactory<ApplicationDbContext> factory, ILogger<EfMenuItemService> logger)
+    public EfMenuItemService(
+        IDbContextFactory<ApplicationDbContext> factory,
+        ILogger<EfMenuItemService> logger,
+        ICurrentUserContext currentUserContext)
     {
         _factory = factory;
         _logger = logger;
+        _currentUserContext = currentUserContext;
     }
 
     public async Task<List<MenuItem>> GetAllAsync()
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "MenuItem", "ReadAll");
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.MenuItems.Include(m => m.Restaurant).OrderBy(m => m.Name).ToListAsync();
+        return await ServiceAuthorizationHelper.ApplyMenuItemReadScope(
+                db.MenuItems.Include(m => m.Restaurant),
+                currentUser)
+            .OrderBy(m => m.Name)
+            .ToListAsync();
     }
 
     public async Task<List<MenuItem>> GetByRestaurantIdAsync(int restaurantId)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "MenuItem", "ReadByRestaurant");
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.MenuItems.Where(m => m.RestaurantId == restaurantId).OrderBy(m => m.Category).ThenBy(m => m.Name).ToListAsync();
+        return await ServiceAuthorizationHelper.ApplyMenuItemReadScope(
+                db.MenuItems.Include(m => m.Restaurant),
+                currentUser)
+            .Where(m => m.RestaurantId == restaurantId)
+            .OrderBy(m => m.Category)
+            .ThenBy(m => m.Name)
+            .ToListAsync();
     }
 
     public async Task<MenuItem?> GetByIdAsync(int id)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "MenuItem", "ReadById");
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.MenuItems.Include(m => m.Restaurant).FirstOrDefaultAsync(m => m.Id == id);
+        return await ServiceAuthorizationHelper.ApplyMenuItemReadScope(
+                db.MenuItems.Include(m => m.Restaurant),
+                currentUser)
+            .FirstOrDefaultAsync(m => m.Id == id);
     }
 
     public async Task<MenuItem> CreateAsync(MenuItem menuItem)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "MenuItem", "Create", Roles.Admin, Roles.Manager);
         await using var db = await _factory.CreateDbContextAsync();
+        await ServiceAuthorizationHelper.EnsureManagerOwnsRestaurantAsync(
+            db,
+            currentUser,
+            _logger,
+            menuItem.RestaurantId,
+            "MenuItem",
+            "Create");
         menuItem.CreatedAt = DateTime.UtcNow;
+        menuItem.CreatedByUserId = currentUser.UserId;
         db.MenuItems.Add(menuItem);
         await db.SaveChangesAsync();
-        _logger.LogInformation("Dodano pozycję menu: '{Name}' (Id={Id}, RestaurantId={RestaurantId})",
-            menuItem.Name, menuItem.Id, menuItem.RestaurantId);
+        _logger.LogInformation(
+            "AUDIT MenuItemCreated Id={MenuItemId} RestaurantId={RestaurantId} Name={MenuItemName} Category={Category} Price={Price}",
+            menuItem.Id,
+            menuItem.RestaurantId,
+            menuItem.Name,
+            menuItem.Category,
+            menuItem.Price);
         return menuItem;
     }
 
     public async Task<MenuItem> UpdateAsync(MenuItem menuItem)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "MenuItem", "Update", Roles.Admin, Roles.Manager);
         await using var db = await _factory.CreateDbContextAsync();
-        menuItem.UpdatedAt = DateTime.UtcNow;
-        db.MenuItems.Update(menuItem);
+        var existing = await db.MenuItems.FirstOrDefaultAsync(m => m.Id == menuItem.Id);
+        if (existing is null)
+            throw new KeyNotFoundException($"Pozycja menu #{menuItem.Id} nie istnieje");
+
+        await ServiceAuthorizationHelper.EnsureManagerOwnsRestaurantAsync(
+            db,
+            currentUser,
+            _logger,
+            existing.RestaurantId,
+            "MenuItem",
+            "Update");
+
+        existing.Name = menuItem.Name;
+        existing.Description = menuItem.Description;
+        existing.Price = menuItem.Price;
+        existing.Category = menuItem.Category;
+        existing.IsAvailable = menuItem.IsAvailable;
+        existing.IsVegetarian = menuItem.IsVegetarian;
+        existing.IsVegan = menuItem.IsVegan;
+        existing.IsGlutenFree = menuItem.IsGlutenFree;
+        existing.PreparationTime = menuItem.PreparationTime;
+        existing.ImageUrl = menuItem.ImageUrl;
+        existing.UpdatedAt = DateTime.UtcNow;
+        existing.UpdatedByUserId = currentUser.UserId;
+
         await db.SaveChangesAsync();
-        _logger.LogInformation("Zaktualizowano pozycję menu: '{Name}' (Id={Id})", menuItem.Name, menuItem.Id);
-        return menuItem;
+        _logger.LogInformation(
+            "AUDIT MenuItemUpdated Id={MenuItemId} RestaurantId={RestaurantId} Name={MenuItemName} Category={Category} Price={Price}",
+            existing.Id,
+            existing.RestaurantId,
+            existing.Name,
+            existing.Category,
+            existing.Price);
+        return existing;
     }
 
     public async Task DeleteAsync(int id)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "MenuItem", "Delete", Roles.Admin, Roles.Manager);
         await using var db = await _factory.CreateDbContextAsync();
         var entity = await db.MenuItems.FindAsync(id);
-        if (entity != null)
+        if (entity is null)
         {
-            db.MenuItems.Remove(entity);
-            await db.SaveChangesAsync();
-            _logger.LogInformation("Usunięto pozycję menu: '{Name}' (Id={Id})", entity.Name, id);
+            _logger.LogWarning("AUDIT MenuItemDeleteSkipped Id={MenuItemId} Reason=NotFound", id);
+            return;
         }
+
+        await ServiceAuthorizationHelper.EnsureManagerOwnsRestaurantAsync(
+            db,
+            currentUser,
+            _logger,
+            entity.RestaurantId,
+            "MenuItem",
+            "Delete");
+
+        db.MenuItems.Remove(entity);
+        await db.SaveChangesAsync();
+        _logger.LogInformation(
+            "AUDIT MenuItemDeleted Id={MenuItemId} RestaurantId={RestaurantId} Name={MenuItemName}",
+            id,
+            entity.RestaurantId,
+            entity.Name);
     }
 
     public async Task<List<MenuItem>> SearchAsync(int restaurantId, string searchTerm)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "MenuItem", "Search");
         await using var db = await _factory.CreateDbContextAsync();
         var q = searchTerm.ToLower();
-        return await db.MenuItems
+        return await ServiceAuthorizationHelper.ApplyMenuItemReadScope(
+                db.MenuItems.Include(m => m.Restaurant),
+                currentUser)
             .Where(m => m.RestaurantId == restaurantId &&
                 (m.Name.ToLower().Contains(q) || (m.Description != null && m.Description.ToLower().Contains(q))))
             .OrderBy(m => m.Name)

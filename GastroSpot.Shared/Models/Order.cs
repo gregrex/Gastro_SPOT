@@ -30,7 +30,11 @@ public class Order
 
     public DateTime OrderDate { get; set; } = DateTime.UtcNow;
 
+    public string? CreatedByUserId { get; set; }
+
     public DateTime? DeliveryTime { get; set; }
+
+    public string? UpdatedByUserId { get; set; }
 
     [StringLength(1000, ErrorMessage = "Instrukcje specjalne nie mogą przekraczać 1000 znaków")]
     public string? SpecialInstructions { get; set; }

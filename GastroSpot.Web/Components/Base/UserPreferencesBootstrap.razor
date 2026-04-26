@@ -1,0 +1,41 @@
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@inject IUserPreferencesService UserPreferencesService
+@inject IJSRuntime JS
+@inject ILogger<UserPreferencesBootstrap> Logger
+
+@code {
+    private bool _synced;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _synced)
+            return;
+
+        try
+        {
+            var preferences = await UserPreferencesService.GetAsync();
+            await SyncBrowserAsync(preferences);
+            _synced = true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogDebug(ex, "Pominięto bootstrap ustawień użytkownika.");
+        }
+    }
+
+    private async Task SyncBrowserAsync(UserPreferences preferences)
+    {
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_appName", preferences.AppName);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_currency", preferences.Currency);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_timezone", preferences.TimeZone);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_language", preferences.Language);
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_emailNotif", preferences.EmailNotifications.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_smsNotif", preferences.SmsNotifications.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_newOrderAlert", preferences.NewOrderAlert.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_darkMode", preferences.DarkMode.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_itemsPerPage", preferences.ItemsPerPage.ToString());
+        await JS.InvokeVoidAsync("localStorage.setItem", "gs_defaultOrderType", preferences.DefaultOrderType);
+        await JS.InvokeVoidAsync("document.documentElement.setAttribute", "data-theme", preferences.DarkMode ? "dark" : "light");
+    }
+}

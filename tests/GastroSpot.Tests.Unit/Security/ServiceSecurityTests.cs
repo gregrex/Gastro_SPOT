@@ -1,5 +1,6 @@
 using FluentAssertions;
 using GastroSpot.Infrastructure.Services;
+using GastroSpot.Infrastructure.Extensions;
 using GastroSpot.Shared.Models;
 using GastroSpot.Tests.Unit.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -20,12 +21,22 @@ public class ServiceSecurityTests : IDisposable
     public ServiceSecurityTests()
     {
         _factory = new TestDbContextFactory();
-        _orderService = new EfOrderService(_factory, NullLogger<EfOrderService>.Instance);
-        _restaurantService = new EfRestaurantService(_factory, NullLogger<EfRestaurantService>.Instance);
-        _menuItemService = new EfMenuItemService(_factory, NullLogger<EfMenuItemService>.Instance);
+        var currentUser = new TestCurrentUserContext();
+        _orderService = new EfOrderService(_factory, NullLogger<EfOrderService>.Instance, currentUser);
+        _restaurantService = new EfRestaurantService(_factory, NullLogger<EfRestaurantService>.Instance, currentUser);
+        _menuItemService = new EfMenuItemService(_factory, NullLogger<EfMenuItemService>.Instance, currentUser);
     }
 
     public void Dispose() => _factory.Dispose();
+
+    private EfRestaurantService CreateRestaurantService(string userId, params string[] roles) =>
+        new(_factory, NullLogger<EfRestaurantService>.Instance, new TestCurrentUserContext(true, userId, roles));
+
+    private EfMenuItemService CreateMenuItemService(string userId, params string[] roles) =>
+        new(_factory, NullLogger<EfMenuItemService>.Instance, new TestCurrentUserContext(true, userId, roles));
+
+    private EfOrderService CreateOrderService(string userId, params string[] roles) =>
+        new(_factory, NullLogger<EfOrderService>.Instance, new TestCurrentUserContext(true, userId, roles));
 
     // ── Server-side TotalAmount recalculation (anti-manipulation) ─────────────
 
@@ -196,6 +207,105 @@ public class ServiceSecurityTests : IDisposable
         items.Should().AllSatisfy(i =>
             i.RestaurantId.Should().Be(1, "nie powinno zwracać pozycji menu z innych restauracji")
         );
+    }
+
+    [Fact]
+    public async Task RestaurantService_GetAll_WhenAnonymous_ThrowsUnauthorizedAccessException()
+    {
+        var anonymousService = new EfRestaurantService(
+            _factory,
+            NullLogger<EfRestaurantService>.Instance,
+            new TestCurrentUserContext(false));
+
+        var act = async () => await anonymousService.GetAllAsync();
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    [Fact]
+    public async Task RestaurantService_GetAll_WhenManager_ReturnsOnlyOwnedRestaurants()
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        db.Restaurants.Single(r => r.Id == 1).ManagerUserId = "manager-1";
+        db.Restaurants.Single(r => r.Id == 2).ManagerUserId = "other-manager";
+        db.Restaurants.Single(r => r.Id == 3).ManagerUserId = "other-manager";
+        await db.SaveChangesAsync();
+
+        var managerService = CreateRestaurantService("manager-1", Roles.Manager);
+
+        var restaurants = await managerService.GetAllAsync();
+
+        restaurants.Should().HaveCount(1);
+        restaurants.Single().Id.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MenuItemService_Create_WhenManagerTargetsForeignRestaurant_ThrowsUnauthorizedAccessException()
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        db.Restaurants.Single(r => r.Id == 1).ManagerUserId = "manager-1";
+        db.Restaurants.Single(r => r.Id == 2).ManagerUserId = "other-manager";
+        await db.SaveChangesAsync();
+
+        var managerService = CreateMenuItemService("manager-1", Roles.Manager);
+
+        var act = async () => await managerService.CreateAsync(new MenuItem
+        {
+            RestaurantId = 2,
+            Name = "Unauthorized Item",
+            Price = 10m,
+            Category = MenuCategory.Main
+        });
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    [Fact]
+    public async Task OrderService_GetAll_WhenManager_ReturnsOnlyManagedRestaurantOrders()
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        db.Restaurants.Single(r => r.Id == 1).ManagerUserId = "manager-1";
+        db.Restaurants.Single(r => r.Id == 2).ManagerUserId = "other-manager";
+        db.Restaurants.Single(r => r.Id == 3).ManagerUserId = "other-manager";
+        await db.SaveChangesAsync();
+
+        var managerService = CreateOrderService("manager-1", Roles.Manager);
+
+        var orders = await managerService.GetAllAsync();
+
+        orders.Should().NotBeEmpty();
+        orders.Should().OnlyContain(o => o.RestaurantId == 1);
+    }
+
+    [Fact]
+    public async Task OrderService_GetAll_WhenStaff_ReturnsOnlyOwnOrders()
+    {
+        var staffService = CreateOrderService("staff-1", Roles.Staff);
+
+        await staffService.CreateAsync(new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Staff Order",
+            Items =
+            [
+                new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            ]
+        });
+
+        var orders = await staffService.GetAllAsync();
+
+        orders.Should().HaveCount(1);
+        orders.Single().CreatedByUserId.Should().Be("staff-1");
+    }
+
+    [Fact]
+    public async Task OrderService_UpdateStatus_WhenStaffTargetsForeignOrder_ThrowsUnauthorizedAccessException()
+    {
+        var staffService = CreateOrderService("staff-1", Roles.Staff);
+
+        var act = async () => await staffService.UpdateStatusAsync(1, OrderStatus.Preparing);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
     }
 
     // ── XSS payloads in stored data ───────────────────────────────────────────

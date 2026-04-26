@@ -130,7 +130,7 @@ ASPNETCORE_ENVIRONMENT=Production
 | Ryzyko | Mitygacja |
 |---|---|
 | Domyślne hasło admina | Wymóg zmiany przed wdrożeniem (dokumentacja) |
-| Ustawienia w localStorage | Tylko preferencje UI — nie wrażliwe |
+| Ustawienia w localStorage | Tylko cache/sync niewrażliwych preferencji UI; źródło prawdy jest po stronie serwera |
 | Brak CAPTCHA | Akceptowane dla wewnętrznego systemu |
 | MauiApp namespace conflict | Mobile build wyłączony — naprawa w następnym etapie |
 

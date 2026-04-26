@@ -1,4 +1,5 @@
 using GastroSpot.Infrastructure.Data;
+using GastroSpot.Infrastructure.Extensions;
 using GastroSpot.Shared.Models;
 using GastroSpot.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -10,98 +11,197 @@ public class EfOrderService : IOrderService
 {
     private readonly IDbContextFactory<ApplicationDbContext> _factory;
     private readonly ILogger<EfOrderService> _logger;
+    private readonly ICurrentUserContext _currentUserContext;
 
-    public EfOrderService(IDbContextFactory<ApplicationDbContext> factory, ILogger<EfOrderService> logger)
+    public EfOrderService(
+        IDbContextFactory<ApplicationDbContext> factory,
+        ILogger<EfOrderService> logger,
+        ICurrentUserContext currentUserContext)
     {
         _factory = factory;
         _logger = logger;
+        _currentUserContext = currentUserContext;
     }
 
     public async Task<List<Order>> GetAllAsync()
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Order", "ReadAll");
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem)
-            .OrderByDescending(o => o.OrderDate).ToListAsync();
+        return await ServiceAuthorizationHelper.ApplyOrderReadScope(
+                db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem),
+                currentUser)
+            .OrderByDescending(o => o.OrderDate)
+            .ToListAsync();
     }
 
     public async Task<List<Order>> GetByRestaurantIdAsync(int restaurantId)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Order", "ReadByRestaurant");
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem)
+        return await ServiceAuthorizationHelper.ApplyOrderReadScope(
+                db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem),
+                currentUser)
             .Where(o => o.RestaurantId == restaurantId)
-            .OrderByDescending(o => o.OrderDate).ToListAsync();
+            .OrderByDescending(o => o.OrderDate)
+            .ToListAsync();
     }
 
     public async Task<Order?> GetByIdAsync(int id)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Order", "ReadById");
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem)
+        return await ServiceAuthorizationHelper.ApplyOrderReadScope(
+                db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem),
+                currentUser)
             .FirstOrDefaultAsync(o => o.Id == id);
     }
 
     public async Task<Order> CreateAsync(Order order)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "Order", "Create", Roles.Admin, Roles.Manager, Roles.Staff);
         if (order.Items.Count == 0)
+        {
+            _logger.LogWarning(
+                "AUDIT OrderCreateRejected RestaurantId={RestaurantId} Reason=EmptyItems",
+                order.RestaurantId);
             throw new InvalidOperationException("Zamówienie musi zawierać co najmniej jedną pozycję.");
+        }
 
         // Przelicz TotalAmount po stronie serwera — nie ufaj danym z formularza
         order.TotalAmount = order.Items.Sum(i => i.TotalPrice);
         order.OrderDate = DateTime.UtcNow;
+        order.CreatedByUserId = currentUser.UserId;
 
         await using var db = await _factory.CreateDbContextAsync();
+        if (ServiceAuthorizationHelper.IsManager(currentUser))
+        {
+            await ServiceAuthorizationHelper.EnsureManagerOwnsRestaurantAsync(
+                db,
+                currentUser,
+                _logger,
+                order.RestaurantId,
+                "Order",
+                "Create");
+        }
         db.Orders.Add(order);
         await db.SaveChangesAsync();
-        _logger.LogInformation("Utworzono zamówienie #{OrderId} dla restauracji {RestaurantId}, kwota: {Amount:C2}",
-            order.Id, order.RestaurantId, order.TotalAmount);
+        _logger.LogInformation(
+            "AUDIT OrderCreated Id={OrderId} RestaurantId={RestaurantId} ItemCount={ItemCount} TotalAmount={TotalAmount} Status={Status}",
+            order.Id,
+            order.RestaurantId,
+            order.Items.Count,
+            order.TotalAmount,
+            order.Status);
         return order;
     }
 
     public async Task<Order> UpdateAsync(Order order)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "Order", "Update", Roles.Admin, Roles.Manager, Roles.Staff);
         await using var db = await _factory.CreateDbContextAsync();
-        db.Orders.Update(order);
+        var existing = await db.Orders.FirstOrDefaultAsync(o => o.Id == order.Id);
+        if (existing is null)
+            throw new KeyNotFoundException($"Zamówienie #{order.Id} nie istnieje");
+
+        await ServiceAuthorizationHelper.EnsureCanMutateOrderAsync(db, currentUser, _logger, existing, "Update");
+
+        existing.CustomerName = order.CustomerName;
+        existing.CustomerPhone = order.CustomerPhone;
+        existing.CustomerEmail = order.CustomerEmail;
+        existing.Status = order.Status;
+        existing.Type = order.Type;
+        existing.TotalAmount = order.TotalAmount;
+        existing.DeliveryTime = order.DeliveryTime;
+        existing.SpecialInstructions = order.SpecialInstructions;
+        existing.TableNumber = order.TableNumber;
+        existing.DeliveryAddress = order.DeliveryAddress;
+        existing.UpdatedByUserId = currentUser.UserId;
+
         await db.SaveChangesAsync();
-        _logger.LogInformation("Zaktualizowano zamówienie #{OrderId}", order.Id);
-        return order;
+        _logger.LogInformation(
+            "AUDIT OrderUpdated Id={OrderId} RestaurantId={RestaurantId} TotalAmount={TotalAmount} Status={Status}",
+            existing.Id,
+            existing.RestaurantId,
+            existing.TotalAmount,
+            existing.Status);
+        return existing;
     }
 
     public async Task<Order> UpdateStatusAsync(int orderId, OrderStatus newStatus)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "Order", "UpdateStatus", Roles.Admin, Roles.Manager, Roles.Staff);
         await using var db = await _factory.CreateDbContextAsync();
-        var order = await db.Orders.FindAsync(orderId)
-            ?? throw new KeyNotFoundException($"Zamówienie #{orderId} nie istnieje");
+        var order = await db.Orders.FindAsync(orderId);
+        if (order is null)
+        {
+            _logger.LogWarning(
+                "AUDIT OrderStatusChangeRejected Id={OrderId} RequestedStatus={RequestedStatus} Reason=NotFound",
+                orderId,
+                newStatus);
+            throw new KeyNotFoundException($"Zamówienie #{orderId} nie istnieje");
+        }
+
+        await ServiceAuthorizationHelper.EnsureCanMutateOrderAsync(db, currentUser, _logger, order, "UpdateStatus");
 
         // Blokada zmiany statusu z terminalnych stanów (Completed, Cancelled)
         if (order.Status is OrderStatus.Completed or OrderStatus.Cancelled)
+        {
+            _logger.LogWarning(
+                "AUDIT OrderStatusChangeRejected Id={OrderId} CurrentStatus={CurrentStatus} RequestedStatus={RequestedStatus} Reason=TerminalState",
+                orderId,
+                order.Status,
+                newStatus);
             throw new InvalidOperationException(
                 $"Nie można zmienić statusu zamówienia #{orderId} — jest w stanie terminalnym ({order.Status}).");
+        }
 
         var oldStatus = order.Status;
         order.Status = newStatus;
+        order.UpdatedByUserId = currentUser.UserId;
         await db.SaveChangesAsync();
-        _logger.LogInformation("Zmieniono status zamówienia #{OrderId}: {OldStatus} → {NewStatus}",
-            orderId, oldStatus, newStatus);
+        _logger.LogInformation(
+            "AUDIT OrderStatusChanged Id={OrderId} OldStatus={OldStatus} NewStatus={NewStatus}",
+            orderId,
+            oldStatus,
+            newStatus);
         return order;
     }
 
     public async Task DeleteAsync(int id)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
+            _currentUserContext, _logger, "Order", "Delete", Roles.Admin, Roles.Manager);
         await using var db = await _factory.CreateDbContextAsync();
         var entity = await db.Orders.FindAsync(id);
-        if (entity != null)
+        if (entity is null)
         {
-            db.Orders.Remove(entity);
-            await db.SaveChangesAsync();
-            _logger.LogInformation("Usunięto zamówienie #{OrderId}", id);
+            _logger.LogWarning("AUDIT OrderDeleteSkipped Id={OrderId} Reason=NotFound", id);
+            return;
         }
+
+        await ServiceAuthorizationHelper.EnsureCanMutateOrderAsync(db, currentUser, _logger, entity, "Delete");
+
+        db.Orders.Remove(entity);
+        await db.SaveChangesAsync();
+        _logger.LogInformation(
+            "AUDIT OrderDeleted Id={OrderId} RestaurantId={RestaurantId} Status={Status} TotalAmount={TotalAmount}",
+            id,
+            entity.RestaurantId,
+            entity.Status,
+            entity.TotalAmount);
     }
 
     public async Task<List<Order>> SearchAsync(string searchTerm)
     {
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Order", "Search");
         await using var db = await _factory.CreateDbContextAsync();
         var q = searchTerm.ToLower();
-        return await db.Orders
-            .Include(o => o.Restaurant)
+        return await ServiceAuthorizationHelper.ApplyOrderReadScope(
+                db.Orders.Include(o => o.Restaurant),
+                currentUser)
             .Where(o => o.CustomerName.ToLower().Contains(q) ||
                 (o.CustomerEmail != null && o.CustomerEmail.ToLower().Contains(q)) ||
                 (o.Restaurant != null && o.Restaurant.Name.ToLower().Contains(q)))

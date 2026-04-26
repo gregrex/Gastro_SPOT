@@ -1,6 +1,9 @@
+using System.Reflection;
 using GastroSpot.Infrastructure.Extensions;
 using GastroSpot.Web.Components;
 using GastroSpot.Web.Components.Account;
+using GastroSpot.Web.Services;
+using GastroSpot.Shared.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
@@ -81,6 +84,7 @@ builder.Services.AddAuthorization(options =>
 // Add Blazor auth cascading state + Identity state revalidation
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+builder.Services.AddScoped<ICurrentUserContext, CurrentUserContext>();
 
 var app = builder.Build();
 
@@ -135,8 +139,17 @@ app.UseHttpsRedirection();
 // Ręczna ochrona rate-limit dla Blazor SSR stron /login i /register (POST).
 // Blazor SSR nie obsługuje [EnableRateLimiting] na poziomie komponentów, więc
 // implementujemy throttling przez MemoryCache + middleware.
+//
+// Środowisko "Testing" wyłącza ten limiter wyłącznie na potrzeby automatycznych testów E2E,
+// aby pełna sekwencja logowań nie wpadała w ochronę brute-force zaprojektowaną dla runtime'u.
 app.Use(async (context, next) =>
 {
+    if (app.Environment.IsEnvironment("Testing"))
+    {
+        await next();
+        return;
+    }
+
     var path = context.Request.Path.Value?.ToLowerInvariant();
     var isPost = context.Request.Method.Equals("POST", StringComparison.OrdinalIgnoreCase);
     if (isPost && (path == "/register" || path == "/login"))
@@ -168,7 +181,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
@@ -182,7 +195,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
         {
             status = report.Status.ToString(),
             timestamp = DateTime.UtcNow,
-            version = "1.0.0",
+            version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "unknown",
             entries = report.Entries.ToDictionary(
                 e => e.Key,
                 e => new { status = e.Value.Status.ToString(), description = e.Value.Description })

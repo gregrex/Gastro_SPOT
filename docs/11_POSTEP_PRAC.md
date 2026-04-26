@@ -101,6 +101,174 @@ Testy jednostkowe: ✅ 164/164 PASS
 
 ---
 
+## Iteracja 3 — E2E hardening, test env i autoryzacja warstwy serwisowej ✅
+
+### Przeanalizowano
+- Pełny przebieg Playwright E2E i logi błędów `/login`
+- Mapowanie statycznych assetów i fallback auth w `Program.cs`
+- Helpery Playwright (`GastroSpotTestBase`) i testy z drifted asercjami
+- Serwisy EF pod kątem zaufania wyłącznie do UI/page authorization
+- Model domenowy pod kątem ownership (`Restaurant`, `MenuItem`, `Order`, `ApplicationUser`)
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `Program.cs` | `app.MapStaticAssets().AllowAnonymous()` — naprawa assetów `/login` i `/register` | KRYTYCZNE |
+| `Program.cs` | Wyłączenie SSR login/register throttling tylko w środowisku `Testing` | WYSOKIE |
+| `.github/workflows/ci.yml` | E2E app start w `ASPNETCORE_ENVIRONMENT=Testing` | WYSOKIE |
+| `scripts/test_all.ps1` | Lokalny runner E2E uruchamia app w `Testing` | WYSOKIE |
+| `docs/testing/how_to_run_tests.md` | Zaktualizowana instrukcja uruchamiania E2E w `Testing` | ŚREDNIE |
+| `Restaurants/Form.razor` | Przywrócone pole `Kod pocztowy` zgodne z modelem i walidacją | ŚREDNIE |
+| `tests/GastroSpot.Tests.E2E/*` | Naprawione helpery i asercje po aktualnym UI/SSR navigation | WYSOKIE |
+| `GastroSpot.Shared/Services/CurrentUserContext.cs` | Nowy kontrakt kontekstu bieżącego użytkownika | WYSOKIE |
+| `GastroSpot.Web/Services/CurrentUserContext.cs` | Implementacja z `AuthenticationStateProvider` | WYSOKIE |
+| `EfRestaurantService.cs` | Auth guard + role guard + audit logi | WYSOKIE |
+| `EfMenuItemService.cs` | Auth guard + role guard + audit logi | WYSOKIE |
+| `EfOrderService.cs` | Auth guard + role guard + audit logi | WYSOKIE |
+| `ServiceAuthorizationHelper.cs` | Wspólny helper odmowy auth/role na poziomie serwisów | WYSOKIE |
+
+### Testy — aktualizacje i nowe
+
+| Plik | Opis | Status |
+|---|---|---|
+| `tests/GastroSpot.Tests.Unit/Infrastructure/TestCurrentUserContext.cs` | Fake current-user context do testów | ✅ |
+| `tests/GastroSpot.Tests.Unit/Security/ServiceSecurityTests.cs` | Nowy test odmowy anon access na poziomie serwisu | ✅ |
+| `tests/GastroSpot.Tests.E2E/*` | Aktualizacja helperów/asercji i pełny green run | ✅ |
+
+### Wyniki build + testów
+
+```
+Build: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe: ✅ 258/258 PASS
+Smoke E2E: ✅ 10/10 PASS
+Pełne E2E: ✅ 72/72 PASS
+```
+
+### Pozostałe ryzyko
+
+Brakuje jeszcze właściwego **modelu ownership zasobów**. Aktualny system ma już auth/role guard na poziomie serwisów, ale nie ma w encjach relacji użytkownik-zasób, więc pełne resource-level authorization wymaga osobnej zmiany modelu danych.
+
+---
+
+## Iteracja 4 — Groundwork pod ownership: actor audit fields ✅
+
+### Przeanalizowano
+- Modele `Restaurant`, `MenuItem`, `Order` pod kątem najbezpieczniejszego minimalnego rozszerzenia
+- `ApplicationDbContext` i snapshot migracji EF
+- Miejsca create/update/status-change w serwisach EF
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `GastroSpot.Shared/Models/Restaurant.cs` | Dodane `CreatedByUserId`, `UpdatedByUserId` | WYSOKIE |
+| `GastroSpot.Shared/Models/MenuItem.cs` | Dodane `CreatedByUserId`, `UpdatedByUserId` | WYSOKIE |
+| `GastroSpot.Shared/Models/Order.cs` | Dodane `CreatedByUserId`, `UpdatedByUserId` | WYSOKIE |
+| `GastroSpot.Infrastructure/Data/ApplicationDbContext.cs` | Mapowanie nowych kolumn aktora zmian | WYSOKIE |
+| `GastroSpot.Infrastructure/Data/Migrations/*AddActorAuditFields*` | Nowa migracja EF | WYSOKIE |
+| `EfRestaurantService.cs` | Stemplowanie aktora przy create/update | WYSOKIE |
+| `EfMenuItemService.cs` | Stemplowanie aktora przy create/update | WYSOKIE |
+| `EfOrderService.cs` | Stemplowanie aktora przy create/update/status-change | WYSOKIE |
+
+### Testy — aktualizacje
+
+| Plik | Opis | Status |
+|---|---|---|
+| `tests/GastroSpot.Tests.Unit/Infrastructure/TestCurrentUserContext.cs` | Fake context obsługuje własny `userId` | ✅ |
+| `tests/GastroSpot.Tests.Unit/Services/EfRestaurantServiceTests.cs` | Asercje `CreatedByUserId` / `UpdatedByUserId` | ✅ |
+| `tests/GastroSpot.Tests.Unit/Services/EfMenuItemServiceTests.cs` | Asercje `CreatedByUserId` / `UpdatedByUserId` | ✅ |
+| `tests/GastroSpot.Tests.Unit/Services/EfOrderServiceTests.cs` | Asercje `CreatedByUserId` / `UpdatedByUserId` | ✅ |
+
+### Wyniki build + testów
+
+```
+Build: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe: ✅ 258/258 PASS
+```
+
+### Pozostałe ryzyko
+
+To nadal **groundwork**, nie finalny resource-level authorization. Następny etap musi wprowadzić docelową relację użytkownik-restauracja / użytkownik-zasób i dopiero wtedy filtrować odczyty oraz mutacje po ownership.
+
+---
+
+## Iteracja końcowa — ownership model i resource scoping ✅
+
+### Przeanalizowano
+- Aktualne relacje `Restaurant` / `MenuItem` / `Order` po dodaniu actor stamps
+- Ścieżki create/update/delete/search/read w serwisach EF pod kątem IDOR i payload tampering
+- Seeding demo użytkowników i danych restauracji
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `GastroSpot.Shared/Models/Restaurant.cs` | Dodane `ManagerUserId` jako właściciel restauracji dla managera | KRYTYCZNE |
+| `GastroSpot.Infrastructure/Data/ApplicationDbContext.cs` | Mapowanie nowej kolumny ownership | WYSOKIE |
+| `GastroSpot.Infrastructure/Data/Migrations/*AddRestaurantManagerOwnership*` | Migracja EF ownership modelu | WYSOKIE |
+| `ServiceAuthorizationHelper.cs` | Scope read/mutate dla Admin / Manager / Staff | KRYTYCZNE |
+| `EfRestaurantService.cs` | Manager widzi i modyfikuje tylko własne restauracje | KRYTYCZNE |
+| `EfMenuItemService.cs` | Manager może modyfikować tylko menu własnej restauracji; read scope po ownership | KRYTYCZNE |
+| `EfOrderService.cs` | Manager widzi tylko zamówienia własnych restauracji, Staff tylko swoje; anti-tamper przy update | KRYTYCZNE |
+| `ServiceCollectionExtensions.cs` | Demo manager przypisany do restauracji #1 poza Production | ŚREDNIE |
+
+### Testy — aktualizacje i nowe
+
+| Plik | Opis | Status |
+|---|---|---|
+| `tests/GastroSpot.Tests.Unit/Security/ServiceSecurityTests.cs` | Nowe testy manager/staff ownership i odmowy cross-resource access | ✅ |
+
+---
+
+## Iteracja UX — standaryzacja loading/empty/error states ✅
+
+### Przeanalizowano
+- Główne strony list i dashboard web: `Home`, `Restaurants/Index`, `Menu/Index`, `Menu/GlobalIndex`, `Orders/Index`, `Reports/Index`
+- Istniejące komponenty bazowe `GSLoadingState`, `GSEmptyState`, `GSErrorState`
+- Niespójne przypadki: surowe `RadzenProgressBar`, lokalne alerty Bootstrap i różne empty states
+
+### Znalezione i naprawione
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `GastroSpot.Shared/Components/Base/GSLoadingState.razor` | Domyślny komunikat loading po polsku | ŚREDNIE |
+| `GastroSpot.Shared/Components/Base/GSEmptyState.razor` | Polskie domyślne tytuły/akcje | ŚREDNIE |
+| `GastroSpot.Shared/Components/Base/GSErrorState.razor` | Polskie domyślne komunikaty retry/error | ŚREDNIE |
+| `Home.razor` | Wspólny loading/error/empty state na dashboardzie | WYSOKIE |
+| `Restaurants/Index.razor` | Spójny empty/error/loading state z retry | WYSOKIE |
+| `Menu/Index.razor` | Spójny empty/error/loading state z rolami dla akcji dodania | WYSOKIE |
+| `Menu/GlobalIndex.razor` | Spójny loading/error/empty state | ŚREDNIE |
+| `Orders/Index.razor` | Spójny empty/error/loading state z retry | WYSOKIE |
+| `Reports/Index.razor` | Loading/error/empty state + akcja przejścia do zamówień | WYSOKIE |
+
+### Wyniki build + testów
+
+```
+Build: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe: ✅ 263/263 PASS
+```
+
+### Efekt UX
+
+Kluczowe ekrany web przestały mieszać różne wzorce UI-state. Użytkownik dostaje teraz przewidywalny loading, czytelny stan pusty i pełnoekranowy komunikat błędu z retry w tym samym stylu na wszystkich najważniejszych widokach.
+| `tests/GastroSpot.Tests.Unit/*` | Regresja po ownership modelu | ✅ |
+| `tests/GastroSpot.Tests.E2E/*` | Smoke run po wdrożeniu ownership | ✅ |
+
+### Wyniki build + testów
+
+```
+Build: ✅ 0 błędów, 0 ostrzeżeń
+Testy jednostkowe: ✅ 263/263 PASS
+Smoke E2E: ✅ 10/10 PASS
+```
+
+### Pozostałe ryzyko
+
+Model ownership jest wdrożony. Jedyny świadomy kompromis to brak osobnej relacji staff ↔ restaurant; obecnie staff jest ograniczony do własnych zamówień po `CreatedByUserId`, co jest bezpieczne domyślnie.
+
+---
+
 
 
 | ID | Zadanie | Status |
@@ -262,4 +430,44 @@ Build GastroSpot.Web:       ✅ 0 błędów, 0 ostrzeżeń
 Build GastroSpot.MauiApp:   ✅ 0 błędów, 0 ostrzeżeń (Windows target)
 Testy jednostkowe:          ✅ 187/187 PASS
 ```
+
+---
+
+## Iteracja 7 — trwałe ustawienia użytkownika ✅
+
+### Przeanalizowano
+- `Settings.razor` i dotychczasową persystencję wyłącznie w `localStorage`
+- `ApplicationUser`, `ApplicationDbContext` i migracje EF dla Identity
+- bootstrap motywu/preferencji po zalogowaniu w layoucie
+
+### Naprawiono
+
+| Plik | Zmiana | Priorytet |
+|---|---|---|
+| `GastroSpot.Shared/Models/UserPreferences.cs` | Dodany współdzielony model preferencji użytkownika | ŚREDNIE |
+| `GastroSpot.Shared/Services/IUserPreferencesService.cs` | Dodany kontrakt serwisu ustawień | ŚREDNIE |
+| `GastroSpot.Infrastructure/Data/ApplicationUser.cs` | Dodane trwałe pola preferencji UI i powiadomień | WYSOKIE |
+| `GastroSpot.Infrastructure/Data/ApplicationDbContext.cs` | Mapowanie EF dla preferencji użytkownika | WYSOKIE |
+| `GastroSpot.Infrastructure/Data/Migrations/*AddUserPreferences*` | Migracja EF dodająca kolumny preferencji do `AspNetUsers` | WYSOKIE |
+| `GastroSpot.Infrastructure/Services/EfUserPreferencesService.cs` | Odczyt/zapis/reset ustawień z normalizacją danych wejściowych | WYSOKIE |
+| `GastroSpot.Web/Components/Pages/Settings.razor` | Server-side zapis ustawień z zachowaniem sync do przeglądarki | WYSOKIE |
+| `GastroSpot.Web/Components/Base/UserPreferencesBootstrap.razor` | Synchronizacja preferencji z serwera do `localStorage` i `data-theme` po zalogowaniu | ŚREDNIE |
+| `GastroSpot.Web/Components/Layout/MainLayout.razor` | Wpięcie bootstrapu preferencji w layout | ŚREDNIE |
+
+### Testy dodane
+
+| Plik | Opis | Liczba |
+|---|---|---|
+| `tests/GastroSpot.Tests.Unit/Services/EfUserPreferencesServiceTests.cs` | Nowe testy `GetAsync`, `SaveAsync`, `ResetAsync`, clamp i normalizacja | +3 |
+
+### Wyniki build + testów
+
+```
+Build solution:            ✅ PASS
+Testy jednostkowe:         ✅ 266/266 PASS
+```
+
+### Efekt
+
+Preferencje użytkownika są teraz przypisane do konta i przechowywane po stronie serwera. `localStorage` pozostał tylko jako bezpieczny cache/sync dla niewrażliwych ustawień UI oraz szybkiego przełączania motywu.
 
