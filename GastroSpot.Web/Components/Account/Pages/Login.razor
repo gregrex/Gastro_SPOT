@@ -4,6 +4,8 @@
 @using GastroSpot.Infrastructure.Data
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
+@using Radzen
+@using Radzen.Blazor
 @inject SignInManager<ApplicationUser> SignInManager
 @inject ILogger<Login> Logger
 @inject NavigationManager NavigationManager
@@ -12,49 +14,63 @@
 <PageTitle>Logowanie – GASTRO-SPOT</PageTitle>
 
 <div class="gs-auth-container">
-    <div class="gs-auth-card">
+    <div class="gs-auth-card gs-auth-card-elevated">
         <div class="gs-auth-header">
-            <div class="gs-logo" style="font-size: 1.5rem; margin-bottom: 8px;">GASTRO-SPOT</div>
-            <h2 style="margin: 0; font-size: 1.25rem;">Zaloguj się</h2>
-            <p style="margin: 4px 0 0; color: var(--gs-color-on-surface-variant, #aaa);">Wprowadź dane do logowania</p>
+            <div class="gs-logo">GASTRO-SPOT</div>
+            <h2>Zaloguj się</h2>
+            <p>Wprowadź dane do logowania i przejdź do swojego zakresu operacyjnego.</p>
         </div>
 
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="gs-alert gs-alert-error" style="margin-bottom: 16px; padding: 12px; border-radius: 8px; background: rgba(211,47,47,0.15); border: 1px solid rgba(211,47,47,0.4); color: #ef5350;">
+            <div class="gs-auth-alert gs-auth-alert-error">
                 @errorMessage
             </div>
         }
 
         <EditForm Model="Input" method="post" FormName="login">
             <DataAnnotationsValidator />
-            <div class="gs-form-group">
-                <label class="gs-form-label" for="email">E-mail</label>
-                <InputText id="email" @bind-Value="Input.Email" class="rz-textbox rz-inputtext" autocomplete="email" placeholder="admin@gastrospot.local" style="width:100%" />
+            <div class="gs-form-group gs-form-group-tight">
+                <RadzenFormField Text="E-mail" class="w-100">
+                    <RadzenTextBox Name="email"
+                                   @bind-Value="Input.Email"
+                                   class="w-100"
+                                   autocomplete="email"
+                                   Placeholder="admin@gastrospot.local" />
+                </RadzenFormField>
                 <ValidationMessage For="@(() => Input.Email)" class="gs-validation-message" />
             </div>
-            <div class="gs-form-group">
-                <label class="gs-form-label" for="password">Hasło</label>
-                <InputText id="password" @bind-Value="Input.Password" type="password" class="rz-textbox rz-inputtext" autocomplete="current-password" style="width:100%" />
+            <div class="gs-form-group gs-form-group-tight">
+                <RadzenFormField Text="Hasło" class="w-100">
+                    <RadzenPassword Name="password"
+                                    @bind-Value="Input.Password"
+                                    class="w-100"
+                                    autocomplete="current-password" />
+                </RadzenFormField>
                 <ValidationMessage For="@(() => Input.Password)" class="gs-validation-message" />
             </div>
-            <div class="gs-form-group" style="display:flex; align-items:center; gap:8px;">
-                <InputCheckbox id="remember" @bind-Value="Input.RememberMe" />
-                <label for="remember" class="gs-form-label" style="margin:0">Zapamiętaj mnie</label>
+            <div class="gs-auth-checkbox-row">
+                <label class="gs-auth-checkbox-label">
+                    <RadzenCheckBox @bind-Value="Input.RememberMe" TValue="bool" TriState="false" Name="remember" />
+                    <span>Zapamiętaj mnie</span>
+                </label>
             </div>
-            <button type="submit" class="rz-button rz-button-md rz-primary" style="width:100%; margin-top:8px; padding: 10px;">
-                Zaloguj się
-            </button>
+            <RadzenButton Text="Zaloguj się"
+                          Icon="login"
+                          ButtonStyle="ButtonStyle.Primary"
+                          ButtonType="ButtonType.Submit"
+                          class="gs-auth-submit" />
         </EditForm>
 
-        <div style="text-align:center; margin-top:16px; color: var(--gs-color-on-surface-variant, #aaa); font-size: 0.875rem;">
-            <a href="/register" style="color: var(--rz-primary, #ff6f00); text-decoration: none;">Utwórz konto</a>
+        <div class="gs-auth-footer">
+            <a href="/register">Utwórz konto</a>
         </div>
 
         @if (Env.IsDevelopment())
         {
-            <div style="margin-top:16px; padding:12px; background:rgba(255,255,255,0.04); border-radius:8px; font-size:0.8125rem; color:var(--gs-color-on-surface-variant,#aaa);">
-                <strong style="color: inherit;">Demo (tylko dev):</strong> admin@gastrospot.local / Admin@1234
+            <div class="gs-auth-demo-box">
+                <strong>Demo (tylko dev):</strong>
+                <span>admin@gastrospot.local / Admin@1234</span>
             </div>
         }
     </div>

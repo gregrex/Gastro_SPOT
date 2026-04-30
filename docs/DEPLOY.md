@@ -17,6 +17,7 @@
 
 ```powershell
 copy .env.example .env
+# ustaw bezpieczne hasla i connection string w .env
 docker compose up -d --build
 ```
 
@@ -32,10 +33,18 @@ dotnet .\publish\GastroSpot.Web.dll
 ## Warunki poprawnego wdrożenia
 
 - `ASPNETCORE_ENVIRONMENT=Production`
-- bezpieczne `Seed__AdminPassword`
+- bezpieczne `Seed__AdminPassword` lub `SEED_ADMIN_PASSWORD`
 - poprawny connection string dla PostgreSQL
 - działający `/health`
 - smoke tests po wdrożeniu
+
+## Checklist operacyjny
+
+1. Skopiuj `.env.example` do `.env` i ustaw silne hasła.
+2. Ustaw `DOMAIN`, `POSTGRES_PASSWORD` i `SEED_ADMIN_PASSWORD`.
+3. Uruchom `docker compose up -d --build`.
+4. Zweryfikuj `http://localhost/health` albo `https://twoja-domena/health`.
+5. Zaloguj się na konto administratora i sprawdź dashboard, raporty oraz dane demo.
 
 ---
 

@@ -16,11 +16,11 @@ dotnet run
 # 2. Otwórz przeglądarkę
 http://localhost:5103
 
-# 3. Zaloguj się
-admin@gastrospot.local  /  Admin@1234
+# 3. Wejdź na landing page i zaloguj się
+http://localhost:5103
 ```
 
-Baza danych (SQLite) tworzona automatycznie przy pierwszym starcie.
+Baza danych (SQLite) tworzona automatycznie przy pierwszym starcie. Strona główna działa jako **landing page dla anonimowych** i **dashboard po zalogowaniu**.
 
 ---
 
@@ -39,7 +39,7 @@ docker compose up -d --build
 http://localhost        (przez Caddy proxy)
 http://localhost:8080   (bezpośrednio)
 
-# Login: admin@gastrospot.local  /  Admin@1234
+# Konta demo opisane w docs/DEMO_LOGIN.md
 ```
 
 ---
@@ -116,3 +116,17 @@ dotnet test tests/GastroSpot.Tests.E2E
 - **Logi:** Serilog (konsola + plik)
 - **Proxy:** Caddy (Docker)
 - **Testy:** NUnit + Playwright (E2E), xUnit + FluentAssertions (unit)
+
+---
+
+## 👥 Konta demo
+
+Środowiska nieprodukcyjne seedują gotowe konta:
+
+| Rola | Login | Hasło |
+|---|---|---|
+| Administrator | `admin@gastrospot.local` | `Admin@1234` |
+| Manager | `manager@gastrospot.local` | `Manager@1234` |
+| Użytkownik operacyjny | `user@gastrospot.local` | `User@1234` |
+
+W produkcji hasło administratora **musi** zostać podane przez `Seed__AdminPassword` lub `.env`; bazowe `appsettings.json` nie przechowuje już domyślnego hasła.

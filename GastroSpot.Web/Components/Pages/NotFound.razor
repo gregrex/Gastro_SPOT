@@ -7,18 +7,20 @@
 
 <PageTitle>Nie znaleziono strony - GASTRO-SPOT</PageTitle>
 
-<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; padding: 48px 24px;">
-    <RadzenIcon Icon="search_off" Style="font-size: 96px; color: var(--gs-color-on-surface-variant); margin-bottom: 24px;" />
-    <h1 style="color: var(--gs-color-on-surface); font-size: 72px; font-weight: 700; margin: 0 0 8px 0;">404</h1>
-    <h2 style="color: var(--gs-color-on-surface); margin: 0 0 16px 0;">Nie znaleziono strony</h2>
-    <p style="color: var(--gs-color-on-surface-variant); max-width: 400px; margin: 0 0 32px 0;">
+<section class="gs-feedback-page">
+    <div class="gs-feedback-icon">
+        <RadzenIcon Icon="search_off" />
+    </div>
+    <h1>404</h1>
+    <h2>Nie znaleziono strony</h2>
+    <p>
         Strona, której szukasz, nie istnieje lub została przeniesiona.
     </p>
-    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+    <div class="gs-feedback-actions">
         <GSButton Text="Strona główna" Icon="home" ButtonStyle="ButtonStyle.Primary"
-                 OnClick="@(() => Navigation.NavigateTo("/"))" />
+                  OnClick="@(() => Navigation.NavigateTo("/"))" />
         <GSButton Text="Restauracje" Icon="restaurant" ButtonStyle="ButtonStyle.Light"
-                 Variant="Variant.Outlined"
-                 OnClick="@(() => Navigation.NavigateTo("/restaurants"))" />
+                  Variant="Variant.Outlined"
+                  OnClick="@(() => Navigation.NavigateTo("/restaurants"))" />
     </div>
-</div>
+</section>

@@ -144,6 +144,13 @@ public static class ServiceCollectionExtensions
 
         var now = DateTime.UtcNow;
         var rand = new Random(42);
+        var demoCreatorIds = await db.Users
+            .Where(u =>
+                u.Email == "manager@gastrospot.local" ||
+                u.Email == "staff@gastrospot.local" ||
+                u.Email == "user@gastrospot.local")
+            .Select(u => u.Id)
+            .ToListAsync();
 
         string[] customers = [
             "Karolina Wójcik", "Marek Lewandowski", "Zofia Kamińska", "Bartosz Nowicki",
@@ -220,6 +227,9 @@ public static class ServiceCollectionExtensions
                     DeliveryAddress = type == OrderType.Delivery
                         ? deliveryAddresses[rand.Next(deliveryAddresses.Length)]
                         : null,
+                    CreatedByUserId = demoCreatorIds.Count > 0
+                        ? demoCreatorIds[rand.Next(demoCreatorIds.Count)]
+                        : null,
                 };
 
                 // 1–3 items per order
@@ -267,9 +277,11 @@ public static class ServiceCollectionExtensions
         var demoUsers = new[]
         {
             (Email: "manager@gastrospot.local", Password: "Manager@1234",
-             First: "Anna",    Last: "Kowalska",  Role: Roles.Manager),
+              First: "Anna",    Last: "Kowalska",  Role: Roles.Manager),
             (Email: "staff@gastrospot.local",   Password: "Staff@1234",
              First: "Tomasz",  Last: "Nowak",     Role: Roles.Staff),
+            (Email: "user@gastrospot.local",    Password: "User@1234",
+             First: "Julia",   Last: "Mazur",     Role: Roles.Staff),
         };
 
         foreach (var (email, password, first, last, role) in demoUsers)
@@ -294,10 +306,21 @@ public static class ServiceCollectionExtensions
     private static async Task SeedAdminUserAsync(UserManager<ApplicationUser> userManager, IConfiguration configuration)
     {
         var adminEmail = configuration["Seed:AdminEmail"] ?? "admin@gastrospot.local";
-        var adminPassword = configuration["Seed:AdminPassword"] ?? "Admin@1234";
+        var configuredAdminPassword = configuration["Seed:AdminPassword"];
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+        var adminPassword = string.IsNullOrWhiteSpace(configuredAdminPassword)
+            ? (isProduction ? string.Empty : "Admin@1234")
+            : configuredAdminPassword;
 
         // Ostrzeżenie jeśli domyślne hasło admina nie zostało nadpisane w konfiguracji produkcyjnej
-        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+        if (isProduction && string.IsNullOrWhiteSpace(adminPassword))
+        {
+            throw new InvalidOperationException(
+                "BŁĄD BEZPIECZEŃSTWA: Zmienna Seed__AdminPassword nie została ustawiona. " +
+                "Ustaw ją przez zmienną środowiskową lub konfigurację produkcyjną. " +
+                "W środowisku produkcyjnym hasło admina nie może być puste.");
+        }
+
         if (isProduction && adminPassword == "Admin@1234")
         {
             // Rzuć wyjątek w produkcji — domyślne hasło jest niedopuszczalne

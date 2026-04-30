@@ -19,8 +19,8 @@
 | 1.9 | CSRF protection | ✅ | Blazor Server SignalR (built-in) |
 | 1.10 | Bezpieczne cookie auth | ✅ | HttpOnly, SlidingExpiration=8h |
 | 1.11 | Connection string poza repozytorium | ✅ | .env + zmienne środowiskowe |
-| 1.12 | Admin password konfigurowalny | ✅ | Seed:AdminPassword |
-| 1.13 | **PRZED WDROŻENIEM: zmienić admin password** | ⚠️ | Zmienić w .env (fail-fast blokuje domyślne w Prod) |
+| 1.12 | Admin password poza bazowym appsettings.json | ✅ | Domyślne hasło tylko dla Development / env |
+| 1.13 | **PRZED WDROŻENIEM: zmienić admin password** | ⚠️ | Zmienić w .env (fail-fast blokuje brak/seed dev w Prod) |
 | 1.14 | HTTPS (Caddy reverse proxy) | ✅ | Automatyczny TLS |
 | 1.15 | Role-based auth na stronach CRUD (Admin/Manager) | ✅ | Restaurants, Menu, Orders — AuthorizeView |
 | 1.16 | Seed demo data tylko poza Production | ✅ | IHostEnvironment guard w InitializeDatabaseAsync |
@@ -100,6 +100,7 @@
 | 6.6 | Postęp prac | ✅ |
 | 6.7 | ENV_REFERENCE.md | ✅ |
 | 6.8 | DEPLOY.md | ✅ |
+| 6.9 | DEMO_LOGIN.md z kontami admin/manager/user | ✅ |
 
 ---
 

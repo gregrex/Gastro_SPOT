@@ -31,9 +31,8 @@ dotnet run
 Otwórz przeglądarkę: **http://localhost:5103**
 
 ```
-# 3. Zaloguj się
-Email:    admin@gastrospot.local
-Hasło:    Admin@1234
+# 3. Otwórz landing page i użyj jednego z kont demo
+URL:      http://localhost:5103
 ```
 
 Lub użyj skryptu automatycznego:
@@ -58,10 +57,10 @@ Aplikacja używa **SQLite** z automatycznym fallbackiem gdy brak connection stri
 
 | Zasób | Szczegóły |
 |-------|-----------|
-| Restauracje | 3 (La Bella Italia, The Green Garden, Sakura Sushi) |
-| Pozycje menu | ~10 na restaurację |
-| Zamówienia | ~5 demonstracyjnych |
-| Konto admin | admin@gastrospot.local / Admin@1234 |
+| Restauracje | 3 lokalizacje demonstracyjne |
+| Pozycje menu | 7 pozycji seedowanych + gotowe relacje |
+| Zamówienia | 5 rekordów bazowych + 31 dni realistycznej historii poza Production |
+| Konta demo | admin, manager, user/staff |
 
 ---
 
@@ -135,7 +134,7 @@ dotnet run
 
 | URL | Opis |
 |-----|------|
-| `/` | Dashboard — KPI, wykresy |
+| `/` | Landing page dla anonimowych / dashboard po zalogowaniu |
 | `/login` | Logowanie |
 | `/restaurants` | Zarządzanie restauracjami |
 | `/restaurants/{id}/menu` | Menu restauracji |
@@ -213,6 +212,14 @@ dotnet run
 .\tools\db-reset.ps1
 dotnet run
 ```
+
+### Konta demo po pierwszym starcie
+
+| Rola | Email | Hasło | Uwagi |
+|---|---|---|---|
+| Admin | `admin@gastrospot.local` | `Admin@1234` | Pełny widok admin/dashboard/raporty |
+| Manager | `manager@gastrospot.local` | `Manager@1234` | Zakres przypisanej restauracji |
+| Użytkownik operacyjny | `user@gastrospot.local` | `User@1234` | Dashboard użytkownika i własna kolejka pracy |
 
 ### Blazor nie wyświetla strony / pusta strona
 

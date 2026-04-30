@@ -4,8 +4,9 @@
 @using GastroSpot.Web.Components.Base
 @inject NotificationService NotificationService
 @inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
-<div class="gs-app-shell" data-font="md" data-density="comfortable">
+<div class="@ShellCssClass" data-font="md" data-density="comfortable">
     <!-- Topbar -->
     <header class="gs-topbar">
         <div class="gs-topbar-brand">
@@ -14,7 +15,7 @@
             </div>
             <div class="gs-logo-stack">
                 <div class="gs-logo">GASTRO-SPOT</div>
-                <div class="gs-logo-subtitle">Restaurant operations cockpit</div>
+                <div class="gs-logo-subtitle">Platforma operacyjna dla gastronomii</div>
             </div>
         </div>
         <div class="gs-topbar-actions">
@@ -38,20 +39,22 @@
         </div>
     </header>
     
-    <!-- Sidebar -->
-    <aside class="gs-sidebar">
-        <div class="gs-sidebar-inner">
-            <div class="gs-sidebar-header">
-                <span class="gs-sidebar-eyebrow">Nawigacja</span>
-                <h2>Panel operacyjny</h2>
-                <p>Najważniejsze moduły do codziennej pracy zespołu.</p>
+    @if (_isAuthenticated)
+    {
+        <aside class="gs-sidebar">
+            <div class="gs-sidebar-inner">
+                <div class="gs-sidebar-header">
+                    <span class="gs-sidebar-eyebrow">Nawigacja</span>
+                    <h2>Panel operacyjny</h2>
+                    <p>Najważniejsze moduły do codziennej pracy zespołu.</p>
+                </div>
+                <NavMenu />
             </div>
-            <NavMenu />
-        </div>
-    </aside>
+        </aside>
+    }
     
     <!-- Main Content -->
-    <main class="gs-main">
+    <main class="@MainCssClass">
         <div class="gs-main-inner">
             @Body
         </div>
@@ -65,7 +68,7 @@
 
 @if (_circuitReady)
 {
-    <div id="blazor-circuit-ready" style="display:none;" aria-hidden="true"></div>
+    <div id="blazor-circuit-ready" class="gs-circuit-ready-marker" aria-hidden="true"></div>
 }
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -78,6 +81,16 @@
 
 @code {
     private bool _circuitReady = false;
+    private bool _isAuthenticated;
+
+    private string ShellCssClass => _isAuthenticated ? "gs-app-shell" : "gs-app-shell gs-app-shell-guest";
+    private string MainCssClass => _isAuthenticated ? "gs-main" : "gs-main gs-main-guest";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _isAuthenticated = authState.User.Identity?.IsAuthenticated == true;
+    }
 
     protected override void OnAfterRender(bool firstRender)
     {

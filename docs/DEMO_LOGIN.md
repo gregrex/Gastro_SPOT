@@ -4,21 +4,28 @@
 
 | Pole | Wartość |
 |------|---------|
-| **URL** (lokalnie) | http://localhost:5103/login |
-| **URL** (Docker) | http://localhost/login lub http://localhost:8080/login |
-| **Email** | `admin@gastrospot.local` |
-| **Hasło** | `Admin@1234` |
-| **Rola** | Admin (pełny dostęp) |
+| **URL** (lokalnie) | http://localhost:5103 |
+| **URL** (Docker) | http://localhost lub http://localhost:8080 |
+| **Ekran startowy** | landing page dla anonimowych, dashboard po logowaniu |
 
 ---
 
 ## Konto jest tworzone automatycznie
 
-Konto admina tworzone jest przez seed przy pierwszym starcie aplikacji.
+Konta demo tworzone są przez seed przy pierwszym starcie aplikacji poza Production.
 Konfiguracja pochodzi z:
 
-- `appsettings.json` → klucze `Seed:AdminEmail` / `Seed:AdminPassword`
+- `appsettings.Development.json` → domyślny seed lokalny
+- `appsettings.json` → bazowa konfiguracja bez domyślnego hasła admina
 - Docker: zmienne `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` w `.env`
+
+## Konta demo
+
+| Rola | Email | Hasło | Przeznaczenie |
+|------|-------|-------|---------------|
+| `Admin` | `admin@gastrospot.local` | `Admin@1234` | pełny panel, raporty, zarządzanie lokalami |
+| `Manager` | `manager@gastrospot.local` | `Manager@1234` | widok przypisanej restauracji i danych ownership |
+| `Staff` / zwykły użytkownik | `user@gastrospot.local` | `User@1234` | dashboard użytkownika i własna kolejka pracy |
 
 ---
 
@@ -44,8 +51,8 @@ SEED_ADMIN_PASSWORD=MojeNowe!Haslo123
 
 - Minimalna długość: **8 znaków**
 - Wymagana cyfra: **tak**
-- Wymagana wielka litera: nie
-- Wymagany znak specjalny: nie
+- Wymagana wielka litera: **w produkcji tak**
+- Wymagany znak specjalny: **w produkcji tak**
 - Unikalne email: tak
 
 ---
@@ -55,10 +62,10 @@ SEED_ADMIN_PASSWORD=MojeNowe!Haslo123
 | Rola | Uprawnienia |
 |------|-------------|
 | `Admin` | Pełny dostęp do wszystkich funkcji |
-| `Manager` | Zarządzanie restauracjami i menu (bez ustawień systemu) |
-| `Staff` | Podgląd zamówień, aktualizacja statusów |
+| `Manager` | Zarządzanie przypisanymi restauracjami, menu, zamówieniami i raportami |
+| `Staff` | Własna kolejka zamówień, aktualizacja statusów, dashboard użytkownika |
 
-Nowe konta można tworzyć przez panel Identity (planowane).
+> W produkcji nie udostępniaj haseł demo publicznie. Traktuj je wyłącznie jako dane dla środowisk developerskich, testowych i pokazowych.
 
 ---
 

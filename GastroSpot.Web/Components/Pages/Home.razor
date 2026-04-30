@@ -1,115 +1,328 @@
 @page "/"
 @rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
 @using GastroSpot.Shared.Components.Base
+@using Microsoft.AspNetCore.Components.Authorization
 @inject IRestaurantService RestaurantService
 @inject IOrderService OrderService
 @inject IMenuItemService MenuItemService
 @inject NavigationManager NavigationManager
 @inject ILoggerFactory LoggerFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>Dashboard - GASTRO-SPOT</PageTitle>
+<PageTitle>@(_isAuthenticated ? "Dashboard - GASTRO-SPOT" : "GASTRO-SPOT - platforma operacyjna dla gastronomii")</PageTitle>
 
-<h1>Dashboard</h1>
-<p class="text-muted mb-4">Witaj w panelu zarządzania GASTRO-SPOT.</p>
-
-@if (_loading)
+@if (!_authResolved || (_isAuthenticated && _loading))
 {
     <GSLoadingState Message="Ładowanie dashboardu..." CssClass="mb-4" />
 }
+else if (!_isAuthenticated)
+{
+    <section class="gs-landing-page">
+        <header class="gs-landing-hero">
+            <div class="gs-landing-copy">
+                <span class="gs-page-eyebrow">Restaurant operations</span>
+                <h1>Jedno centrum dowodzenia dla restauracji, zamówień i pracy zespołu.</h1>
+                <p>
+                    GASTRO-SPOT porządkuje operacje gastronomii w jednym panelu: od menu i sali, przez delivery,
+                    po raporty, uprawnienia i konfigurację środowisk demo oraz produkcyjnych.
+                </p>
+                <div class="gs-landing-actions">
+                    <RadzenButton Text="Przejdź do logowania" Icon="login" ButtonStyle="ButtonStyle.Primary"
+                                  Click="@(() => NavigationManager.NavigateTo("/login"))" />
+                    <RadzenButton Text="Zobacz sekcję demo" Icon="play_circle" ButtonStyle="ButtonStyle.Light"
+                                  Variant="Variant.Outlined" Click="@ScrollToDemoAsync" />
+                </div>
+            </div>
+            <div class="gs-landing-highlight">
+                <div class="gs-landing-highlight-card">
+                    <span>Gotowe po pierwszym starcie</span>
+                    <strong>demo data + role + dashboardy</strong>
+                    <p>Seed tworzy restauracje, menu, historię zamówień i konta demo dla administracji oraz użytkowników operacyjnych.</p>
+                </div>
+                <div class="gs-landing-highlight-grid">
+                    <article>
+                        <strong>3 role</strong>
+                        <span>Admin, Manager, Staff</span>
+                    </article>
+                    <article>
+                        <strong>31 dni historii</strong>
+                        <span>realistyczne KPI i raporty</span>
+                    </article>
+                    <article>
+                        <strong>Health + Docker</strong>
+                        <span>deploy readiness i monitoring</span>
+                    </article>
+                    <article>
+                        <strong>Blazor Server</strong>
+                        <span>.NET 10 + EF Core + Identity</span>
+                    </article>
+                </div>
+            </div>
+        </header>
+
+        <section class="gs-landing-section">
+            <div class="gs-landing-section-heading">
+                <span class="gs-page-eyebrow">Problem</span>
+                <h2>Chaos operacyjny kosztuje marżę i czas zespołu.</h2>
+            </div>
+            <div class="gs-landing-grid">
+                <article class="gs-landing-card">
+                    <RadzenIcon Icon="receipt_long" />
+                    <h3>Rozproszone zamówienia</h3>
+                    <p>Brak jednego widoku kolejki powoduje opóźnienia, pomyłki i trudności w priorytetyzacji pracy obsługi.</p>
+                </article>
+                <article class="gs-landing-card">
+                    <RadzenIcon Icon="menu_book" />
+                    <h3>Niespójne menu i dostępność</h3>
+                    <p>Ręczne aktualizacje oferty utrudniają kontrolę sprzedaży, marży i dostępności pozycji w różnych lokalach.</p>
+                </article>
+                <article class="gs-landing-card">
+                    <RadzenIcon Icon="query_stats" />
+                    <h3>Brak bieżących KPI</h3>
+                    <p>Bez raportów i dashboardów trudno reagować na spadki jakości, anulacje i wąskie gardła operacyjne.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="gs-landing-section">
+            <div class="gs-landing-section-heading">
+                <span class="gs-page-eyebrow">Rozwiązanie</span>
+                <h2>Produktowy panel dla gastronomii — od pierwszego logowania do codziennej operacyjności.</h2>
+            </div>
+            <div class="gs-landing-solution">
+                <div class="gs-landing-solution-copy">
+                    <p>
+                        System udostępnia role-aware dashboard, operacyjny CRUD restauracji i menu, obsługę zamówień,
+                        raporty biznesowe, preferencje użytkownika i bezpieczny seed demo przygotowany pod prezentację klientowi.
+                    </p>
+                    <ul class="gs-landing-checklist">
+                        <li>Wielolokalowy model pracy z zakresem danych zależnym od roli.</li>
+                        <li>Raporty i dashboardy gotowe od razu dzięki realistycznym danym demo.</li>
+                        <li>Środowisko lokalne i Docker z healthcheckami oraz reverse proxy.</li>
+                    </ul>
+                </div>
+                <div class="gs-landing-demo-stack" id="demo">
+                    <article class="gs-demo-card">
+                        <span>Dashboard administratora</span>
+                        <strong>Kontrola KPI, sprzedaży i modułów krytycznych</strong>
+                    </article>
+                    <article class="gs-demo-card">
+                        <span>Dashboard użytkownika</span>
+                        <strong>Kolejka zamówień, bieżące zadania i szybkie akcje operacyjne</strong>
+                    </article>
+                    <article class="gs-demo-card">
+                        <span>Sekcja demo</span>
+                        <strong>Po uruchomieniu dostępne są restauracje, menu, raporty i historia pracy zespołu</strong>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="gs-landing-section">
+            <div class="gs-landing-section-heading">
+                <span class="gs-page-eyebrow">Kluczowe funkcje</span>
+                <h2>Najważniejsze moduły produktu</h2>
+            </div>
+            <div class="gs-feature-grid">
+                <article class="gs-feature-card">
+                    <h3>Restauracje i ownership</h3>
+                    <p>Zakres danych i mutacji jest filtrowany po rolach, co wspiera bezpieczne delegowanie odpowiedzialności.</p>
+                </article>
+                <article class="gs-feature-card">
+                    <h3>Menu i dostępność</h3>
+                    <p>Zespół zarządza pozycjami, kategoriami, czasem przygotowania i dostępnością w ujednoliconym interfejsie.</p>
+                </article>
+                <article class="gs-feature-card">
+                    <h3>Zamówienia i statusy</h3>
+                    <p>Obsługa ma szybki dostęp do statusów, klientów, typów zamówień i kolejki działań wymagających reakcji.</p>
+                </article>
+                <article class="gs-feature-card">
+                    <h3>Raporty i eksport</h3>
+                    <p>Analityka sprzedaży, przychodu i anulacji z eksportem CSV/Excel dla pracy administracyjnej i demo.</p>
+                </article>
+                <article class="gs-feature-card">
+                    <h3>Ustawienia użytkownika</h3>
+                    <p>Preferencje interfejsu, motywu, języka i powiadomień są zapisywane serwerowo i synchronizowane z przeglądarką.</p>
+                </article>
+                <article class="gs-feature-card">
+                    <h3>Deploy readiness</h3>
+                    <p>Health endpoint, reverse proxy, Docker Compose, CI/CD i seed środowisk wspierają szybkie wdrożenie.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="gs-landing-section">
+            <div class="gs-landing-section-heading">
+                <span class="gs-page-eyebrow">FAQ</span>
+                <h2>Najczęstsze pytania przed wdrożeniem</h2>
+            </div>
+            <div class="gs-faq-grid">
+                <article class="gs-faq-card">
+                    <h3>Czy system działa od razu po starcie?</h3>
+                    <p>Tak. W środowiskach nieprodukcyjnych aplikacja tworzy konto administratora, konta demo oraz przykładowe rekordy biznesowe.</p>
+                </article>
+                <article class="gs-faq-card">
+                    <h3>Czy można go wdrożyć za reverse proxy?</h3>
+                    <p>Tak. Projekt zawiera konfigurację Caddy, Docker Compose, healthchecki i dokumentację produkcyjnego deployu.</p>
+                </article>
+                <article class="gs-faq-card">
+                    <h3>Czy panel admina i panel użytkownika są rozdzielone?</h3>
+                    <p>Tak. Po zalogowaniu widok strony głównej zmienia się zależnie od roli i pokazuje inne KPI oraz akcje operacyjne.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="gs-landing-cta">
+            <div>
+                <span class="gs-page-eyebrow">Call to action</span>
+                <h2>Uruchom demo i zobacz gotowy produkt w kilka minut.</h2>
+                <p>Środowisko developerskie uruchamia się lokalnie lub przez Docker z przykładowymi kontami i danymi do prezentacji.</p>
+            </div>
+            <div class="gs-landing-actions">
+                <RadzenButton Text="Zaloguj się" Icon="arrow_forward" ButtonStyle="ButtonStyle.Primary"
+                              Click="@(() => NavigationManager.NavigateTo("/login"))" />
+                <RadzenButton Text="Dokumentacja wdrożenia" Icon="description" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined" Click="@(() => NavigationManager.NavigateTo("/docs"))" Disabled="true" />
+            </div>
+        </section>
+    </section>
+}
 else
 {
-    @if (_error is not null)
-    {
-        <GSErrorState Title="Nie udało się załadować dashboardu"
-                      Message="@_error"
-                      OnRetry="OnInitializedAsync" />
-    }
+    <section class="gs-dashboard-page">
+        <header class="gs-page-hero gs-dashboard-hero">
+            <div class="gs-dashboard-hero-copy">
+                <span class="gs-page-eyebrow">@DashboardEyebrow</span>
+                <h1>@DashboardTitle</h1>
+                <p>@DashboardSubtitle</p>
+            </div>
+            <div class="gs-dashboard-hero-meta">
+                <div class="gs-dashboard-meta-card">
+                    <span>Zakres danych</span>
+                    <strong>@ScopeLabel</strong>
+                </div>
+                <div class="gs-dashboard-meta-card">
+                    <span>Otwarte zadania</span>
+                    <strong>@_activeOrders</strong>
+                </div>
+                <div class="gs-dashboard-meta-card">
+                    <span>Przychód dziś</span>
+                    <strong>@_todayRevenue.ToString("C2")</strong>
+                </div>
+            </div>
+        </header>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/restaurants")'>
-                <div class="fs-2 fw-bold text-primary">@_restaurants.Count</div>
-                <div class="text-muted small">Restauracje</div>
-            </RadzenCard>
-        </div>
-        <div class="col-6 col-md-3">
-            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/menu")'>
-                <div class="fs-2 fw-bold text-secondary">@_menuItemsCount</div>
-                <div class="text-muted small">Pozycje menu</div>
-            </RadzenCard>
-        </div>
-        <div class="col-6 col-md-3">
-            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/orders")'>
-                <div class="fs-2 fw-bold text-success">@_activeOrders</div>
-                <div class="text-muted small">Aktywne zamówienia</div>
-            </RadzenCard>
-        </div>
-        <div class="col-6 col-md-3">
-            <RadzenCard class="text-center gs-stat-card" style="cursor:pointer" @onclick='() => NavigationManager.NavigateTo("/reports")'>
-                <div class="fs-2 fw-bold text-info">@_todayRevenue.ToString("C2")</div>
-                <div class="text-muted small">Przychód dziś</div>
-            </RadzenCard>
-        </div>
-    </div>
-
-    @if (_pendingOrders > 0)
-    {
-        <div class="alert alert-warning d-flex align-items-center gap-2 mb-4" role="alert">
-            <RadzenIcon Icon="hourglass_empty" />
-            <span><strong>@_pendingOrders</strong> zamówień oczekuje na potwierdzenie.</span>
-            <a href="/orders" class="ms-auto btn btn-sm btn-warning">Pokaż</a>
-        </div>
-    }
-
-    <div class="d-flex gap-2 mb-4">
-        <AuthorizeView Roles="Admin,Manager">
-            <Authorized>
-                <RadzenButton Text="Dodaj restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                              Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
-            </Authorized>
-        </AuthorizeView>
-        <RadzenButton Text="Nowe zamówienie" Icon="receipt" ButtonStyle="ButtonStyle.Success"
-                      Click="@(() => NavigationManager.NavigateTo("/orders/new"))" />
-        <RadzenButton Text="Raporty" Icon="assessment" ButtonStyle="ButtonStyle.Info"
-                      Click="@(() => NavigationManager.NavigateTo("/reports"))" />
-    </div>
-
-    <RadzenCard>
-        <h2 class="h5 mb-3">Ostatnie zamówienia</h2>
-        @if (_recentOrders.Count == 0)
+        @if (_error is not null)
         {
-            <GSEmptyState Icon="receipt_long"
-                          Title="Brak zamówień"
-                          Message="Nowe zamówienia pojawią się tutaj automatycznie."
-                          ShowAction="false"
-                          CssClass="py-4" />
+            <GSErrorState Title="Nie udało się załadować dashboardu"
+                          Message="@_error"
+                          OnRetry="ReloadDashboardAsync" />
         }
         else
         {
-            <RadzenDataGrid Data="@_recentOrders" TItem="Order" AllowPaging="false" AllowSorting="false">
-                <Columns>
-                    <RadzenDataGridColumn TItem="Order" Property="Id" Title="#" Width="60px" />
-                    <RadzenDataGridColumn TItem="Order" Property="CustomerName" Title="Klient" />
-                    <RadzenDataGridColumn TItem="Order" Property="Status" Title="Status">
-                        <Template Context="order">
-                            <span class="gs-status-badge badge bg-@OrderHelpers.GetStatusColor(order.Status)">@OrderHelpers.GetStatusLabel(order.Status)</span>
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" />
-                    <RadzenDataGridColumn TItem="Order" Property="OrderDate" Title="Data" FormatString="{0:g}" />
-                </Columns>
-            </RadzenDataGrid>
+            <section class="gs-kpi-grid">
+                @foreach (var card in DashboardCards)
+                {
+                    <RadzenCard class="gs-kpi-card" @onclick="@(() => NavigationManager.NavigateTo(card.Link))">
+                        <div class="gs-kpi-card-icon">
+                            <RadzenIcon Icon="@card.Icon" />
+                        </div>
+                        <div class="gs-kpi-card-value">@card.Value</div>
+                        <div class="gs-kpi-card-label">@card.Label</div>
+                        <p>@card.Description</p>
+                    </RadzenCard>
+                }
+            </section>
+
+            <section class="gs-dashboard-actions">
+                @if (_isAdminOrManager)
+                {
+                    <RadzenButton Text="Dodaj restaurację" Icon="storefront" ButtonStyle="ButtonStyle.Primary"
+                                  Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+                    <RadzenButton Text="Przejdź do raportów" Icon="assessment" ButtonStyle="ButtonStyle.Info"
+                                  Click="@(() => NavigationManager.NavigateTo("/reports"))" />
+                }
+                <RadzenButton Text="Nowe zamówienie" Icon="receipt" ButtonStyle="ButtonStyle.Success"
+                              Click="@(() => NavigationManager.NavigateTo("/orders/new"))" />
+                <RadzenButton Text="Ustawienia konta" Icon="settings" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined" Click="@(() => NavigationManager.NavigateTo("/settings"))" />
+            </section>
+
+            <div class="gs-dashboard-layout">
+                <section class="gs-dashboard-panel">
+                    <div class="gs-dashboard-panel-header">
+                        <div>
+                            <span class="gs-page-eyebrow">Priorytety</span>
+                            <h2>@PrioritySectionTitle</h2>
+                        </div>
+                    </div>
+                    <div class="gs-priority-list">
+                        @foreach (var item in PriorityItems)
+                        {
+                            <article class="gs-priority-item">
+                                <div class="gs-priority-item-icon">
+                                    <RadzenIcon Icon="@item.Icon" />
+                                </div>
+                                <div>
+                                    <strong>@item.Title</strong>
+                                    <p>@item.Description</p>
+                                </div>
+                                <span>@item.Value</span>
+                            </article>
+                        }
+                    </div>
+                </section>
+
+                <section class="gs-dashboard-panel">
+                    <div class="gs-dashboard-panel-header">
+                        <div>
+                            <span class="gs-page-eyebrow">Ostatnia aktywność</span>
+                            <h2>@RecentSectionTitle</h2>
+                        </div>
+                    </div>
+                    @if (_recentOrders.Count == 0)
+                    {
+                        <GSEmptyState Icon="receipt_long"
+                                      Title="Brak zamówień"
+                                      Message="Nowe zamówienia pojawią się tutaj automatycznie."
+                                      ShowAction="false"
+                                      CssClass="py-4" />
+                    }
+                    else
+                    {
+                        <RadzenDataGrid Data="@_recentOrders" TItem="Order" AllowPaging="false" AllowSorting="false">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="Order" Property="Id" Title="#" Width="60px" />
+                                <RadzenDataGridColumn TItem="Order" Property="CustomerName" Title="Klient" />
+                                <RadzenDataGridColumn TItem="Order" Title="Status">
+                                    <Template Context="order">
+                                        <span class="gs-status-badge badge bg-@OrderHelpers.GetStatusColor(order.Status)">@OrderHelpers.GetStatusLabel(order.Status)</span>
+                                    </Template>
+                                </RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="Order" Property="TotalAmount" Title="Kwota" FormatString="{0:C2}" />
+                                <RadzenDataGridColumn TItem="Order" Property="OrderDate" Title="Data" FormatString="{0:g}" />
+                            </Columns>
+                        </RadzenDataGrid>
+                    }
+                </section>
+            </div>
         }
-    </RadzenCard>
+    </section>
 }
 
 @code {
     private ILogger _logger = default!;
+    private bool _authResolved;
+    private bool _isAuthenticated;
+    private bool _isAdminOrManager;
     private bool _loading = true;
     private string? _error;
+    private string _userName = "Użytkownik";
+    private List<Order> _orders = new();
     private List<Restaurant> _restaurants = new();
     private List<Order> _recentOrders = new();
     private int _menuItemsCount;
@@ -120,8 +333,29 @@ else
     protected override async Task OnInitializedAsync()
     {
         _logger = LoggerFactory.CreateLogger(GetType());
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        _isAuthenticated = user.Identity?.IsAuthenticated == true;
+        _isAdminOrManager = user.IsInRole("Admin") || user.IsInRole("Manager");
+        _userName = user.Identity?.Name ?? "Użytkownik";
+        _authResolved = true;
+
+        if (!_isAuthenticated)
+        {
+            _loading = false;
+            return;
+        }
+
+        await ReloadDashboardAsync();
+    }
+
+    private async Task ReloadDashboardAsync()
+    {
         try
         {
+            _error = null;
+            _loading = true;
+
             var restaurantsTask = RestaurantService.GetAllAsync();
             var ordersTask = OrderService.GetAllAsync();
             var menuTask = MenuItemService.GetAllAsync();
@@ -130,21 +364,22 @@ else
 
             _restaurants = restaurantsTask.Result;
             _menuItemsCount = menuTask.Result.Count(m => m.IsAvailable);
-            var orders = ordersTask.Result;
+            _orders = ordersTask.Result;
 
-            _recentOrders = orders.Take(10).ToList();
-            _activeOrders = orders.Count(o =>
+            _recentOrders = _orders.Take(8).ToList();
+            _activeOrders = _orders.Count(o =>
                 o.Status == OrderStatus.Preparing ||
                 o.Status == OrderStatus.Confirmed ||
-                o.Status == OrderStatus.Ready);
-            _pendingOrders = orders.Count(o => o.Status == OrderStatus.Pending);
-            _todayRevenue = orders
+                o.Status == OrderStatus.Ready ||
+                o.Status == OrderStatus.Pending);
+            _pendingOrders = _orders.Count(o => o.Status == OrderStatus.Pending);
+            _todayRevenue = _orders
                 .Where(o => o.OrderDate.Date == DateTime.UtcNow.Date && o.Status != OrderStatus.Cancelled)
                 .Sum(o => o.TotalAmount);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Błąd podczas ładowania danych dashboardu");
+            _logger.LogError(ex, "Blad podczas ladowania danych dashboardu");
             _error = "Nie udało się załadować danych. Odśwież stronę.";
         }
         finally
@@ -153,6 +388,60 @@ else
         }
     }
 
-    private static string GetHomeStatusLabel(OrderStatus s) => OrderHelpers.GetStatusLabel(s);
-    private static string GetHomeStatusColor(OrderStatus s) => OrderHelpers.GetStatusColor(s);
+    private IEnumerable<DashboardCard> DashboardCards =>
+        _isAdminOrManager
+            ? [
+                new("storefront", _restaurants.Count.ToString(), "Restauracje", "Aktywne lokalizacje zarządzane w systemie.", "/restaurants"),
+                new("menu_book", _menuItemsCount.ToString(), "Pozycje menu", "Dostępne pozycje gotowe do sprzedaży.", "/menu"),
+                new("receipt_long", _activeOrders.ToString(), "Otwarte zamówienia", "Zamówienia wymagające uwagi zespołu.", "/orders"),
+                new("monitoring", _todayRevenue.ToString("C2"), "Przychód dziś", "Dzisiejszy wynik na podstawie aktywnych zamówień.", "/reports")
+            ]
+            : [
+                new("receipt_long", _activeOrders.ToString(), "Moja kolejka", "Zamówienia aktualnie w pracy dla Twojego zakresu.", "/orders"),
+                new("schedule", _pendingOrders.ToString(), "Oczekujące", "Rekordy czekające na potwierdzenie lub start realizacji.", "/orders"),
+                new("task_alt", CompletedOrdersToday.ToString(), "Zamknięte dziś", "Zakończone zamówienia w bieżącym dniu operacyjnym.", "/orders"),
+                new("payments", AverageOrderValue.ToString("C2"), "Śr. wartość", "Średnia wartość zamówień w Twoim widoku.", "/orders")
+            ];
+
+    private IEnumerable<PriorityItem> PriorityItems =>
+        _isAdminOrManager
+            ? [
+                new("priority_high", "Zamówienia do potwierdzenia", "Najbardziej wrażliwa część operacji wymagająca szybkiej reakcji.", _pendingOrders.ToString()),
+                new("local_dining", "Liczba aktywnych pozycji menu", "Dostępność oferty do sprzedaży na wszystkich przypisanych lokalach.", _menuItemsCount.ToString()),
+                new("domain_verification", "Liczba lokali w panelu", "Zakres biznesowy zarządzany przez bieżące konto.", _restaurants.Count.ToString())
+            ]
+            : [
+                new("notifications_active", "Pozycje do obsługi", "Otwarte zamówienia, które nadal wymagają działania po Twojej stronie.", _activeOrders.ToString()),
+                new("done_all", "Domknięte dziś", "Zrealizowane rekordy z dzisiejszej zmiany.", CompletedOrdersToday.ToString()),
+                new("insights", "Śr. wartość koszyka", "Pomocniczy wskaźnik do oceny jakości pracy i miksu sprzedaży.", AverageOrderValue.ToString("C2"))
+            ];
+
+    private int CompletedOrdersToday => _orders
+        .Count(o =>
+            o.OrderDate.Date == DateTime.UtcNow.Date &&
+            (o.Status == OrderStatus.Completed || o.Status == OrderStatus.Delivered));
+
+    private decimal AverageOrderValue => _orders.Count > 0
+        ? _orders.Average(o => o.TotalAmount)
+        : 0m;
+
+    private string DashboardEyebrow => _isAdminOrManager ? "Dashboard administratora" : "Dashboard użytkownika";
+    private string DashboardTitle => _isAdminOrManager
+        ? "Kokpit operacyjny restauracji"
+        : "Twoja dzienna kolejka pracy";
+    private string DashboardSubtitle => _isAdminOrManager
+        ? $"Witaj, {_userName}. Masz szybki podgląd na lokale, menu, sprzedaż i operacje wymagające decyzji."
+        : $"Witaj, {_userName}. Tutaj widzisz swój zakres zamówień, priorytety na zmianę i bieżącą aktywność.";
+    private string ScopeLabel => _isAdminOrManager ? "Administracja / management" : "Zakres operacyjny użytkownika";
+    private string PrioritySectionTitle => _isAdminOrManager ? "Sygnały wymagające decyzji" : "Co jest najważniejsze na teraz";
+    private string RecentSectionTitle => _isAdminOrManager ? "Ostatnie zamówienia w systemie" : "Ostatnie zamówienia w Twoim zakresie";
+
+    private Task ScrollToDemoAsync()
+    {
+        NavigationManager.NavigateTo("/#demo", forceLoad: true);
+        return Task.CompletedTask;
+    }
+
+    private sealed record DashboardCard(string Icon, string Value, string Label, string Description, string Link);
+    private sealed record PriorityItem(string Icon, string Title, string Description, string Value);
 }
