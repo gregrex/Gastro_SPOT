@@ -1,0 +1,24 @@
+# Isolated staging route. Production routing remains in Caddyfile.fragment.
+gastrospot-staging.51.254.140.87.sslip.io {
+    import security_headers
+
+    handle /app* {
+        reverse_proxy gastrospot_staging_web:8080
+    }
+
+    handle /api* {
+        reverse_proxy gastrospot_staging_web:8080
+    }
+
+    handle /health {
+        reverse_proxy gastrospot_staging_web:8080
+    }
+
+    handle {
+        reverse_proxy gastrospot_staging_landing:80
+    }
+
+    log {
+        output file /var/log/caddy/gastrospot-staging.log
+    }
+}

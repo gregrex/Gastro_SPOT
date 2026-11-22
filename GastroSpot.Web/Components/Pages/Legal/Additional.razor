@@ -1,0 +1,64 @@
+@page "/kontakt"
+@page "/reklamacje"
+@page "/odstapienie-od-umowy"
+@page "/zarzadzanie-subskrypcja"
+@page "/informacja-o-dostepnosci"
+@page "/informacje-o-ai"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@inject NavigationManager NavigationManager
+@using GastroSpot.Shared.Models
+@using Microsoft.Extensions.Options
+@inject IOptions<LegalComplianceSettings> LegalOptions
+
+<PageTitle>@Title — GASTRO-SPOT</PageTitle>
+
+<article class="gs-legal-page">
+    <span class="gs-page-eyebrow">Informacje prawne</span>
+    <h1>@Title</h1>
+    <p class="gs-legal-meta">Wersja robocza: 24 sierpnia 2026 r. · publikacja produkcyjna wymaga uzupełnienia konfiguracji i zatwierdzenia.</p>
+
+    @switch (Section)
+    {
+        case "kontakt":
+            <h2>Dane usługodawcy</h2>
+            <p>@Legal.CompanyName, @Legal.RegisteredAddress, KRS @Legal.Krs, NIP @Legal.Nip, REGON @Legal.Regon.</p>
+            <p>Kontakt prawny: <a href="mailto:@Legal.LegalContactEmail">@Legal.LegalContactEmail</a>. Adresy obsługi klienta i reklamacji muszą zostać zatwierdzone w konfiguracji prawnej przed produkcją.</p>
+            break;
+        case "reklamacje":
+            <h2>Obsługa reklamacji</h2>
+            <p>Aktualny projekt nie sprzedaje płatnych planów ani produktów. Nie ma więc aktywnego procesu reklamacji transakcji; adres i procedura reklamacyjna pozostają wymaganiem do uzupełnienia przed uruchomieniem sprzedaży.</p>
+            break;
+        case "odstapienie-od-umowy":
+            <h2>Prawo odstąpienia</h2>
+            <p>W obecnym zakresie nie ma odpłatnej umowy konsumenckiej ani treści cyfrowej sprzedawanej online. Mechanizm odstąpienia nie jest aktywny i nie może być przedstawiany jako dostępny proces bez wcześniejszego wdrożenia płatności oraz zatwierdzenia modelu konsumenckiego.</p>
+            break;
+        case "zarzadzanie-subskrypcja":
+            <h2>Subskrypcje</h2>
+            <p>GASTRO-SPOT nie ma planów subskrypcyjnych, entitlementów ani automatycznych odnowień. Strona informacyjna istnieje jako jawny punkt kontrolny; nie udostępnia fikcyjnego procesu anulowania.</p>
+            break;
+        case "informacja-o-dostepnosci":
+            <h2>Dostępność</h2>
+            <p>Panel jest rozwijany z użyciem semantycznego HTML, etykiet formularzy i obsługi klawiatury. Formalna kwalifikacja usługi, status przedsiębiorstwa i docelowa deklaracja dostępności wymagają zatwierdzenia przed publikacją konsumencką.</p>
+            break;
+        case "informacje-o-ai":
+            <h2>Funkcje sztucznej inteligencji</h2>
+            <p>W tym repozytorium nie ma funkcji AI ani generowania treści. Prompt dotyczący AI Relay opisuje odrębny system i nie został połączony z GASTRO-SPOT.</p>
+            break;
+    }
+</article>
+
+@code {
+    private string Section => NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Trim('/').ToLowerInvariant();
+    private LegalComplianceSettings Legal => LegalOptions.Value;
+
+    private string Title => Section switch
+    {
+        "kontakt" => "Kontakt",
+        "reklamacje" => "Reklamacje",
+        "odstapienie-od-umowy" => "Odstąpienie od umowy",
+        "zarzadzanie-subskrypcja" => "Zarządzanie subskrypcją",
+        "informacja-o-dostepnosci" => "Informacja o dostępności",
+        "informacje-o-ai" => "Informacje o AI",
+        _ => "Informacje prawne"
+    };
+}

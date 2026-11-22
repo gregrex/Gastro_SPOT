@@ -5,14 +5,14 @@ namespace GastroSpot.Tests.E2E;
 
 /// <summary>
 /// Base class for all E2E tests. Configures Playwright with video recording and trace-on-failure.
-/// BaseUrl: from GASTROSPOT_BASE_URL env var, fallback to http://localhost:5103
+/// BaseUrl: from GASTROSPOT_BASE_URL env var, fallback to http://localhost:5103/app
 /// Artifacts: from GASTROSPOT_ARTIFACTS env var, fallback to ../../../../artifacts/e2e relative to test bin
 /// </summary>
 public abstract class GastroSpotTestBase : PageTest
 {
     protected static readonly string BaseUrl =
         Environment.GetEnvironmentVariable("GASTROSPOT_BASE_URL")
-        ?? "http://localhost:5103";
+        ?? "http://localhost:5103/app";
 
     private static readonly string ArtifactsDir = ResolveArtifactsDir();
 
@@ -83,19 +83,23 @@ public abstract class GastroSpotTestBase : PageTest
             // MainLayout renders #blazor-circuit-ready only after first interactive render.
             // Using display:none so it's in DOM but invisible — WaitForSelectorAsync detects hidden elements.
             await Page.WaitForSelectorAsync("#blazor-circuit-ready",
-                new PageWaitForSelectorOptions { State = WaitForSelectorState.Attached, Timeout = 30000 });
+                new PageWaitForSelectorOptions { State = WaitForSelectorState.Attached, Timeout = 5000 });
         }
         catch
         {
             // Fallback: give extra time for slow environments
-            await Page.WaitForTimeoutAsync(3000);
+            await Page.WaitForTimeoutAsync(500);
         }
         // Allow one extra render cycle
         await Page.WaitForTimeoutAsync(200);
     }
 
-    protected const string AdminEmail = "admin@gastrospot.local";
-    protected const string AdminPassword = "Admin@1234";
+    protected static readonly string AdminEmail =
+        Environment.GetEnvironmentVariable("GASTROSPOT_E2E_ADMIN_EMAIL")
+        ?? "admin@gastrospot.local";
+    protected static readonly string AdminPassword =
+        Environment.GetEnvironmentVariable("GASTROSPOT_E2E_ADMIN_PASSWORD")
+        ?? "Admin@1234";
 
     /// <summary>
     /// Logs in as the admin user via the /login SSR page.
@@ -109,13 +113,33 @@ public abstract class GastroSpotTestBase : PageTest
         // Already logged in?
         if (!Page.Url.Contains("/login")) return;
 
-        await Page.FillAsync("input[type='email'], input#email", AdminEmail);
-        await Page.FillAsync("input[type='password'], input#password", AdminPassword);
+        await Page.FillAsync("input[name='Input.Email'], input[autocomplete='email']", AdminEmail);
+        await Page.FillAsync("input[name='Input.Password'], input[type='password']", AdminPassword);
         await Page.ClickAsync("button[type='submit']");
-        await Page.WaitForFunctionAsync(
-            "() => window.location.pathname !== '/login'",
-            null,
-            new PageWaitForFunctionOptions { Timeout = 30000 });
+
+        try
+        {
+            await Page.WaitForFunctionAsync(
+                "() => !window.location.pathname.endsWith('/login')",
+                null,
+                new PageWaitForFunctionOptions { Timeout = 5000 });
+        }
+        catch (TimeoutException)
+        {
+            // Pułapka E2E: w SSR redirect po poprawnym logowaniu bywa opóźniony.
+            // Wymuszamy przejście na root i dopiero tam oceniamy stan sesji.
+            await Page.GotoAsync($"{BaseUrl}/");
+            await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+            if (Page.Url.Contains("/login", StringComparison.OrdinalIgnoreCase))
+            {
+                var errorLocator = Page.Locator(".gs-auth-alert-error");
+                var loginError = await errorLocator.CountAsync() > 0
+                    ? await errorLocator.First.TextContentAsync()
+                    : "no UI error message";
+                throw new TimeoutException($"LoginAsAdminAsync failed. URL={Page.Url}, Error={loginError}");
+            }
+        }
+
         await WaitForBlazorAsync();
     }
 
@@ -126,14 +150,17 @@ public abstract class GastroSpotTestBase : PageTest
     {
         await Page.GotoAsync($"{BaseUrl}/logout");
         await Page.WaitForFunctionAsync(
-            "() => window.location.pathname === '/login'",
+            "() => window.location.pathname.endsWith('/login')",
             null,
             new PageWaitForFunctionOptions { Timeout = 30000 });
     }
 
     protected async Task NavigateToAsync(string path)
     {
-        await Page.GotoAsync($"{BaseUrl}{path}");
+        await Page.GotoAsync($"{BaseUrl}{path}", new PageGotoOptions
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded
+        });
         await WaitForBlazorAsync();
     }
 }

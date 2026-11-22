@@ -58,7 +58,7 @@ Testy mają chronić:
 dotnet build GastroSpot.sln -c Release
 dotnet test tests\GastroSpot.Tests.Unit\ -c Release --no-restore
 dotnet test tests\GastroSpot.Tests.E2E\ -c Release --no-build --filter TestCategory=Smoke
-powershell -ExecutionPolicy Bypass -File .\scripts\test_all.ps1
+powershell -ExecutionPolicy Bypass -File .\tools\verify.ps1
 ```
 
 ---
@@ -76,4 +76,4 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test_all.ps1
 
 - logi i artefakty E2E trafiają do `artifacts\`
 - trace i video są podstawowym źródłem diagnostyki problemów UI
-- `scripts\test_all.ps1` jest referencyjnym runnerem lokalnym
+- `tools\verify.ps1` jest referencyjnym runnerem lokalnym

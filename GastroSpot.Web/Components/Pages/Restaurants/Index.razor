@@ -1,4 +1,5 @@
 @page "/restaurants"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
@@ -13,7 +14,7 @@
 <PageTitle>Restauracje - GASTRO-SPOT</PageTitle>
 
 <nav class="rz-breadcrumb mb-3" aria-label="breadcrumb">
-    <span class="rz-breadcrumb-item"><a href="/">Strona główna</a></span>
+    <span class="rz-breadcrumb-item"><a href="./">Strona główna</a></span>
     <span class="rz-breadcrumb-item rz-breadcrumb-item-active">Restauracje</span>
 </nav>
 
@@ -25,7 +26,7 @@
     <AuthorizeView Roles="Admin,Manager">
         <Authorized>
             <RadzenButton Text="Dodaj restaurację" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                          Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+                          Click="@(() => NavigationManager.NavigateTo("restaurants/new"))" />
         </Authorized>
     </AuthorizeView>
 </div>
@@ -54,7 +55,7 @@ else if (_restaurants.Count == 0)
                           Message="Nie znaleziono jeszcze żadnej restauracji."
                           ActionText="Dodaj pierwszą restaurację"
                           ActionIcon="add"
-                          OnAction="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+                          OnAction="@(() => NavigationManager.NavigateTo("restaurants/new"))" />
         </Authorized>
         <NotAuthorized>
             <GSEmptyState Icon="store_mall_directory"
@@ -66,7 +67,8 @@ else if (_restaurants.Count == 0)
 }
 else
 {
-    <RadzenDataGrid Data="@_restaurants" TItem="Restaurant" AllowPaging="true" PageSize="10"
+    <RadzenDataGrid @ref="_grid" Data="@_restaurants" Count="@_totalCount" LoadData="@LoadDataAsync"
+                    TItem="Restaurant" AllowPaging="true" PageSize="10"
                     AllowSorting="true" class="rz-grid-table" RowClick="@OnRowClick">
         <Columns>
             <RadzenDataGridColumn TItem="Restaurant" Property="Name" Title="Nazwa" />
@@ -81,12 +83,12 @@ else
             <RadzenDataGridColumn TItem="Restaurant" Title="Akcje" Sortable="false">
                 <Template Context="r">
                     <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}"))"
+                                  Click="@(() => NavigationManager.NavigateTo($"restaurants/{r.Id}"))"
                                   class="me-1" title="Szczegóły" />
                     <AuthorizeView Roles="Admin,Manager">
                         <Authorized>
                             <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{r.Id}/edit"))"
+                                          Click="@(() => NavigationManager.NavigateTo($"restaurants/{r.Id}/edit"))"
                                           class="me-1" title="Edytuj" />
                             <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
                                           Click="@(async () => await DeleteAsync(r))" title="Usuń" />
@@ -103,7 +105,9 @@ else
     private bool _loading = true;
     private string? _error;
     private List<Restaurant> _restaurants = new();
+    private int _totalCount;
     private string _searchTerm = string.Empty;
+    private RadzenDataGrid<Restaurant>? _grid;
 
     protected override async Task OnInitializedAsync()
     {
@@ -117,7 +121,9 @@ else
         try
         {
             _error = null;
-            _restaurants = await RestaurantService.GetAllAsync();
+            var result = await RestaurantService.GetPageAsync(1, 10, _searchTerm);
+            _restaurants = result.Items.ToList();
+            _totalCount = result.TotalCount;
         }
         catch (Exception ex)
         {
@@ -134,10 +140,10 @@ else
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(_searchTerm))
-                await LoadAsync();
-            else
-                _restaurants = await RestaurantService.SearchAsync(_searchTerm);
+            var result = await RestaurantService.GetPageAsync(1, 10, _searchTerm);
+            _restaurants = result.Items.ToList();
+            _totalCount = result.TotalCount;
+            await InvokeAsync(StateHasChanged);
         }
         catch (Exception ex)
         {
@@ -152,10 +158,27 @@ else
         }
     }
 
+    private async Task LoadDataAsync(LoadDataArgs args)
+    {
+        try
+        {
+            var pageSize = args.Top.GetValueOrDefault(10);
+            var pageNumber = args.Skip.GetValueOrDefault() / pageSize + 1;
+            var result = await RestaurantService.GetPageAsync(pageNumber, pageSize, _searchTerm);
+            _restaurants = result.Items.ToList();
+            _totalCount = result.TotalCount;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd stronicowanego ładowania restauracji");
+            _error = "Nie udało się pobrać listy restauracji. Odśwież stronę lub spróbuj ponownie.";
+        }
+    }
+
     private void OnRowClick(DataGridRowMouseEventArgs<Restaurant> args)
     {
         if (args.Data is null) return;
-        NavigationManager.NavigateTo($"/restaurants/{args.Data.Id}");
+        NavigationManager.NavigateTo($"restaurants/{args.Data.Id}");
     }
 
     private async Task DeleteAsync(Restaurant restaurant)

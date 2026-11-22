@@ -1,6 +1,8 @@
 @page "/orders/{Id:int}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Domain
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
 @using GastroSpot.Shared.Components.Base
@@ -19,14 +21,14 @@ else if (_order is null)
 {
     <div class="text-center py-5">
         <p class="text-muted">Nie znaleziono zamówienia.</p>
-        <RadzenButton Text="Wróć do zamówień" Click="@(() => NavigationManager.NavigateTo("/orders"))" />
+        <RadzenButton Text="Wróć do zamówień" Click="@(() => NavigationManager.NavigateTo("orders"))" />
     </div>
 }
 else
 {
     <div class="gs-page-header d-flex justify-content-between align-items-start mb-4">
         <div>
-            <a href="/orders" class="text-decoration-none">← Wróć do zamówień</a>
+            <a href="orders" class="text-decoration-none">← Wróć do zamówień</a>
             <h1 class="mb-1 mt-2">Zamówienie #@_order.Id</h1>
             <span class="gs-status-badge badge bg-@GetStatusColor(_order.Status)">@GetStatusLabel(_order.Status)</span>
         </div>
@@ -215,6 +217,17 @@ else
             });
             var next = GetAllowedNextStatuses(_order.Status);
             _newStatus = next.Count > 0 ? next[0] : _order.Status;
+        }
+        catch (DomainValidationException ex)
+        {
+            _logger.LogWarning(ex, "Odrzucono zmianę statusu dla zamówienia #{Id} przez regułę biznesową", Id);
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Warning,
+                Summary = "Niedozwolona zmiana",
+                Detail = ex.Message,
+                Duration = 5000
+            });
         }
         catch (Exception ex)
         {

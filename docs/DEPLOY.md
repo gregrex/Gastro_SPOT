@@ -1,12 +1,12 @@
 # Wdrożenie — GASTRO-SPOT
 
-> Aktualny opis procesu wdrożenia i pipeline znajduje się w `docs/08_PIPELINE_I_DEPLOY.md`. Ten plik zostaje jako skrócony przewodnik operacyjny.
+> Aktualny opis procesu wdrożenia i pipeline znajduje się w `README_DEPLOY.md` oraz `docs/08_PIPELINE_I_DEPLOY.md`. Ten plik jest skróconym przewodnikiem operacyjnym.
 
 ---
 
 ## Wspierane tryby
 
-1. **Docker Compose** — rekomendowany
+1. **Docker Compose + Caddy** — rekomendowany dla produkcji
 2. **Publish + dotnet** — środowiska bez Docker
 
 ---
@@ -40,11 +40,11 @@ dotnet .\publish\GastroSpot.Web.dll
 
 ## Checklist operacyjny
 
-1. Skopiuj `.env.example` do `.env` i ustaw silne hasła.
+1. Skopiuj `.env.production.example` do `.env` na serwerze i ustaw silne hasła oraz zatwierdzone kontakty prawne.
 2. Ustaw `DOMAIN`, `POSTGRES_PASSWORD` i `SEED_ADMIN_PASSWORD`.
-3. Uruchom `docker compose up -d --build`.
-4. Zweryfikuj `http://localhost/health` albo `https://twoja-domena/health`.
-5. Zaloguj się na konto administratora i sprawdź dashboard, raporty oraz dane demo.
+3. Uruchom `./deploy-first.sh` albo `docker compose -f docker-compose.production.yml up -d --build` po przygotowaniu sieci `caddy_proxy`.
+4. Zweryfikuj `https://twoja-domena/health` i uruchom `./smoke-test.sh twoja-domena`.
+5. Przed aktualizacją wykonaj `./backup.sh`; w razie awarii użyj `restore.sh` i rollbacku do poprzedniego commita.
 
 ---
 

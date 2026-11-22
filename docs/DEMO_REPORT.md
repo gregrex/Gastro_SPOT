@@ -2,27 +2,28 @@
 
 ## Podsumowanie wykonania projektu
 
-Data: 2026-03-30 (aktualizacja v1.3.4-dev)  
+Data: 2026-08-24 (aktualizacja audytowa)
 Środowisko: Windows 11, .NET 10, Playwright 1.51, NUnit 4.x
 
-Aktualizacja audytowa: 2026-03-30 (v1.3.4-dev)
+Aktualizacja audytowa: 2026-08-24
 
 ---
 
 ## Aktualny stan iteracji (2026-03-30)
 
 ### Co domknięto
-- Domknięto regresję E2E po zmianach auth/routing i selektorów UI: wynik pełny **58/58 PASS**.
+- Domknięto regresję E2E po zmianach auth/routing, centrum prywatności, stron prawnych, selektorów UI i responsive/accessibility: wynik pełny **76/76 PASS**.
 - Urealniono asercje w testach E2E (lokalizacja PL, mniej kruchych strict-locatorów, stabilniejsza weryfikacja zapisu ustawień).
 - Uspójniono endpoint zdrowia dla testów automatycznych (`/health` dostępny anonimowo).
 
 ### Aktualne bramki (as-is)
 | Bramka | Wynik | Uwagi |
 |--------|-------|-------|
-| Build Web | 🟡 Intermittent | Zdarzają się losowe błędy lock/race MSBuild; przebieg `--no-incremental` przechodzi |
-| Unit | ✅ PASS | 113/113 przy uruchomieniu sekwencyjnym |
-| E2E | ✅ PASS | Potwierdzone pełnym przebiegiem: **58/58** |
-| Docker smoke | ❌ BLOCKED (środowisko) | `tools/docker-verify.ps1`: Docker daemon niedostępny (`Docker is not available or not running`) |
+| Build Web | ✅ PASS | 0 błędów i 0 ostrzeżeń w pełnym przebiegu |
+| Unit | ✅ PASS | 284/284 przy uruchomieniu sekwencyjnym |
+| E2E | ✅ PASS | Potwierdzone pełnym przebiegiem: **76/76** |
+| Integration | ✅ PASS | 5/5 |
+| Docker/VPS staging | ✅ PASS | lokalny smoke i izolowany staging zweryfikowane |
 
 ### Blokery środowiskowe
 - Brak aktywnego Docker Engine w bieżącej sesji.
@@ -36,7 +37,7 @@ Aktualizacja audytowa: 2026-03-30 (v1.3.4-dev)
 |--------|-------|-----------|
 | `dotnet build` (Web) | ✅ PASS | 0 błędów, 0 ostrzeżeń |
 | Testy jednostkowe | ✅ PASS | **113/113** |
-| Testy E2E (Playwright) | ✅ PASS | **58/58** |
+| Testy E2E (Playwright) | ✅ PASS | **76/76** |
 | Docker build | ✅ gotowy | Dockerfile + docker-compose.yml skonfigurowane |
 | Dokumentacja | ✅ kompletna | 12 plików w /docs/ |
 
@@ -223,8 +224,8 @@ dotnet test tests\GastroSpot.Tests.E2E\
 | Bramka | Wynik | Szczegóły |
 |--------|-------|-----------|
 | `dotnet build` (Web) | ✅ PASS | 0 błędów, 0 ostrzeżeń |
-| Testy jednostkowe | ✅ PASS | **64/64** |
-| Testy E2E (Playwright) | ✅ PASS | **43/43** |
+| Testy jednostkowe | ✅ PASS | **284/284** |
+| Testy E2E (Playwright) | ✅ PASS | **76/76** |
 | Docker build | ✅ gotowy | Dockerfile + docker-compose.yml skonfigurowane |
 | Dokumentacja | ✅ kompletna | 12 plików w /docs/ |
 
@@ -232,7 +233,7 @@ dotnet test tests\GastroSpot.Tests.E2E\
 
 ## Wyniki testów E2E
 
-**Łącznie: 43 testy, 43 zdane, 0 niepowodzeń, czas: ~27s**
+**Aktualna pełna bramka: 76 testów, 76 zdanych, 0 niepowodzeń.** Poniżej pozostawiono przykładowy wybór scenariuszy z wcześniejszego raportu.
 
 ### Dashboard (DashboardTests)
 | Test | Status |
@@ -294,7 +295,7 @@ dotnet test tests\GastroSpot.Tests.E2E\
 | Reports_ShouldHaveDateFilter | ✅ |
 | Reports_ExportButton_ShouldBePresent | ✅ |
 
-> Liczba testów E2E: powyższy spis pochodzi z deklaracji testów; dokładna lista zależy od wersji w momencie uruchomienia. Wynik zbiorczy: **43/43 PASS**.
+> Aktualny wynik zbiorczy pełnej listy testów: **76/76 PASS** (2026-08-25).
 
 ---
 
@@ -374,16 +375,12 @@ dotnet test tests\GastroSpot.Tests.E2E\
 
 ---
 
-## Znane ograniczenia (Out of Scope / P2)
+## Aktualne ograniczenia przed produkcją
 
 | ID | Ograniczenie | Uzasadnienie |
 |----|-------------|--------------|
-| GAP-001 | Brak prawdziwej bazy danych (in-memory) | P0 — wymaga wyboru DB i migracji |
-| GAP-002 | Brak uwierzytelniania | P0 — wszystkie trasy publiczne |
-| GAP-004 | Brak CI/CD pipeline | P1 — gotowe skrypty (tools/verify.ps1) |
-| GAP-005 | Brak eksportu raportów (PDF/Excel) | P1 — placeholder UI |
-| GAP-007 | Ustawienia nie są persystowane | P2 — in-memory |
-| GAP-008 | Konflikt namespace MAUI | P2 — separatna soluacja |
+| PROD-001 | Publikacja produkcyjna nie została wykonana | Wymaga zatwierdzonych danych prawnych, sekretów i clean commita |
+| PROD-002 | Retencja operacyjna i wersje prawne wymagają zatwierdzenia | Wartości produkcyjne nie mogą być wymyślone |
 
 Szczegółowy plan: `docs/AUDIT_PLAN.md`
 
@@ -414,12 +411,13 @@ Nagranie mobilne wymaga emulatora Android/iOS z `adb screenrecord` lub `simctl`.
 | Kryterium | Status |
 |-----------|--------|
 | Stable build, zero warnings | ✅ |
-| Unit tests green (64/64) | ✅ |
-| E2E tests green (43/43) | ✅ |
+| Unit tests green (284/284) | ✅ |
+| Integration tests green (5/5) | ✅ |
+| E2E tests green (76/76) | ✅ |
 | Docker infra ready | ✅ |
 | Docs complete (12 files) | ✅ |
 | Artifacts in /artifacts/e2e/ | ✅ |
 | Tools scripts in /tools/ | ✅ |
 | RCM + Audit Plan | ✅ |
-| Auth (GAP-002) | ⚠️ P0 — out of scope MVP |
-| Real DB (GAP-001) | ⚠️ P0 — out of scope MVP |
+| Auth | ✅ ASP.NET Identity + role-based access |
+| Real DB | ✅ EF Core + SQLite/PostgreSQL migrations |

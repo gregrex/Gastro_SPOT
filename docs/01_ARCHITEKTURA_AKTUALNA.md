@@ -42,7 +42,7 @@
 4. Dane są odczytywane/zapisywane przez EF Core.
 5. Wynik wraca do komponentu, który renderuje stan UI.
 
-W aplikacji nie ma klasycznego REST API dla logiki biznesowej. Interakcje przechodzą przez Blazor Server / SignalR, a jedynym prostym endpointem HTTP pozostaje `/health`.
+W aplikacji nie ma klasycznego REST API dla logiki biznesowej. Interakcje przechodzą przez Blazor Server / SignalR; proste endpointy operacyjne obejmują `/health` i kompatybilny alias `/api/health`, a endpointy mobilne są zgrupowane pod `/api`.
 
 ---
 
@@ -110,7 +110,7 @@ To daje spójny loading, retry i komunikaty pustych wyników na ekranach list, r
 - automatyczne migracje przy starcie
 - endpoint `/health`
 - CI/CD z build + test + smoke
-- skrypt `scripts\test_all.ps1` do lokalnej weryfikacji end-to-end
+- skrypt `tools\verify.ps1` do lokalnej weryfikacji build/unit/integration/E2E
 
 ---
 

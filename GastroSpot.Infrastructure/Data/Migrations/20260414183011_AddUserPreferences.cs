@@ -13,7 +13,7 @@ namespace GastroSpot.Infrastructure.Data.Migrations
             migrationBuilder.AddColumn<bool>(
                 name: "DarkModeEnabled",
                 table: "AspNetUsers",
-                type: "INTEGER",
+                type: "boolean",
                 nullable: false,
                 defaultValue: false);
 
@@ -28,7 +28,7 @@ namespace GastroSpot.Infrastructure.Data.Migrations
             migrationBuilder.AddColumn<bool>(
                 name: "EmailNotificationsEnabled",
                 table: "AspNetUsers",
-                type: "INTEGER",
+                type: "boolean",
                 nullable: false,
                 defaultValue: false);
 
@@ -42,7 +42,7 @@ namespace GastroSpot.Infrastructure.Data.Migrations
             migrationBuilder.AddColumn<bool>(
                 name: "NewOrderAlertEnabled",
                 table: "AspNetUsers",
-                type: "INTEGER",
+                type: "boolean",
                 nullable: false,
                 defaultValue: false);
 
@@ -81,7 +81,7 @@ namespace GastroSpot.Infrastructure.Data.Migrations
             migrationBuilder.AddColumn<bool>(
                 name: "SmsNotificationsEnabled",
                 table: "AspNetUsers",
-                type: "INTEGER",
+                type: "boolean",
                 nullable: false,
                 defaultValue: false);
         }

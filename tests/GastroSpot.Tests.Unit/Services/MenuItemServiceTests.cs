@@ -21,6 +21,16 @@ public class MenuItemServiceTests
     }
 
     [Fact]
+    public async Task GetPageAsync_ShouldFilterAndReturnTotalCount()
+    {
+        var result = await _service.GetPageAsync(1, 1, restaurantId: 1, searchTerm: "pizza");
+
+        result.Items.Should().ContainSingle();
+        result.Items[0].Name.Should().Be("Margherita Pizza");
+        result.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
     public async Task GetByRestaurantIdAsync_ShouldOrderByCategoryThenName()
     {
         var result = await _service.GetByRestaurantIdAsync(1);

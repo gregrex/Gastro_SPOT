@@ -28,6 +28,17 @@ public class RestaurantServiceTests
     }
 
     [Fact]
+    public async Task GetPageAsync_ShouldReturnRequestedPageAndTotalCount()
+    {
+        var result = await _service.GetPageAsync(2, 2);
+
+        result.Items.Should().HaveCount(1);
+        result.TotalCount.Should().Be(3);
+        result.PageNumber.Should().Be(2);
+        result.TotalPages.Should().Be(2);
+    }
+
+    [Fact]
     public async Task GetByIdAsync_WithValidId_ShouldReturnRestaurant()
     {
         var result = await _service.GetByIdAsync(1);

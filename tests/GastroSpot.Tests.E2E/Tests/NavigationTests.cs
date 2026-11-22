@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GastroSpot.Tests.E2E.Tests;
 
 [TestFixture]
-[Parallelizable(ParallelScope.Self)]
+[NonParallelizable]
 public class NavigationTests : GastroSpotTestBase
 {
     [Test]
@@ -79,6 +79,32 @@ public class NavigationTests : GastroSpotTestBase
 
         var body = await response.TextAsync();
         body.Should().Contain("Healthy");
+    }
+
+    [Test]
+    [Category("Legal")]
+    public async Task Navigation_PublicLegalPages_ShouldBeAccessibleWithoutLogin()
+    {
+        var routes = new[]
+        {
+            "/privacy",
+            "/terms",
+            "/cookies",
+            "/kontakt",
+            "/reklamacje",
+            "/informacja-o-dostepnosci"
+        };
+
+        foreach (var route in routes)
+        {
+            var response = await Page.GotoAsync($"{BaseUrl}{route}");
+            response.Should().NotBeNull();
+            response!.Status.Should().Be(200, $"public legal route {route} should be reachable");
+            Page.Url.Should().NotContain("/login", $"public legal route {route} must not require authentication");
+            await Expect(Page.Locator("link[rel='canonical']")).ToHaveAttributeAsync(
+                "href", new System.Text.RegularExpressions.Regex(
+                    $"^{System.Text.RegularExpressions.Regex.Escape(new Uri(BaseUrl).GetLeftPart(UriPartial.Scheme))}"));
+        }
     }
 
     [Test]

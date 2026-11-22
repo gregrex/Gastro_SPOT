@@ -28,6 +28,16 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public async Task GetPageAsync_ShouldApplyStatusFilterAndPageSize()
+    {
+        var result = await _service.GetPageAsync(1, 1, status: OrderStatus.Pending);
+
+        result.Items.Should().ContainSingle();
+        result.Items[0].Status.Should().Be(OrderStatus.Pending);
+        result.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
     public async Task GetByIdAsync_WithValidId_ShouldReturnOrder()
     {
         var result = await _service.GetByIdAsync(1);

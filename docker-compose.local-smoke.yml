@@ -1,0 +1,23 @@
+# Izolowany smoke test lokalny. Nie jest konfiguracją produkcyjną:
+# nie korzysta ze współdzielonego Caddy i wystawia porty wyłącznie na localhost.
+services:
+  web:
+    ports:
+      - "127.0.0.1:55103:8080"
+    networks:
+      - gastrospot_network
+
+  landing:
+    ports:
+      - "127.0.0.1:55104:80"
+    networks:
+      - gastrospot_network
+
+networks:
+  caddy_proxy:
+    external: false
+    name: gastrospot_local_smoke_unused
+
+volumes:
+  gastrospot_db_data:
+    name: gastrospot_local_smoke_db_data

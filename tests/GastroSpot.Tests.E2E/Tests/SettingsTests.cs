@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GastroSpot.Tests.E2E.Tests;
 
 [TestFixture]
-[Parallelizable(ParallelScope.Self)]
+[NonParallelizable]
 public class SettingsTests : GastroSpotTestBase
 {
     [SetUp]
@@ -25,7 +25,7 @@ public class SettingsTests : GastroSpotTestBase
     {
         await NavigateToAsync("/settings");
 
-        await Expect(Page.Locator("text=Ustawienia ogólne"))
+        await Expect(Page.Locator("h2", new() { HasText = "Ustawienia ogólne" }))
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 15000 });
     }
 
@@ -53,12 +53,12 @@ public class SettingsTests : GastroSpotTestBase
         await NavigateToAsync("/settings");
 
         // Wait for page to fully load
-        await Expect(Page.Locator("text=Ustawienia ogólne"))
+        await Expect(Page.Locator("h2", new() { HasText = "Ustawienia ogólne" }))
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 15000 });
         await Page.WaitForTimeoutAsync(2000);
 
         var uniqueAppName = $"GASTRO-SPOT-E2E-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-        var appNameInput = Page.Locator(".card").First.Locator("input").First;
+        var appNameInput = Page.Locator(".gs-settings-card").First.Locator("input").First;
         await appNameInput.FillAsync(uniqueAppName);
 
         // Click Save for general settings

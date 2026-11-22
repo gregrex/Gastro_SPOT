@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /app/
+Disallow: /api/
+Sitemap: https://gastrospot.gbcom1.vps.ovh.net/sitemap.xml

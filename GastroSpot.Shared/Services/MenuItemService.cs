@@ -5,6 +5,7 @@ namespace GastroSpot.Shared.Services;
 public interface IMenuItemService
 {
     Task<List<MenuItem>> GetAllAsync();
+    Task<PagedResult<MenuItem>> GetPageAsync(int pageNumber, int pageSize, int? restaurantId = null, string? searchTerm = null);
     Task<List<MenuItem>> GetByRestaurantIdAsync(int restaurantId);
     Task<MenuItem?> GetByIdAsync(int id);
     Task<MenuItem> CreateAsync(MenuItem menuItem);
@@ -118,6 +119,22 @@ public class MockMenuItemService : IMenuItemService
     public Task<List<MenuItem>> GetAllAsync()
     {
         return Task.FromResult(_menuItems.OrderBy(m => m.RestaurantId).ThenBy(m => m.Name).ToList());
+    }
+
+    public Task<PagedResult<MenuItem>> GetPageAsync(int pageNumber, int pageSize, int? restaurantId = null, string? searchTerm = null)
+    {
+        (pageNumber, pageSize) = PagedResult<MenuItem>.Normalize(pageNumber, pageSize);
+        var query = _menuItems.AsEnumerable();
+        if (restaurantId.HasValue)
+            query = query.Where(m => m.RestaurantId == restaurantId.Value);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+            query = query.Where(m => m.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                (m.Description?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
+
+        var ordered = query.OrderBy(m => m.RestaurantId).ThenBy(m => m.Category).ThenBy(m => m.Name).ToList();
+        return Task.FromResult(new PagedResult<MenuItem>(
+            ordered.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList(),
+            ordered.Count, pageNumber, pageSize));
     }
 
     public Task<List<MenuItem>> GetByRestaurantIdAsync(int restaurantId)

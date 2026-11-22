@@ -1,0 +1,34 @@
+# GastroSpot Production Routing
+gastrospot.gbcom1.vps.ovh.net, gastrospot.51.254.140.87.sslip.io {
+    # 1. Landing Page na głównej ścieżce
+    handle / {
+        reverse_proxy gastrospot_landing:80
+    }
+
+    # 2. Aplikacja Web na /app
+    handle /app* {
+        reverse_proxy gastrospot_web:8080
+    }
+
+    # 3. API na /api (mapowane na ten sam kontener web)
+    handle /api* {
+        reverse_proxy gastrospot_web:8080
+    }
+
+    # 4. Health check publiczny
+    handle /health {
+        reverse_proxy gastrospot_web:8080
+    }
+
+    # Nagłówki bezpieczeństwa
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    log {
+        output file /var/log/caddy/gastrospot.log
+    }
+}

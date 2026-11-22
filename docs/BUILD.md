@@ -38,7 +38,7 @@ GastroSpot.sln
 ├── GastroSpot.Shared/       # Modele, serwisy mock, komponenty współdzielone
 ├── tests/
 │   ├── GastroSpot.Tests.Unit/   # 113 testów jednostkowych (xUnit)
-│   └── GastroSpot.Tests.E2E/    # 58 testów E2E (Playwright + NUnit, baseline)
+│   └── GastroSpot.Tests.E2E/    # 76 testów E2E (Playwright + NUnit)
 ```
 
 > **Uwaga:** `GastroSpot.MauiApp/` NIE jest częścią głównego pliku `.sln` z powodu konfliktu przestrzeni nazw. Buduje się go osobno (patrz sekcja MAUI poniżej).

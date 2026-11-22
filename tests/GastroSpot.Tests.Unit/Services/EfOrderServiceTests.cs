@@ -1,7 +1,9 @@
 using FluentAssertions;
 using GastroSpot.Infrastructure.Services;
+using GastroSpot.Shared.Domain;
 using GastroSpot.Shared.Models;
 using GastroSpot.Tests.Unit.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GastroSpot.Tests.Unit.Services;
@@ -133,6 +135,7 @@ public class EfOrderServiceTests : IDisposable
         {
             RestaurantId = 1,
             CustomerName = "Recalc Test",
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m },
@@ -145,18 +148,154 @@ public class EfOrderServiceTests : IDisposable
         created.TotalAmount.Should().Be(88m); // 32 + 56
     }
 
+    [Fact]
+    public async Task CreateAsync_RecalculatesTotalAmount_WhenItemTotalPriceIsManipulated()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Tamper Test",
+            Type = OrderType.DineIn,
+            TableNumber = 4,
+            Items = new List<OrderItem>
+            {
+                new() { MenuItemId = 1, Quantity = 2, UnitPrice = 32m, TotalPrice = 1m }
+            },
+            TotalAmount = 1m
+        };
+
+        var created = await _service.CreateAsync(order);
+        created.TotalAmount.Should().Be(64m);
+    }
+
+    [Fact]
+    public async Task CreateAsync_ShouldUseMenuPrice_WhenClientSendsLowerUnitPrice()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Price Tamper Test",
+            Type = OrderType.TakeAway,
+            Items =
+            [
+                new OrderItem { MenuItemId = 1, Quantity = 2, UnitPrice = 1m, TotalPrice = 2m }
+            ]
+        };
+
+        var created = await _service.CreateAsync(order);
+        created.Items.Should().ContainSingle();
+        created.Items[0].UnitPrice.Should().Be(32m);
+        created.Items[0].TotalPrice.Should().Be(64m);
+        created.TotalAmount.Should().Be(64m);
+    }
+
+    [Fact]
+    public async Task CreateAsync_ShouldRejectOrder_WhenMenuItemBelongsToAnotherRestaurant()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Cross Restaurant Item",
+            Type = OrderType.TakeAway,
+            Items =
+            [
+                new OrderItem { MenuItemId = 4, Quantity = 1, UnitPrice = 42m, TotalPrice = 42m }
+            ]
+        };
+
+        var act = async () => await _service.CreateAsync(order);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*niedostępna dla restauracji #1*");
+    }
+
+    [Fact]
+    public async Task CreateAsync_ShouldRejectOrder_WhenMenuItemIsUnavailable()
+    {
+        await using (var db = await _factory.CreateDbContextAsync())
+        {
+            var menuItem = await db.MenuItems.FirstAsync(m => m.Id == 1);
+            menuItem.IsAvailable = false;
+            await db.SaveChangesAsync();
+        }
+
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Unavailable Item",
+            Type = OrderType.TakeAway,
+            Items =
+            [
+                new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
+            ]
+        };
+
+        var act = async () => await _service.CreateAsync(order);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*niedostępna dla restauracji #1*");
+    }
+
+    [Fact]
+    public async Task CreateAsync_ShouldRejectDelivery_WhenAddressMissing()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Delivery Missing Address",
+            Type = OrderType.Delivery,
+            Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
+        };
+
+        var act = async () => await _service.CreateAsync(order);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*adres dostawy jest wymagany*");
+    }
+
+    [Fact]
+    public async Task CreateAsync_ShouldRejectDineIn_WhenTableNumberMissing()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "DineIn Missing Table",
+            Type = OrderType.DineIn,
+            TableNumber = 0,
+            Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
+        };
+
+        var act = async () => await _service.CreateAsync(order);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*numer stolika musi być większy od zera*");
+    }
+
+    [Fact]
+    public async Task CreateAsync_ShouldRejectTakeAway_WhenTableNumberProvided()
+    {
+        var order = new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "TakeAway With Table",
+            Type = OrderType.TakeAway,
+            TableNumber = 8,
+            Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
+        };
+
+        var act = async () => await _service.CreateAsync(order);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*niedozwolony dla zamówienia na wynos*");
+    }
+
     // ── UpdateStatus ──────────────────────────────────────────────────────────
 
     [Fact]
     public async Task UpdateStatusAsync_ChangesOrderStatus()
     {
-        var updated = await _service.UpdateStatusAsync(1, OrderStatus.Preparing);
+        var updated = await _service.UpdateStatusAsync(1, OrderStatus.Confirmed);
 
-        updated.Status.Should().Be(OrderStatus.Preparing);
+        updated.Status.Should().Be(OrderStatus.Confirmed);
         updated.UpdatedByUserId.Should().Be("test-user");
 
         var reloaded = await _service.GetByIdAsync(1);
-        reloaded!.Status.Should().Be(OrderStatus.Preparing);
+        reloaded!.Status.Should().Be(OrderStatus.Confirmed);
     }
 
     [Fact]
@@ -165,6 +304,22 @@ public class EfOrderServiceTests : IDisposable
         var act = async () => await _service.UpdateStatusAsync(9999, OrderStatus.Cancelled);
         await act.Should().ThrowAsync<KeyNotFoundException>()
             .WithMessage("*9999*");
+    }
+
+    [Fact]
+    public async Task UpdateStatusAsync_ShouldRejectInvalidTransition_WhenSkippingWorkflowSteps()
+    {
+        var act = async () => await _service.UpdateStatusAsync(1, OrderStatus.Ready);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*Niedozwolona zmiana statusu*");
+    }
+
+    [Fact]
+    public async Task UpdateStatusAsync_ShouldRejectNoOpTransition()
+    {
+        var act = async () => await _service.UpdateStatusAsync(1, OrderStatus.Pending);
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*musi różnić się od bieżącego*");
     }
 
     // ── Update ────────────────────────────────────────────────────────────────
@@ -179,7 +334,7 @@ public class EfOrderServiceTests : IDisposable
         var updated = await _service.UpdateAsync(order);
 
         updated.CustomerName.Should().Be("Updated Customer");
-        updated.TotalAmount.Should().Be(99.99m);
+        updated.TotalAmount.Should().Be(88m);
         updated.UpdatedByUserId.Should().Be("test-user");
     }
 
@@ -229,7 +384,7 @@ public class EfOrderServiceTests : IDisposable
     [Theory]
     [InlineData(OrderStatus.Completed)]
     [InlineData(OrderStatus.Cancelled)]
-    public async Task UpdateStatusAsync_FromTerminalState_ThrowsInvalidOperationException(OrderStatus terminal)
+    public async Task UpdateStatusAsync_FromTerminalState_ThrowsDomainValidationException(OrderStatus terminal)
     {
         // Arrange: utwórz świeże zamówienie, ustaw stan terminalny
         var fresh = await _service.CreateAsync(new Order
@@ -237,41 +392,67 @@ public class EfOrderServiceTests : IDisposable
             RestaurantId = 1,
             CustomerName = "Terminal Test",
             Status = OrderStatus.Pending,
+            Type = OrderType.TakeAway,
             Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
         });
-        await _service.UpdateStatusAsync(fresh.Id, terminal);
+        if (terminal == OrderStatus.Cancelled)
+        {
+            await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Cancelled);
+        }
+        else
+        {
+            await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Confirmed);
+            await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Preparing);
+            await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Ready);
+            await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Delivered);
+            await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Completed);
+        }
 
         // Act: próba zmiany stanu z terminalnego
         var act = async () => await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Pending);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>()
-            .WithMessage("*terminalnym*");
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*Niedozwolona zmiana statusu*");
     }
 
     [Fact]
-    public async Task UpdateStatusAsync_CompletedToCompleted_ThrowsInvalidOperationException()
+    public async Task UpdateStatusAsync_CompletedToCompleted_ThrowsDomainValidationException()
     {
         var fresh = await _service.CreateAsync(new Order
         {
             RestaurantId = 1,
             CustomerName = "Completed Test",
             Status = OrderStatus.Pending,
+            Type = OrderType.TakeAway,
             Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
         });
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Confirmed);
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Preparing);
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Ready);
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Delivered);
         await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Completed);
 
         var act = async () => await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Completed);
-        await act.Should().ThrowAsync<InvalidOperationException>();
+        await act.Should().ThrowAsync<DomainValidationException>();
     }
 
     [Fact]
     public async Task UpdateStatusAsync_BeforeTerminalState_Succeeds()
     {
-        // Pending → Preparing → Ready → Completed jest dozwolone
-        await _service.UpdateStatusAsync(4, OrderStatus.Preparing);
-        await _service.UpdateStatusAsync(4, OrderStatus.Ready);
-        var result = await _service.UpdateStatusAsync(4, OrderStatus.Completed);
+        var fresh = await _service.CreateAsync(new Order
+        {
+            RestaurantId = 1,
+            CustomerName = "Workflow Test",
+            Type = OrderType.TakeAway,
+            Items = [new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 10m, TotalPrice = 10m }]
+        });
+
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Confirmed);
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Preparing);
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Ready);
+        await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Delivered);
+        var result = await _service.UpdateStatusAsync(fresh.Id, OrderStatus.Completed);
         result.Status.Should().Be(OrderStatus.Completed);
     }
 }

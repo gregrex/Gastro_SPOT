@@ -32,6 +32,25 @@ public class EfRestaurantService : IRestaurantService
             .ToListAsync();
     }
 
+    public async Task<PagedResult<Restaurant>> GetPageAsync(int pageNumber, int pageSize, string? searchTerm = null)
+    {
+        (pageNumber, pageSize) = PagedResult<Restaurant>.Normalize(pageNumber, pageSize);
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Restaurant", "ReadPage");
+        await using var db = await _factory.CreateDbContextAsync();
+        var query = ServiceAuthorizationHelper.ApplyRestaurantReadScope(db.Restaurants, currentUser);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(r => r.Name.ToLower().Contains(term) || r.City.ToLower().Contains(term) ||
+                (r.Description != null && r.Description.ToLower().Contains(term)));
+        }
+
+        var total = await query.CountAsync();
+        var items = await query.OrderBy(r => r.Name)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        return new PagedResult<Restaurant>(items, total, pageNumber, pageSize);
+    }
+
     public async Task<Restaurant?> GetByIdAsync(int id)
     {
         var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Restaurant", "ReadById");

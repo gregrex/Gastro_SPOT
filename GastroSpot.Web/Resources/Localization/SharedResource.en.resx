@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ProductSubtitle" xml:space="preserve"><value>Restaurant operations platform</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Navigation" xml:space="preserve"><value>Navigation</value></data>
+  <data name="OperationsPanel" xml:space="preserve"><value>Operations panel</value></data>
+  <data name="OperationsDescription" xml:space="preserve"><value>The modules your team uses every day.</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Terms" xml:space="preserve"><value>Terms</value></data>
+  <data name="CookiePolicy" xml:space="preserve"><value>Cookies</value></data>
+  <data name="PrivacySettings" xml:space="preserve"><value>Privacy settings</value></data>
+  <data name="Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Complaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Accessibility" xml:space="preserve"><value>Accessibility</value></data>
+</root>

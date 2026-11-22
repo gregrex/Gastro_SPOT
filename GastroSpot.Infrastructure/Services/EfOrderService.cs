@@ -1,5 +1,6 @@
 using GastroSpot.Infrastructure.Data;
 using GastroSpot.Infrastructure.Extensions;
+using GastroSpot.Shared.Domain;
 using GastroSpot.Shared.Models;
 using GastroSpot.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +35,32 @@ public class EfOrderService : IOrderService
             .ToListAsync();
     }
 
+    public async Task<PagedResult<Order>> GetPageAsync(int pageNumber, int pageSize, int? restaurantId = null, OrderStatus? status = null, string? searchTerm = null)
+    {
+        (pageNumber, pageSize) = PagedResult<Order>.Normalize(pageNumber, pageSize);
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Order", "ReadPage");
+        await using var db = await _factory.CreateDbContextAsync();
+        var query = ServiceAuthorizationHelper.ApplyOrderReadScope(
+            db.Orders.Include(o => o.Restaurant).Include(o => o.Items).ThenInclude(i => i.MenuItem), currentUser);
+        if (restaurantId.HasValue)
+            query = query.Where(o => o.RestaurantId == restaurantId.Value);
+        if (status.HasValue)
+            query = query.Where(o => o.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(o => o.Id.ToString().Contains(term) || o.CustomerName.ToLower().Contains(term) ||
+                (o.CustomerPhone != null && o.CustomerPhone.Contains(term)) ||
+                (o.CustomerEmail != null && o.CustomerEmail.ToLower().Contains(term)) ||
+                (o.DeliveryAddress != null && o.DeliveryAddress.ToLower().Contains(term)));
+        }
+
+        var total = await query.CountAsync();
+        var items = await query.OrderByDescending(o => o.OrderDate)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        return new PagedResult<Order>(items, total, pageNumber, pageSize);
+    }
+
     public async Task<List<Order>> GetByRestaurantIdAsync(int restaurantId)
     {
         var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "Order", "ReadByRestaurant");
@@ -60,16 +87,8 @@ public class EfOrderService : IOrderService
     {
         var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
             _currentUserContext, _logger, "Order", "Create", Roles.Admin, Roles.Manager, Roles.Staff);
-        if (order.Items.Count == 0)
-        {
-            _logger.LogWarning(
-                "AUDIT OrderCreateRejected RestaurantId={RestaurantId} Reason=EmptyItems",
-                order.RestaurantId);
-            throw new InvalidOperationException("Zamówienie musi zawierać co najmniej jedną pozycję.");
-        }
-
-        // Przelicz TotalAmount po stronie serwera — nie ufaj danym z formularza
-        order.TotalAmount = order.Items.Sum(i => i.TotalPrice);
+        OrderBusinessRules.ValidateItemsForCreate(order.Items);
+        OrderBusinessRules.ValidateOrderTypeConsistency(order);
         order.OrderDate = DateTime.UtcNow;
         order.CreatedByUserId = currentUser.UserId;
 
@@ -84,6 +103,26 @@ public class EfOrderService : IOrderService
                 "Order",
                 "Create");
         }
+
+        var allowedMenuItems = await db.MenuItems
+            .Where(m => m.RestaurantId == order.RestaurantId && m.IsAvailable)
+            .ToDictionaryAsync(m => m.Id);
+
+        foreach (var item in order.Items)
+        {
+            if (!allowedMenuItems.TryGetValue(item.MenuItemId, out var menuItem))
+            {
+                throw new DomainValidationException(
+                    "ORDER_ITEM_NOT_AVAILABLE_FOR_RESTAURANT",
+                    $"Pozycja menu #{item.MenuItemId} jest niedostępna dla restauracji #{order.RestaurantId}.");
+            }
+
+            // Business rule: cena pozycji zawsze pochodzi z cennika restauracji, nie z payloadu klienta.
+            item.UnitPrice = menuItem.Price;
+            item.TotalPrice = item.UnitPrice * item.Quantity;
+        }
+
+        order.TotalAmount = OrderBusinessRules.CalculateTotalAmount(order.Items);
         db.Orders.Add(order);
         await db.SaveChangesAsync();
         _logger.LogInformation(
@@ -100,6 +139,7 @@ public class EfOrderService : IOrderService
     {
         var currentUser = await ServiceAuthorizationHelper.RequireAnyRoleAsync(
             _currentUserContext, _logger, "Order", "Update", Roles.Admin, Roles.Manager, Roles.Staff);
+        OrderBusinessRules.ValidateOrderTypeConsistency(order);
         await using var db = await _factory.CreateDbContextAsync();
         var existing = await db.Orders.FirstOrDefaultAsync(o => o.Id == order.Id);
         if (existing is null)
@@ -112,7 +152,10 @@ public class EfOrderService : IOrderService
         existing.CustomerEmail = order.CustomerEmail;
         existing.Status = order.Status;
         existing.Type = order.Type;
-        existing.TotalAmount = order.TotalAmount;
+        // Pułapka: nie ufaj TotalAmount z formularza; źródłem prawdy są rekordy pozycji zapisane w bazie.
+        existing.TotalAmount = await db.OrderItems
+            .Where(i => i.OrderId == existing.Id)
+            .SumAsync(i => i.UnitPrice * i.Quantity);
         existing.DeliveryTime = order.DeliveryTime;
         existing.SpecialInstructions = order.SpecialInstructions;
         existing.TableNumber = order.TableNumber;
@@ -146,17 +189,7 @@ public class EfOrderService : IOrderService
 
         await ServiceAuthorizationHelper.EnsureCanMutateOrderAsync(db, currentUser, _logger, order, "UpdateStatus");
 
-        // Blokada zmiany statusu z terminalnych stanów (Completed, Cancelled)
-        if (order.Status is OrderStatus.Completed or OrderStatus.Cancelled)
-        {
-            _logger.LogWarning(
-                "AUDIT OrderStatusChangeRejected Id={OrderId} CurrentStatus={CurrentStatus} RequestedStatus={RequestedStatus} Reason=TerminalState",
-                orderId,
-                order.Status,
-                newStatus);
-            throw new InvalidOperationException(
-                $"Nie można zmienić statusu zamówienia #{orderId} — jest w stanie terminalnym ({order.Status}).");
-        }
+        OrderBusinessRules.EnsureValidStatusTransition(order.Status, newStatus);
 
         var oldStatus = order.Status;
         order.Status = newStatus;

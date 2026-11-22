@@ -26,6 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\GastroSpot.Infrastructure\GastroSpot.Infrastructure.csproj" />
     <ProjectReference Include="..\..\GastroSpot.Shared\GastroSpot.Shared.csproj" />
+    <ProjectReference Include="..\..\GastroSpot.Web\GastroSpot.Web.csproj" />
   </ItemGroup>
 
 </Project>

@@ -19,9 +19,11 @@ Docelowa kolejność:
 ## 2. Stan aktualny
 
 - build solution przechodzi
-- pełne testy repo są uruchamialne przez `scripts\test_all.ps1`
+- testy są uruchamialne przez `tools\verify.ps1` (unit, integration, opcjonalnie E2E)
 - E2E działają w środowisku `Testing`
 - `/health` jest gotowy do smoke i monitoringu
+- `backup.sh`, `restore.sh` oraz automatyczny rollback w `deploy-update.sh` są przygotowane i zweryfikowane na izolowanym stagingu VPS; produkcyjny target nadal wymaga zatwierdzonych sekretów i clean commita
+- `monitor.sh` i `OPERATIONS_RUNBOOK.md` dostarczają kontroli health, dysku, świeżości backupu, metryk textfile oraz opcjonalnego webhook alertu
 
 ---
 
@@ -29,7 +31,7 @@ Docelowa kolejność:
 
 ```powershell
 dotnet build GastroSpot.sln -c Release
-powershell -ExecutionPolicy Bypass -File .\scripts\test_all.ps1
+powershell -ExecutionPolicy Bypass -File .\tools\verify.ps1
 dotnet publish GastroSpot.Web\GastroSpot.Web.csproj -c Release -o .\publish
 docker compose up -d --build
 ```

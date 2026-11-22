@@ -14,7 +14,7 @@
         @if (ShowFilters)
         {
             <RadzenButton Icon="filter_list" 
-                         Text="Filters" 
+                         Text="Filtry"
                          ButtonStyle="ButtonStyle.Light"
                          Variant="Variant.Outlined"
                          Click="@OnShowFilters" />
@@ -23,7 +23,7 @@
         @if (ShowSort)
         {
             <RadzenButton Icon="sort" 
-                         Text="Sort" 
+                         Text="Sortowanie"
                          ButtonStyle="ButtonStyle.Light"
                          Variant="Variant.Outlined"
                          Click="@OnShowSort" />
@@ -89,7 +89,7 @@
     [Parameter] public string? LoadingMessage { get; set; } = "Loading...";
     [Parameter] public string? EmptyTitle { get; set; } = "No items found";
     [Parameter] public string? EmptyMessage { get; set; }
-    [Parameter] public string? SearchPlaceholder { get; set; } = "Search...";
+    [Parameter] public string? SearchPlaceholder { get; set; } = "Szukaj...";
     [Parameter] public string SearchTerm { get; set; } = "";
     [Parameter] public EventCallback<string> SearchTermChanged { get; set; }
     [Parameter] public bool ShowFilters { get; set; } = true;

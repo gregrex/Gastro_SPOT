@@ -118,18 +118,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Copy .env for Docker
-        run: cp .env.example .env
-
-      - name: Build Docker image
+      - name: Build production web image
         run: docker build -t gastrospot-web:ci .
 
       - name: Start Docker stack
         run: |
-          docker compose up -d
+          printf '%s\n' \
+            'POSTGRES_DB=gastrospot_ci' \
+            'POSTGRES_USER=gastrospot_ci' \
+            'POSTGRES_PASSWORD=CiOnly_StrongPassword_123!' \
+            'SEED_ADMIN_EMAIL=admin@gastrospot.local' \
+            'SEED_ADMIN_PASSWORD=CiOnly_AdminPassword_123!' \
+            'LEGAL_CUSTOMER_SUPPORT_EMAIL=support@gastrospot.local' \
+            'LEGAL_COMPLAINT_EMAIL=complaints@gastrospot.local' \
+            > .env.ci
+          docker compose --env-file .env.ci \
+            -f docker-compose.production.yml \
+            -f docker-compose.local-smoke.yml \
+            up -d --build
           # Wait for health
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:${WEB_PORT:-8080}/health > /dev/null 2>&1; then
+            if curl -sf http://127.0.0.1:55103/health > /dev/null 2>&1; then
               echo "Docker stack healthy after ${i}s"
               break
             fi
@@ -140,10 +149,13 @@ jobs:
 
       - name: Smoke test Docker
         run: |
-          curl -sf http://localhost:8080/health | grep -q "Healthy"
-          curl -sf http://localhost:8080/ | grep -q "GASTRO-SPOT"
+          curl -sf http://127.0.0.1:55103/health | grep -q "Healthy"
+          curl -sf http://127.0.0.1:55103/api/health | grep -q "Healthy"
+          curl -sf http://127.0.0.1:55104/ | grep -q "GASTRO-SPOT"
           echo "Smoke tests passed"
 
       - name: Stop Docker stack
         if: always()
-        run: docker compose down -v
+        run: docker compose --env-file .env.ci \
+          -f docker-compose.production.yml \
+          -f docker-compose.local-smoke.yml down -v

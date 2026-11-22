@@ -12,6 +12,7 @@
 @inject NavigationManager NavigationManager
 @inject ILoggerFactory LoggerFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JS
 
 <PageTitle>@(_isAuthenticated ? "Dashboard - GASTRO-SPOT" : "GASTRO-SPOT - platforma operacyjna dla gastronomii")</PageTitle>
 
@@ -24,7 +25,7 @@ else if (!_isAuthenticated)
     <section class="gs-landing-page">
         <header class="gs-landing-hero">
             <div class="gs-landing-copy">
-                <span class="gs-page-eyebrow">Restaurant operations</span>
+                <span class="gs-page-eyebrow">Operacje restauracji</span>
                 <h1>Jedno centrum dowodzenia dla restauracji, zamówień i pracy zespołu.</h1>
                 <p>
                     GASTRO-SPOT porządkuje operacje gastronomii w jednym panelu: od menu i sali, przez delivery,
@@ -32,7 +33,7 @@ else if (!_isAuthenticated)
                 </p>
                 <div class="gs-landing-actions">
                     <RadzenButton Text="Przejdź do logowania" Icon="login" ButtonStyle="ButtonStyle.Primary"
-                                  Click="@(() => NavigationManager.NavigateTo("/login"))" />
+                                  Click="@(() => NavigationManager.NavigateTo("login"))" />
                     <RadzenButton Text="Zobacz sekcję demo" Icon="play_circle" ButtonStyle="ButtonStyle.Light"
                                   Variant="Variant.Outlined" Click="@ScrollToDemoAsync" />
                 </div>
@@ -40,7 +41,7 @@ else if (!_isAuthenticated)
             <div class="gs-landing-highlight">
                 <div class="gs-landing-highlight-card">
                     <span>Gotowe po pierwszym starcie</span>
-                    <strong>demo data + role + dashboardy</strong>
+                    <strong>dane demo + role + pulpity</strong>
                     <p>Seed tworzy restauracje, menu, historię zamówień i konta demo dla administracji oraz użytkowników operacyjnych.</p>
                 </div>
                 <div class="gs-landing-highlight-grid">
@@ -53,12 +54,12 @@ else if (!_isAuthenticated)
                         <span>realistyczne KPI i raporty</span>
                     </article>
                     <article>
-                        <strong>Health + Docker</strong>
-                        <span>deploy readiness i monitoring</span>
+                        <strong>Spokojny start</strong>
+                        <span>monitoring i gotowość wdrożenia</span>
                     </article>
                     <article>
-                        <strong>Blazor Server</strong>
-                        <span>.NET 10 + EF Core + Identity</span>
+                        <strong>Jeden panel zespołu</strong>
+                        <span>spójna praca w przeglądarce</span>
                     </article>
                 </div>
             </div>
@@ -96,13 +97,13 @@ else if (!_isAuthenticated)
             <div class="gs-landing-solution">
                 <div class="gs-landing-solution-copy">
                     <p>
-                        System udostępnia role-aware dashboard, operacyjny CRUD restauracji i menu, obsługę zamówień,
+                        System udostępnia dashboard dopasowany do roli, wygodne zarządzanie restauracjami i menu, obsługę zamówień,
                         raporty biznesowe, preferencje użytkownika i bezpieczny seed demo przygotowany pod prezentację klientowi.
                     </p>
                     <ul class="gs-landing-checklist">
                         <li>Wielolokalowy model pracy z zakresem danych zależnym od roli.</li>
                         <li>Raporty i dashboardy gotowe od razu dzięki realistycznym danym demo.</li>
-                        <li>Środowisko lokalne i Docker z healthcheckami oraz reverse proxy.</li>
+                        <li>Przygotowane środowisko uruchomieniowe z monitoringiem i bezpiecznym dostępem.</li>
                     </ul>
                 </div>
                 <div class="gs-landing-demo-stack" id="demo">
@@ -129,7 +130,7 @@ else if (!_isAuthenticated)
             </div>
             <div class="gs-feature-grid">
                 <article class="gs-feature-card">
-                    <h3>Restauracje i ownership</h3>
+                    <h3>Restauracje i odpowiedzialność</h3>
                     <p>Zakres danych i mutacji jest filtrowany po rolach, co wspiera bezpieczne delegowanie odpowiedzialności.</p>
                 </article>
                 <article class="gs-feature-card">
@@ -149,8 +150,8 @@ else if (!_isAuthenticated)
                     <p>Preferencje interfejsu, motywu, języka i powiadomień są zapisywane serwerowo i synchronizowane z przeglądarką.</p>
                 </article>
                 <article class="gs-feature-card">
-                    <h3>Deploy readiness</h3>
-                    <p>Health endpoint, reverse proxy, Docker Compose, CI/CD i seed środowisk wspierają szybkie wdrożenie.</p>
+                    <h3>Gotowość wdrożenia</h3>
+                    <p>Monitoring, kopie zapasowe i uporządkowana konfiguracja pomagają bezpiecznie uruchomić system.</p>
                 </article>
             </div>
         </section>
@@ -184,9 +185,9 @@ else if (!_isAuthenticated)
             </div>
             <div class="gs-landing-actions">
                 <RadzenButton Text="Zaloguj się" Icon="arrow_forward" ButtonStyle="ButtonStyle.Primary"
-                              Click="@(() => NavigationManager.NavigateTo("/login"))" />
-                <RadzenButton Text="Dokumentacja wdrożenia" Icon="description" ButtonStyle="ButtonStyle.Light"
-                              Variant="Variant.Outlined" Click="@(() => NavigationManager.NavigateTo("/docs"))" Disabled="true" />
+                              Click="@(() => NavigationManager.NavigateTo("login"))" />
+                <RadzenButton Text="Szybki start" Icon="terminal" ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Outlined" Click="@(() => NavigationManager.NavigateTo("login"))" />
             </div>
         </section>
     </section>
@@ -242,14 +243,14 @@ else
                 @if (_isAdminOrManager)
                 {
                     <RadzenButton Text="Dodaj restaurację" Icon="storefront" ButtonStyle="ButtonStyle.Primary"
-                                  Click="@(() => NavigationManager.NavigateTo("/restaurants/new"))" />
+                                  Click="@(() => NavigationManager.NavigateTo("restaurants/new"))" />
                     <RadzenButton Text="Przejdź do raportów" Icon="assessment" ButtonStyle="ButtonStyle.Info"
-                                  Click="@(() => NavigationManager.NavigateTo("/reports"))" />
+                                  Click="@(() => NavigationManager.NavigateTo("reports"))" />
                 }
                 <RadzenButton Text="Nowe zamówienie" Icon="receipt" ButtonStyle="ButtonStyle.Success"
-                              Click="@(() => NavigationManager.NavigateTo("/orders/new"))" />
+                              Click="@(() => NavigationManager.NavigateTo("orders/new"))" />
                 <RadzenButton Text="Ustawienia konta" Icon="settings" ButtonStyle="ButtonStyle.Light"
-                              Variant="Variant.Outlined" Click="@(() => NavigationManager.NavigateTo("/settings"))" />
+                              Variant="Variant.Outlined" Click="@(() => NavigationManager.NavigateTo("settings"))" />
             </section>
 
             <div class="gs-dashboard-layout">
@@ -391,16 +392,16 @@ else
     private IEnumerable<DashboardCard> DashboardCards =>
         _isAdminOrManager
             ? [
-                new("storefront", _restaurants.Count.ToString(), "Restauracje", "Aktywne lokalizacje zarządzane w systemie.", "/restaurants"),
-                new("menu_book", _menuItemsCount.ToString(), "Pozycje menu", "Dostępne pozycje gotowe do sprzedaży.", "/menu"),
-                new("receipt_long", _activeOrders.ToString(), "Otwarte zamówienia", "Zamówienia wymagające uwagi zespołu.", "/orders"),
-                new("monitoring", _todayRevenue.ToString("C2"), "Przychód dziś", "Dzisiejszy wynik na podstawie aktywnych zamówień.", "/reports")
+                new("storefront", _restaurants.Count.ToString(), "Restauracje", "Aktywne lokalizacje zarządzane w systemie.", "restaurants"),
+                new("menu_book", _menuItemsCount.ToString(), "Pozycje menu", "Dostępne pozycje gotowe do sprzedaży.", "menu"),
+                new("receipt_long", _activeOrders.ToString(), "Otwarte zamówienia", "Zamówienia wymagające uwagi zespołu.", "orders"),
+                new("monitoring", _todayRevenue.ToString("C2"), "Przychód dziś", "Dzisiejszy wynik na podstawie aktywnych zamówień.", "reports")
             ]
             : [
-                new("receipt_long", _activeOrders.ToString(), "Moja kolejka", "Zamówienia aktualnie w pracy dla Twojego zakresu.", "/orders"),
-                new("schedule", _pendingOrders.ToString(), "Oczekujące", "Rekordy czekające na potwierdzenie lub start realizacji.", "/orders"),
-                new("task_alt", CompletedOrdersToday.ToString(), "Zamknięte dziś", "Zakończone zamówienia w bieżącym dniu operacyjnym.", "/orders"),
-                new("payments", AverageOrderValue.ToString("C2"), "Śr. wartość", "Średnia wartość zamówień w Twoim widoku.", "/orders")
+                new("receipt_long", _activeOrders.ToString(), "Moja kolejka", "Zamówienia aktualnie w pracy dla Twojego zakresu.", "orders"),
+                new("schedule", _pendingOrders.ToString(), "Oczekujące", "Rekordy czekające na potwierdzenie lub start realizacji.", "orders"),
+                new("task_alt", CompletedOrdersToday.ToString(), "Zamknięte dziś", "Zakończone zamówienia w bieżącym dniu operacyjnym.", "orders"),
+                new("payments", AverageOrderValue.ToString("C2"), "Śr. wartość", "Średnia wartość zamówień w Twoim widoku.", "orders")
             ];
 
     private IEnumerable<PriorityItem> PriorityItems =>
@@ -436,11 +437,9 @@ else
     private string PrioritySectionTitle => _isAdminOrManager ? "Sygnały wymagające decyzji" : "Co jest najważniejsze na teraz";
     private string RecentSectionTitle => _isAdminOrManager ? "Ostatnie zamówienia w systemie" : "Ostatnie zamówienia w Twoim zakresie";
 
-    private Task ScrollToDemoAsync()
-    {
-        NavigationManager.NavigateTo("/#demo", forceLoad: true);
-        return Task.CompletedTask;
-    }
+    private async Task ScrollToDemoAsync() =>
+        await JS.InvokeVoidAsync("eval",
+            "document.getElementById('demo')?.scrollIntoView({behavior:'smooth',block:'start'})");
 
     private sealed record DashboardCard(string Icon, string Value, string Label, string Description, string Link);
     private sealed record PriorityItem(string Icon, string Title, string Description, string Value);

@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,Manager,Staff")]
 @using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Domain
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
 @using GastroSpot.Shared.Components.Base
@@ -16,7 +17,7 @@
 
 <div class="mb-4">
     <h1>Nowe zamówienie</h1>
-    <a href="/orders" class="text-decoration-none">← Wróć do zamówień</a>
+    <a href="orders" class="text-decoration-none">← Wróć do zamówień</a>
 </div>
 
 @if (_loading)
@@ -66,13 +67,27 @@ else
                     <label class="form-label">Typ zamówienia</label>
                     <RadzenDropDown @bind-Value="_model.Type"
                                     Data="@_orderTypes"
+                                    TextProperty="Label" ValueProperty="Value"
+                                    Change="@OnOrderTypeChanged" id="order-type"
                                     class="w-100" />
                 </div>
+                @if (_model.Type == OrderType.DineIn)
+                {
                 <div class="col-md-6">
                     <label class="form-label">Numer stolika</label>
-                    <RadzenNumeric @bind-Value="_model.TableNumber" Min="0" class="w-100" />
+                    <RadzenNumeric @bind-Value="_model.TableNumber" Min="0" Max="999" class="w-100" id="table-number" />
                 </div>
+                }
             </div>
+
+            @if (_model.Type == OrderType.Delivery)
+            {
+                <div class="mb-3">
+                    <label for="delivery-address" class="form-label">Adres dostawy <span class="text-danger">*</span></label>
+                    <RadzenTextBox @bind-Value="_model.DeliveryAddress" id="delivery-address" class="w-100" />
+                    <ValidationMessage For="@(() => _model.DeliveryAddress)" class="text-danger small" />
+                </div>
+            }
 
             <h2 class="h5 mb-3 mt-4">Pozycje zamówienia</h2>
             @if (_menuItems.Count > 0)
@@ -142,7 +157,7 @@ else
                               ButtonType="ButtonType.Submit" Disabled="@_saving" />
                 <RadzenButton Text="Anuluj" ButtonStyle="ButtonStyle.Light"
                               Variant="Variant.Outlined"
-                              Click="@(() => NavigationManager.NavigateTo("/orders"))" />
+                              Click="@(() => NavigationManager.NavigateTo("orders"))" />
             </div>
         </EditForm>
     </div>
@@ -158,7 +173,19 @@ else
     private bool _saving;
     private int _selectedMenuItemId;
     private int _qty = 1;
-    private List<OrderType> _orderTypes = Enum.GetValues<OrderType>().ToList();
+    private readonly object[] _orderTypes =
+    [
+        new { Value = OrderType.DineIn, Label = "Na miejscu" },
+        new { Value = OrderType.TakeAway, Label = "Na wynos" },
+        new { Value = OrderType.Delivery, Label = "Dostawa" }
+    ];
+
+    private void OnOrderTypeChanged(object value)
+    {
+        if (_model.Type != OrderType.DineIn) _model.TableNumber = 0;
+        if (_model.Type != OrderType.Delivery) _model.DeliveryAddress = null;
+        _itemsError = null;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -236,10 +263,23 @@ else
                 Detail = "Zamówienie zostało utworzone.",
                 Duration = 3000
             });
-            NavigationManager.NavigateTo("/orders");
+            NavigationManager.NavigateTo("orders");
+        }
+        catch (DomainValidationException ex)
+        {
+            _itemsError = ex.Message;
+            _logger.LogWarning(ex, "Odrzucono tworzenie zamówienia przez regułę biznesową");
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Warning,
+                Summary = "Błąd walidacji",
+                Detail = ex.Message,
+                Duration = 5000
+            });
         }
         catch (Exception ex)
         {
+            _itemsError = "Nie udało się zapisać zamówienia. Spróbuj ponownie.";
             _logger.LogError(ex, "Błąd podczas tworzenia zamówienia dla restauracji #{RestaurantId}", _model.RestaurantId);
             NotificationService.Notify(new NotificationMessage
             {

@@ -1,0 +1,36 @@
+@page "/terms"
+@page "/regulamin"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using Microsoft.Extensions.Options
+@using GastroSpot.Shared.Models
+@inject IOptions<LegalComplianceSettings> LegalOptions
+
+<PageTitle>Regulamin — GASTRO-SPOT</PageTitle>
+
+<article class="gs-legal-page">
+    <span class="gs-page-eyebrow">Informacje prawne</span>
+    <h1>Regulamin korzystania z GASTRO-SPOT</h1>
+    <p class="gs-legal-meta">Wersja: @Legal.TermsVersion · dokument wymaga zatwierdzenia przed publikacją produkcyjną.</p>
+
+    <h2>1. Zakres usługi</h2>
+    <p>GASTRO-SPOT jest panelem operacyjnym wspierającym zarządzanie restauracjami, menu, zamówieniami, raportami i kontami zespołu. Dostępne funkcje mogą zależeć od roli nadanej przez administratora organizacji.</p>
+
+    <h2>2. Konto i bezpieczeństwo</h2>
+    <p>Użytkownik podaje prawdziwe dane niezbędne do utworzenia konta, chroni dane logowania i nie udostępnia konta innym osobom. Administrator może zmienić rolę lub zablokować konto, gdy jest to konieczne dla bezpieczeństwa organizacji.</p>
+
+    <h2>3. Dane wprowadzane do systemu</h2>
+    <p>Użytkownik może wprowadzać dane restauracji, menu i zamówień wyłącznie wtedy, gdy ma do tego podstawę. Nie należy wprowadzać danych szczególnie wrażliwych, których system nie wymaga do działania.</p>
+
+    <h2>4. Dostępność i ograniczenia</h2>
+    <p>Dokładamy starań, aby system działał stabilnie, jednak prace serwisowe, awarie infrastruktury i zdarzenia niezależne mogą czasowo ograniczyć dostęp. System nie zastępuje procedur operacyjnych, księgowych ani kontroli pracodawcy.</p>
+
+    <h2>5. Płatności i reklamy</h2>
+    <p>Aktualna wersja projektu nie udostępnia płatnych planów, zakupów w aplikacji ani reklam. Nie należy interpretować elementów demonstracyjnych jako oferty handlowej. Wprowadzenie takich funkcji wymaga osobnego regulaminu i aktualizacji polityk.</p>
+
+    <h2>6. Kontakt i zmiany</h2>
+    <p>Pytania dotyczące usługi można kierować na <a href="mailto:@Legal.LegalContactEmail">@Legal.LegalContactEmail</a>. Regulamin zostanie opublikowany jako wiążący dopiero po zatwierdzeniu przez administratora.</p>
+</article>
+
+@code {
+    private LegalComplianceSettings Legal => LegalOptions.Value;
+}

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -17,6 +18,10 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var isProduction = string.Equals(
+            Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+            "Production",
+            StringComparison.OrdinalIgnoreCase);
 
         if (!string.IsNullOrWhiteSpace(connectionString))
         {
@@ -28,9 +33,16 @@ public static class ServiceCollectionExtensions
         else
         {
             // SQLite fallback for local dev without a running PostgreSQL
-            var dbPath = Path.Combine(Path.GetTempPath(), "gastrospot-dev.db");
+            var dbPath = Environment.GetEnvironmentVariable("GASTROSPOT_SQLITE_PATH");
+            if (string.IsNullOrWhiteSpace(dbPath))
+                dbPath = Path.Combine(Path.GetTempPath(), "gastrospot-dev.db");
+
             services.AddDbContextFactory<ApplicationDbContext>(options =>
-                options.UseSqlite($"Data Source={dbPath}"));
+                options.UseSqlite($"Data Source={dbPath}")
+                    // SQLite is a local fallback only. Production remains strict
+                    // on pending model changes and uses the PostgreSQL snapshot.
+                    .ConfigureWarnings(warnings =>
+                        warnings.Ignore(RelationalEventId.PendingModelChangesWarning)));
         }
 
         // Also register ApplicationDbContext so migrations tooling + scoped usage works
@@ -39,7 +51,6 @@ public static class ServiceCollectionExtensions
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
             // Polityka haseł — silniejsza w produkcji
-            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
             options.Password.RequiredLength = isProduction ? 12 : 8;
             options.Password.RequireDigit = true;
             options.Password.RequireUppercase = isProduction;
@@ -64,7 +75,9 @@ public static class ServiceCollectionExtensions
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
             // Zabezpieczenia cookie sesji (OWASP ASVS 3.4)
             options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            // Pułapka testowa: Secure=Always blokuje logowanie w scenariuszach HTTP (lokalne E2E).
+            // W produkcji wymagamy HTTPS, poza produkcją dopuszczamy schemat aktualnego żądania.
+            options.Cookie.SecurePolicy = isProduction ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.Cookie.Name = ".GastroSpot.Auth";
         });
@@ -74,6 +87,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMenuItemService, EfMenuItemService>();
         services.AddScoped<IOrderService, EfOrderService>();
         services.AddScoped<IUserPreferencesService, EfUserPreferencesService>();
+        services.AddScoped<IUserDataExportService, EfUserDataExportService>();
+        services.AddScoped<IPrivacyRightsService, EfPrivacyRightsService>();
+        services.AddHostedService<PrivacyRetentionHostedService>();
 
         return services;
     }
@@ -91,7 +107,21 @@ public static class ServiceCollectionExtensions
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
 
-        await db.Database.MigrateAsync();
+        // The PostgreSQL snapshot-sync migration intentionally contains
+        // provider-specific type conversions (uuid/timestamptz/identity).
+        // It must not be replayed by the SQLite development fallback: SQLite
+        // rejects the PostgreSQL identity shape (for example AUTOINCREMENT on
+        // a bigint column) before the seed account can be created. SQLite has
+        // the complete application schema through the document-acceptance
+        // migration; PostgreSQL continues through the provider sync migration.
+        if (db.Database.IsSqlite())
+        {
+            await db.Database.MigrateAsync("20260824131802_AddDocumentAcceptanceRecords");
+        }
+        else
+        {
+            await db.Database.MigrateAsync();
+        }
 
         await SeedRolesAsync(roleManager);
         await SeedAdminUserAsync(userManager, services.GetRequiredService<IConfiguration>());
@@ -330,7 +360,8 @@ public static class ServiceCollectionExtensions
                 "Nie wolno używać domyślnego hasła 'Admin@1234' w środowisku produkcyjnym.");
         }
 
-        if (await userManager.FindByEmailAsync(adminEmail) is null)
+        var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
+        if (existingAdmin is null)
         {
             var user = new ApplicationUser
             {
@@ -343,6 +374,33 @@ public static class ServiceCollectionExtensions
             var result = await userManager.CreateAsync(user, adminPassword);
             if (result.Succeeded)
                 await userManager.AddToRoleAsync(user, Roles.Admin);
+        }
+        else if (!isProduction)
+        {
+            // Test/dev determinism: admin credentials must stay stable for smoke and E2E suites.
+            var hasPassword = await userManager.HasPasswordAsync(existingAdmin);
+            if (hasPassword)
+            {
+                var removeResult = await userManager.RemovePasswordAsync(existingAdmin);
+                if (!removeResult.Succeeded)
+                {
+                    throw new InvalidOperationException("Nie udało się usunąć hasła istniejącego konta administratora.");
+                }
+            }
+
+            var addResult = await userManager.AddPasswordAsync(existingAdmin, adminPassword);
+            if (!addResult.Succeeded)
+            {
+                throw new InvalidOperationException("Nie udało się ustawić hasła konta administratora w środowisku nieprodukcyjnym.");
+            }
+
+            await userManager.ResetAccessFailedCountAsync(existingAdmin);
+            await userManager.SetLockoutEndDateAsync(existingAdmin, null);
+
+            if (!await userManager.IsInRoleAsync(existingAdmin, Roles.Admin))
+            {
+                await userManager.AddToRoleAsync(existingAdmin, Roles.Admin);
+            }
         }
     }
 }

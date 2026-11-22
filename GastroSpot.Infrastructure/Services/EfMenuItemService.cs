@@ -34,6 +34,28 @@ public class EfMenuItemService : IMenuItemService
             .ToListAsync();
     }
 
+    public async Task<PagedResult<MenuItem>> GetPageAsync(int pageNumber, int pageSize, int? restaurantId = null, string? searchTerm = null)
+    {
+        (pageNumber, pageSize) = PagedResult<MenuItem>.Normalize(pageNumber, pageSize);
+        var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "MenuItem", "ReadPage");
+        await using var db = await _factory.CreateDbContextAsync();
+        var query = ServiceAuthorizationHelper.ApplyMenuItemReadScope(
+            db.MenuItems.Include(m => m.Restaurant), currentUser);
+        if (restaurantId.HasValue)
+            query = query.Where(m => m.RestaurantId == restaurantId.Value);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(m => m.Name.ToLower().Contains(term) ||
+                (m.Description != null && m.Description.ToLower().Contains(term)));
+        }
+
+        var total = await query.CountAsync();
+        var items = await query.OrderBy(m => m.RestaurantId).ThenBy(m => m.Category).ThenBy(m => m.Name)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        return new PagedResult<MenuItem>(items, total, pageNumber, pageSize);
+    }
+
     public async Task<List<MenuItem>> GetByRestaurantIdAsync(int restaurantId)
     {
         var currentUser = await ServiceAuthorizationHelper.RequireAuthenticatedAsync(_currentUserContext, _logger, "MenuItem", "ReadByRestaurant");

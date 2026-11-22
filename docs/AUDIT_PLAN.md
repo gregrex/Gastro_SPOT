@@ -17,7 +17,7 @@ GASTRO-SPOT to aplikacja zarządzania restauracjami zbudowana w .NET 10 Blazor W
 |--------|--------|-----------|
 | Build (Web) | ✅ PASS | 0 errors, 0 warnings |
 | Unit Tests | ✅ PASS | 113/113 |
-| E2E Tests | ✅ PASS | 58/58 (pełny przebieg lokalny) |
+| E2E Tests | ✅ PASS | 76/76 (pełny przebieg lokalny) |
 | Docker | ❌ BLOCKED (środowisko) | Docker daemon niedostępny w bieżącej sesji |
 | Auth | ✅ PASS | ASP.NET Identity + role |
 | Real DB | ✅ PASS | EF Core (SQLite dev / PostgreSQL prod) |

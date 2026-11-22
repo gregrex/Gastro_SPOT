@@ -15,7 +15,7 @@
 
 <div class="mb-4">
     <h1>@(_isNew ? "Nowa restauracja" : "Edytuj restaurację")</h1>
-    <a href="/restaurants" class="text-decoration-none">← Wróć do restauracji</a>
+    <a href="restaurants" class="text-decoration-none">← Wróć do restauracji</a>
 </div>
 
 @if (_loading)
@@ -87,7 +87,7 @@ else
                               ButtonType="ButtonType.Submit" Disabled="@_saving" />
                 <RadzenButton Text="Anuluj" Icon="cancel" ButtonStyle="ButtonStyle.Light"
                               Variant="Variant.Outlined"
-                              Click="@(() => NavigationManager.NavigateTo("/restaurants"))" />
+                              Click="@(() => NavigationManager.NavigateTo("restaurants"))" />
             </div>
         </EditForm>
     </div>
@@ -112,7 +112,7 @@ else
             if (r is not null)
                 _model = r;
             else
-                NavigationManager.NavigateTo("/restaurants");
+                NavigationManager.NavigateTo("restaurants");
         }
         _loading = false;
     }
@@ -134,7 +134,7 @@ else
                 Detail = $"'{_model.Name}' zostało zapisane.",
                 Duration = 3000
             });
-            NavigationManager.NavigateTo("/restaurants");
+            NavigationManager.NavigateTo("restaurants");
         }
         catch (Exception ex)
         {

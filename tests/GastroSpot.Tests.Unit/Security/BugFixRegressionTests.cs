@@ -38,6 +38,7 @@ public class BugFixRegressionTests : IDisposable
             CustomerName = "UTC Test",
             OrderDate = DateTime.UtcNow,
             Status = OrderStatus.Completed,
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 50m, TotalPrice = 50m }
@@ -68,6 +69,7 @@ public class BugFixRegressionTests : IDisposable
             CustomerName = "Cancelled Revenue Test",
             OrderDate = DateTime.UtcNow,
             Status = OrderStatus.Pending,
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 100m, TotalPrice = 100m }
@@ -89,7 +91,7 @@ public class BugFixRegressionTests : IDisposable
             .Sum(o => o.TotalAmount);
 
         // Anulowane zamówienie ma wartość, ale nie powinno być w dzisiejszym przychodzie
-        cancelledOrderRevenue.Should().Be(100m, "zamówienie anulowane powinno mieć wartość w bazie");
+        cancelledOrderRevenue.Should().Be(created.TotalAmount, "zamówienie anulowane powinno zachować wartość wyliczoną na serwerze");
         todayRevenue.Should().Be(0, "zamówienie anulowane nie powinno być wliczane do przychodu");
     }
 

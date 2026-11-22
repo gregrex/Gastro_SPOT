@@ -1,6 +1,8 @@
 # Release Readiness Checklist — GASTRO-SPOT
 
-**Data ostatniej aktualizacji:** 2025
+**Data ostatniej aktualizacji:** 2026-08-24
+
+> **Status release: PARTIAL / NIE PRODUCTION READY.** Build, testy, Docker, lokalny smoke oraz izolowany staging VPS przechodzą. Publikacja produkcyjna wymaga zatwierdzonych kontaktów prawnych, nowych sekretów i czystego commita.
 
 ---
 
@@ -49,11 +51,11 @@
 
 | # | Wymaganie | Status | Liczba |
 |---|---|---|---|
-| 3.1 | Testy jednostkowe serwisów EF | ✅ | 243 (EfOrder: +4 terminal state) |
-| 3.2 | Testy walidacji modeli | ✅ | w puli 243 |
-| 3.3 | Testy bezpieczeństwa serwisów | ✅ | w puli 243 |
-| 3.4 | Testy E2E (Playwright) | ✅ | ~62 (+ ValidationTests, BusinessFlowTests) |
-| 3.5 | Wszystkie testy przechodzą | ✅ | **243/243 unit** |
+| 3.1 | Testy jednostkowe serwisów EF | ✅ | 284 |
+| 3.2 | Testy walidacji modeli | ✅ | w puli 284 |
+| 3.3 | Testy bezpieczeństwa serwisów | ✅ | w puli 284 |
+| 3.4 | Testy E2E (Playwright) | ✅ | 76/76 lokalnie |
+| 3.5 | Wszystkie testy przechodzą | ✅ | **284 unit + 5 integration + 76 E2E** |
 | 3.6 | 0 błędów buildu | ✅ | 0 errors |
 | 3.7 | 0 ostrzeżeń buildu | ✅ | 0 warnings |
 
@@ -68,7 +70,7 @@
 | 4.5 | Spójny język UI (PL) | ✅ |
 | 4.6 | Brak hardkodowanych sekretów w kodzie | ✅ |
 | 4.7 | Dark mode działa dynamicznie (localStorage + data-theme) | ✅ |
-| 4.8 | MauiApp namespace conflict naprawiony | ✅ | `MauiHostingApp` alias |
+| 4.8 | MauiApp namespace conflict naprawiony | ✅ | alias `MauiHostingApp`; Release build zweryfikowany |
 | 4.9 | Seed demo data chroniona przed Production | ✅ | `IHostEnvironment` guard |
 | 4.10 | OrderHelpers — centralizacja switch-expressions | ✅ | Eliminacja ~5× duplikacji |
 | 4.11 | ILoggerFactory pattern na wszystkich stronach Blazor | ✅ | Zamiast `@inject ILogger<T>` |
@@ -83,10 +85,12 @@
 | 5.2 | docker-compose (PostgreSQL + Caddy + app) | ✅ |
 | 5.3 | Health check endpoint `/health` | ✅ |
 | 5.4 | CI/CD pipeline (GitHub Actions) | ✅ |
-| 5.5 | Migracje automatyczne na starcie | ✅ |
+| 5.5 | Migracje automatyczne na starcie | ✅ | PostgreSQL snapshot i świeża baza zweryfikowane w lokalnym smoke |
 | 5.6 | Zmienne środowiskowe udokumentowane | ✅ |
 | 5.7 | .env.example z komentarzami | ✅ |
-| 5.8 | Smoke tests po deploy | ✅ |
+| 5.8 | Smoke tests po deploy | ✅ | lokalny Docker i izolowany staging VPS: `/health`, `/api/health`, landing |
+| 5.9 | Backup / restore / rollback | ✅ staging | backup, restore świeżej bazy i automatyczny rollback przetestowane na stagingu; produkcyjny target nadal nieopublikowany |
+| 5.10 | Monitoring / metryki / alerty | ✅ staging | `monitor.sh` sprawdza health, dysk i wiek backupu; test staging wykrył i po usunięciu artefaktów potwierdził stan dysku |
 
 ## Sekcja 6: Dokumentacja
 
@@ -137,4 +141,4 @@ ASPNETCORE_ENVIRONMENT=Production
 
 ---
 
-**Ocena gotowości:** ✅ **GOTOWY DO WDROŻENIA** (po zmianie domyślnego hasła admina)
+**Ocena gotowości:** 🟡 **PARTIAL — NIE OZNACZAĆ JAKO PRODUCTION READY**

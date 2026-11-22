@@ -1,18 +1,23 @@
 ﻿<!DOCTYPE html>
-<html lang="pl">
+@inject NavigationManager NavigationManager
+
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <base href="/" />
+    <base href="@BaseHref" />
     <ResourcePreloader />
-    <meta name="description" content="GASTRO-SPOT porzadkuje operacje restauracji: zamowienia, menu, raporty i pracę zespolu w jednym panelu." />
+    <meta name="description" content="GASTRO-SPOT porządkuje operacje restauracji: zamówienia, menu, raporty i pracę zespołu w jednym panelu." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="@CanonicalUrl" />
     <meta name="theme-color" content="#121212" />
     
     <!-- Inicjalizacja motywu przed renderingiem (zapobiega FOUC) -->
     <script>
         (function(){var d=localStorage.getItem('gs_darkMode');document.documentElement.setAttribute('data-theme',d==='false'?'light':'dark');})();
     </script>
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <!-- Radzen Blazor CSS -->
     <link rel="stylesheet" href="_content/Radzen.Blazor/css/material-base.css">
     <link rel="stylesheet" href="_content/Radzen.Blazor/css/dark.css">
@@ -41,3 +46,13 @@
 </body>
 
 </html>
+
+@code {
+    private string BaseHref =>
+        // Keep only the request path, not the internal HTTP scheme reported by
+        // the reverse proxy. This preserves HTTPS in the browser while keeping
+        // navigation and Blazor assets inside the mounted application (/app/).
+        new Uri(NavigationManager.BaseUri).AbsolutePath.TrimEnd('/') + "/";
+
+    private string CanonicalUrl => NavigationManager.Uri.Split('?', '#')[0];
+}

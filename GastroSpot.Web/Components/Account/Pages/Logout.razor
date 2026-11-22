@@ -15,6 +15,6 @@
         if (HttpContext is null) return;
 
         await SignInManager.SignOutAsync();
-        NavigationManager.NavigateTo("/login");
+        NavigationManager.NavigateTo("login");
     }
 }

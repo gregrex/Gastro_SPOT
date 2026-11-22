@@ -1,8 +1,8 @@
 # Requirements Coverage Matrix — GASTRO-SPOT
 
-**Data:** 2026-03-30  
+**Data:** 2026-08-24
 **Wersja:** 1.3.4-dev  
-**Status:** PARTIAL — otwarte: paginacja serwisowa, PDF export, stabilizacja lokalnej bramki verify (przy zachowanym zielonym E2E)
+**Status:** PARTIAL — lokalny obraz i izolowany staging VPS przechodzą; otwarte pozostają publikacja produkcyjna po uzupełnieniu danych i sekretów oraz pełne testy manualne dostępności/mobile
 
 ---
 
@@ -107,7 +107,7 @@
 | NFR-004 | Structured logging | ✅ DONE | Serilog JSON console + rolling file — v1.1.0 |
 | NFR-005 | Error handling (strona błędu) | ✅ DONE | Error.razor, ReconnectModal.razor |
 | NFR-006 | 404 Not Found page | ✅ DONE | NotFound.razor |
-| NFR-007 | Paginacja listy danych | 🟡 PARTIAL | Radzen DataGrid ma wbudowaną paginację; mock serwis zwraca wszystko |
+| NFR-007 | Paginacja listy danych | ✅ DONE | `PagedResult<T>` w kontraktach serwisów, implementacji mock/EF, endpointach API oraz `LoadData` gridów restauracji/menu/zamówień |
 | NFR-008 | Responsywność (mobile web) | 🟡 PARTIAL | CSS breakpointy w app.css; nie w pełni przetestowane |
 | NFR-009 | Dostępność (ARIA, focus, kontrast) | 🟡 PARTIAL | Podstawowe ARIA w komponentach bazowych |
 | NFR-010 | Wydajność (brak N+1 w UI) | ✅ DONE | Dashboard używa jednego wywołania `GetAllAsync()` dla pozycji menu |
@@ -137,9 +137,9 @@
 | Nawigacja | — | 6 testów | 6 |
 | Ustawienia | — | 5 testów | 5 |
 | Walidacja modeli | 26 testów | — | 26 |
-| **RAZEM** | **113** | **58** | **171** |
+| **RAZEM** | **114** | **58** | **172** |
 
-> Uwaga: pełny przebieg E2E został potwierdzony lokalnie wynikiem **58/58 PASS** (2026-03-30). Nadal występują sporadyczne lock/race MSBuild w lokalnych skryptach verify/build.
+> Uwaga: pełny przebieg E2E został potwierdzony lokalnie wynikiem **76/76 PASS**, w tym scenariuszami centrum prywatności i publicznych stron prawnych. Testy jednostkowe obejmują obecnie 284 przypadki.
 
 ---
 
@@ -151,9 +151,21 @@
 | ~~GAP-002~~ | ~~Brak uwierzytelniania~~ | ~~P0~~ | ✅ DONE — ASP.NET Identity (v1.2.0) |
 | ~~GAP-003~~ | ~~Brak Docker/docker-compose~~ | ~~P1~~ | ✅ DONE — docker-compose + Caddy (v1.1.0) |
 | ~~GAP-004~~ | ~~Brak CI/CD~~ | ~~P1~~ | ✅ DONE — GitHub Actions ci.yml (v1.1.0) |
-| ~~GAP-005~~ | ~~Brak eksportu raportów~~ | ~~P1~~ | ✅ DONE — CSV + Excel (ClosedXML) (v1.3.0) |
+| ~~GAP-005~~ | ~~Brak eksportu raportów~~ | ~~P1~~ | ✅ DONE — CSV + Excel (ClosedXML) + PDF (tekstowy generator bez natywnej zależności) |
 | ~~GAP-006~~ | ~~E2E testy dla Menu niedostępne~~ | ~~P1~~ | ✅ DONE — `MenuTests.cs` (8 testów E2E) |
 | ~~GAP-007~~ | ~~Ustawienia nie są trwałe~~ | ~~P2~~ | ✅ DONE — localStorage persistence (v1.3.0) |
 | ~~GAP-008~~ | ~~MAUI build — konflikt namespace~~ | ~~P2~~ | ✅ DONE — alias `MauiApp` w `GastroSpot.MauiApp/GlobalUsings.cs` |
 
 | GAP-009 | Niestabilna lokalna bramka `verify.ps1` (locki/race MSBuild) | P1 | 🟡 PARTIAL — wdrożone retry/fallback/serial build, wymaga dalszej stabilizacji środowiska |
+
+---
+
+## Aktualizacja pokrycia reguł biznesowych (2026-05-29)
+
+| Reguła | Implementacja | Test Unit | Test Integration | Status |
+|---|---|---|---|---|
+| BR-ORD-001 Zamówienie musi mieć pozycje | `GastroSpot.Shared/Domain/OrderBusinessRules.cs` + `EfOrderService.CreateAsync` | `EfOrderServiceTests.CreateAsync_WithNoItems_ThrowsInvalidOperationException` | `OrderWorkflowIntegrationTests.ShouldRejectDeliveryOrder_WhenAddressMissing` | ✅ DONE |
+| BR-ORD-002 Spójność typu zamówienia | `OrderBusinessRules.ValidateOrderTypeConsistency` | `EfOrderServiceTests.CreateAsync_ShouldRejectDelivery_WhenAddressMissing` + analogiczne | `OrderWorkflowIntegrationTests.ShouldCreateDeliveryOrder_WhenAddressProvided` | ✅ DONE |
+| BR-ORD-003 Kwota liczona po stronie serwera | `OrderBusinessRules.CalculateTotalAmount` + `EfOrderService` | `EfOrderServiceTests.CreateAsync_RecalculatesTotalAmount_WhenItemTotalPriceIsManipulated` | `OrderWorkflowIntegrationTests.ShouldCreateDeliveryOrder_WhenAddressProvided` | ✅ DONE |
+| BR-ORD-004 Workflow statusów | `OrderBusinessRules.EnsureValidStatusTransition` | `EfOrderServiceTests.UpdateStatusAsync_ShouldRejectInvalidTransition_WhenSkippingWorkflowSteps` | `OrderWorkflowIntegrationTests.ShouldRejectStatusUpdate_WhenTransitionIsInvalid` | ✅ DONE |
+| BR-ORD-005 Cena i dostępność pozycji menu po stronie serwera | `EfOrderService.CreateAsync` (mapowanie z `MenuItems`) | `EfOrderServiceTests.CreateAsync_ShouldUseMenuPrice_WhenClientSendsLowerUnitPrice` + `CreateAsync_ShouldRejectOrder_WhenMenuItemBelongsToAnotherRestaurant` + `CreateAsync_ShouldRejectOrder_WhenMenuItemIsUnavailable` | `OrderWorkflowIntegrationTests.ShouldRejectOrder_WhenMenuItemIsFromAnotherRestaurant` + `ShouldRejectOrder_WhenMenuItemIsUnavailable` | ✅ DONE |

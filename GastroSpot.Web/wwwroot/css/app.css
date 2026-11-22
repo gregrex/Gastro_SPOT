@@ -1467,3 +1467,25 @@ body {
         grid-column: 2;
     }
 }
+/* Public legal pages and site footer */
+.gs-site-footer { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; padding:1.25rem clamp(1rem,4vw,3rem); color:var(--gs-text-muted,#8f99a8); font-size:.82rem; }
+.gs-site-footer nav { display:flex; flex-wrap:wrap; gap:1rem; }
+.gs-site-footer a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+.gs-legal-page { max-width: 860px; margin: 2rem auto; padding: clamp(1.25rem,4vw,3rem); }
+.gs-legal-page h1 { margin:.35rem 0 .5rem; }
+.gs-legal-page h2 { margin:2rem 0 .6rem; font-size:1.2rem; }
+.gs-legal-page p { max-width: 75ch; line-height:1.7; }
+.gs-legal-meta { color:var(--gs-text-muted,#8f99a8); font-size:.9rem; }
+
+/* Bootstrap utilities support the CRUD forms; surface colors follow the app theme. */
+.card, .table { --bs-card-bg: var(--gs-color-surface); --bs-card-color: var(--gs-color-on-surface); --bs-table-bg: transparent; --bs-table-color: var(--gs-color-on-surface); }
+.text-muted { color: var(--gs-color-on-surface-variant) !important; }
+.form-label { color: var(--gs-color-on-surface); }
+.rz-button.rz-light { color: var(--gs-color-on-surface); background-color: var(--gs-color-surface-variant); }
+.gs-mobile-navigation { display: none; }
+@media (max-width: 768px) {
+    .gs-mobile-navigation { display: block; padding: 1rem; border-bottom: 1px solid var(--gs-color-outline-variant); }
+    .gs-mobile-navigation summary { cursor: pointer; font-weight: 700; }
+    .gs-mobile-navigation nav { margin-top: 1rem; }
+    .gs-main { margin-left: 0; transition: none; min-width: 0; }
+}

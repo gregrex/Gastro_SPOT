@@ -18,7 +18,7 @@
 dotnet build GastroSpot.sln -c Release
 dotnet test tests\GastroSpot.Tests.Unit\ -c Release --no-restore
 dotnet test tests\GastroSpot.Tests.E2E\ -c Release --no-build --filter TestCategory=Smoke
-powershell -ExecutionPolicy Bypass -File .\scripts\test_all.ps1
+powershell -ExecutionPolicy Bypass -File .\tools\verify.ps1
 ```
 
 ---
@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test_all.ps1
 ## Artefakty
 
 - `artifacts\` — logi i artefakty testów E2E
-- `scripts\test_all.ps1` — oficjalny lokalny runner QA
+- `tools\verify.ps1` — oficjalny lokalny runner QA
 
 ---
 

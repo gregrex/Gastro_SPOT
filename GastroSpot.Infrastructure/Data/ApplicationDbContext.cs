@@ -12,6 +12,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<PrivacyRequest> PrivacyRequests => Set<PrivacyRequest>();
+    public DbSet<PrivacyRequestEvent> PrivacyRequestEvents => Set<PrivacyRequestEvent>();
+    public DbSet<DocumentAcceptanceRecord> DocumentAcceptanceRecords => Set<DocumentAcceptanceRecord>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -76,6 +79,33 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.Property(i => i.TotalPrice).HasPrecision(10, 2);
             e.Property(i => i.Notes).HasMaxLength(500);
             e.HasOne(i => i.MenuItem).WithMany().HasForeignKey(i => i.MenuItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PrivacyRequest>(e =>
+        {
+            e.HasKey(r => r.Id);
+            e.Property(r => r.UserId).HasMaxLength(450);
+            e.Property(r => r.RequesterEmail).IsRequired().HasMaxLength(320);
+            e.Property(r => r.Details).HasMaxLength(4000);
+            e.HasIndex(r => new { r.UserId, r.SubmittedAtUtc });
+            e.HasMany(r => r.Events).WithOne(h => h.PrivacyRequest).HasForeignKey(h => h.PrivacyRequestId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PrivacyRequestEvent>(e =>
+        {
+            e.HasKey(h => h.Id);
+            e.Property(h => h.Description).IsRequired().HasMaxLength(1000);
+        });
+
+        builder.Entity<DocumentAcceptanceRecord>(e =>
+        {
+            e.HasKey(a => a.Id);
+            e.Property(a => a.UserId).IsRequired().HasMaxLength(450);
+            e.Property(a => a.Version).IsRequired().HasMaxLength(100);
+            e.Property(a => a.IpAddress).HasMaxLength(64);
+            e.Property(a => a.Source).IsRequired().HasMaxLength(50);
+            e.HasIndex(a => new { a.UserId, a.DocumentType, a.Version });
+            e.HasOne<ApplicationUser>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         SeedData(builder);

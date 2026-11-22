@@ -32,6 +32,14 @@ services:
       - ConnectionStrings__DefaultConnection=Host=db;Database=${POSTGRES_DB:-gastrospot};Username=${POSTGRES_USER:-gastrospot};Password=${POSTGRES_PASSWORD:-gastrospot_secret}
       - Seed__AdminEmail=${SEED_ADMIN_EMAIL:-admin@gastrospot.local}
       - Seed__AdminPassword=${SEED_ADMIN_PASSWORD:-Admin@1234}
+      - Mail__Enabled=${MAIL_ENABLED:-false}
+      - Mail__Host=${MAIL_HOST:-ssl0.ovh.net}
+      - Mail__Port=${MAIL_PORT:-465}
+      - Mail__UseSsl=${MAIL_USE_SSL:-true}
+      - Mail__Username=${MAIL_USERNAME:-biuro@gbcom.pl}
+      - Mail__Password=${MAIL_PASSWORD:-}
+      - Mail__FromAddress=${MAIL_FROM_ADDRESS:-biuro@gbcom.pl}
+      - Mail__FromName=${MAIL_FROM_NAME:-GASTRO-SPOT}
     depends_on:
       db:
         condition: service_healthy

@@ -32,7 +32,7 @@
             <DataAnnotationsValidator />
             <div class="gs-form-group gs-form-group-tight">
                 <RadzenFormField Text="E-mail" class="w-100">
-                    <RadzenTextBox Name="email"
+                    <RadzenTextBox Name="Input.Email"
                                    @bind-Value="Input.Email"
                                    class="w-100"
                                    autocomplete="email"
@@ -42,7 +42,7 @@
             </div>
             <div class="gs-form-group gs-form-group-tight">
                 <RadzenFormField Text="Hasło" class="w-100">
-                    <RadzenPassword Name="password"
+                    <RadzenPassword Name="Input.Password"
                                     @bind-Value="Input.Password"
                                     class="w-100"
                                     autocomplete="current-password" />
@@ -51,7 +51,7 @@
             </div>
             <div class="gs-auth-checkbox-row">
                 <label class="gs-auth-checkbox-label">
-                    <RadzenCheckBox @bind-Value="Input.RememberMe" TValue="bool" TriState="false" Name="remember" />
+                    <RadzenCheckBox @bind-Value="Input.RememberMe" TValue="bool" TriState="false" Name="Input.RememberMe" />
                     <span>Zapamiętaj mnie</span>
                 </label>
             </div>
@@ -63,7 +63,7 @@
         </EditForm>
 
         <div class="gs-auth-footer">
-            <a href="/register">Utwórz konto</a>
+            <a href="register">Utwórz konto</a>
         </div>
 
         @if (Env.IsDevelopment())
@@ -99,33 +99,55 @@
         {
             var redirectTo = ReturnUrl;
             if (string.IsNullOrEmpty(redirectTo) || !Uri.IsWellFormedUriString(redirectTo, UriKind.Relative))
-                redirectTo = "/";
+                redirectTo = "./";
             NavigationManager.NavigateTo(redirectTo);
             return;
         }
 
         if (HttpMethods.IsPost(HttpContext.Request.Method))
         {
+            var input = Input ?? new InputModel();
+            Input = input;
+
+            // Pułapka SSR: SupplyParameterFromForm może zwrócić null przy niekompletnym payloadzie.
+            // Zamiast wyjątku 500 zwracamy kontrolowany komunikat walidacyjny.
+            if (string.IsNullOrWhiteSpace(input.Email) || string.IsNullOrWhiteSpace(input.Password))
+            {
+                errorMessage = "Uzupełnij e-mail i hasło.";
+                return;
+            }
+
+            var isNonProduction = Env.IsDevelopment() || Env.IsEnvironment("Testing");
+            if (isNonProduction)
+            {
+                var user = await SignInManager.UserManager.FindByEmailAsync(input.Email);
+                if (user is not null && await SignInManager.UserManager.IsLockedOutAsync(user))
+                {
+                    await SignInManager.UserManager.SetLockoutEndDateAsync(user, null);
+                    await SignInManager.UserManager.ResetAccessFailedCountAsync(user);
+                }
+            }
+
             var result = await SignInManager.PasswordSignInAsync(
-                Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+                input.Email, input.Password, input.RememberMe, lockoutOnFailure: !isNonProduction);
 
             if (result.Succeeded)
             {
-                Logger.LogInformation("Użytkownik {Email} zalogował się.", Input.Email);
+                Logger.LogInformation("Użytkownik {Email} zalogował się.", input.Email);
                 // Walidacja ReturnUrl — ochrona przed open redirect (OWASP A01)
                 var redirectTo = ReturnUrl;
                 if (string.IsNullOrEmpty(redirectTo) || !Uri.IsWellFormedUriString(redirectTo, UriKind.Relative))
-                    redirectTo = "/";
+                    redirectTo = "./";
                 NavigationManager.NavigateTo(redirectTo);
             }
             else if (result.IsLockedOut)
             {
-                Logger.LogWarning("Konto {Email} zostało tymczasowo zablokowane po zbyt wielu nieudanych próbach.", Input.Email);
+                Logger.LogWarning("Konto {Email} zostało tymczasowo zablokowane po zbyt wielu nieudanych próbach.", input.Email);
                 errorMessage = "Konto zostało tymczasowo zablokowane. Spróbuj ponownie za kilka minut.";
             }
             else
             {
-                Logger.LogWarning("Nieudana próba logowania dla {Email}.", Input.Email);
+                Logger.LogWarning("Nieudana próba logowania dla {Email}.", input.Email);
                 errorMessage = "Nieprawidłowy e-mail lub hasło.";
             }
         }

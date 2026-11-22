@@ -1,0 +1,156 @@
+@page "/centrum-prywatnosci"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using GastroSpot.Shared.Models
+@using GastroSpot.Shared.Services
+@inject IPrivacyRightsService PrivacyRightsService
+@inject NotificationService NotificationService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Centrum prywatności - GASTRO-SPOT</PageTitle>
+
+<section class="gs-settings-page">
+    <div class="gs-page-hero gs-settings-hero">
+        <div class="gs-settings-hero-copy">
+            <span class="gs-page-eyebrow">Twoje prawa</span>
+            <h1>Centrum prywatności</h1>
+            <p>Złóż żądanie dotyczące swoich danych i sprawdź jego status oraz termin obsługi.</p>
+        </div>
+    </div>
+
+    @if (_loading)
+    {
+        <p aria-live="polite">Ładowanie żądań...</p>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-xl-5">
+                <section class="gs-card gs-settings-card">
+                    <h2>Nowe żądanie</h2>
+                    <p>Termin realizacji jest wyliczany na maksymalnie 30 dni od rejestracji. Możemy poprosić o dodatkową weryfikację tożsamości.</p>
+                    <label for="privacy-request-type" class="form-label">Rodzaj żądania</label>
+                    <select id="privacy-request-type" class="form-select" @bind="_selectedType">
+                        @foreach (var type in Enum.GetValues<PrivacyRequestType>())
+                        {
+                            <option value="@type">@GetTypeLabel(type)</option>
+                        }
+                    </select>
+                    <label for="privacy-request-details" class="form-label mt-3">Szczegóły (opcjonalnie)</label>
+                    <textarea id="privacy-request-details" class="form-control" rows="4" maxlength="4000" @bind="_details"></textarea>
+                    <div class="gs-settings-card-actions">
+                        <button type="button" class="btn btn-primary" @onclick="SubmitAsync" disabled="@_submitting">Zarejestruj żądanie</button>
+                    </div>
+                    <p class="small text-muted mt-3">W tej wersji nie są aktywne reklamy, analityka ani marketing opcjonalny; ich ustawienia nie uruchamiają żadnych zewnętrznych skryptów.</p>
+                </section>
+            </div>
+            <div class="col-xl-7">
+                <section class="gs-card gs-settings-card">
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <div>
+                            <h2>Moje żądania</h2>
+                            <p>Historia jest widoczna tylko dla właściciela konta.</p>
+                        </div>
+                        <a class="btn btn-outline-secondary" href="settings">Ustawienia konta</a>
+                    </div>
+                    @if (_requests.Count == 0)
+                    {
+                        <p class="mt-4">Nie zarejestrowano jeszcze żadnego żądania.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive mt-4">
+                            <table class="table align-middle">
+                                <caption class="visually-hidden">Żądania dotyczące danych osobowych</caption>
+                                <thead><tr><th>Rodzaj</th><th>Status</th><th>Złożono</th><th>Termin</th><th></th></tr></thead>
+                                <tbody>
+                                @foreach (var request in _requests)
+                                {
+                                    <tr>
+                                        <td>@GetTypeLabel(request.Type)</td>
+                                        <td>@GetStatusLabel(request.Status)</td>
+                                        <td>@request.SubmittedAtUtc.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                        <td>@request.DueAtUtc.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @if (request.Status is PrivacyRequestStatus.Submitted or PrivacyRequestStatus.IdentityVerificationRequired or PrivacyRequestStatus.InProgress)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => CancelAsync(request.Id)">Anuluj</button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </section>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private bool _loading = true;
+    private bool _submitting;
+    private PrivacyRequestType _selectedType = PrivacyRequestType.Access;
+    private string? _details;
+    private IReadOnlyList<PrivacyRequest> _requests = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { _requests = await PrivacyRightsService.GetCurrentUserRequestsAsync(); }
+        finally { _loading = false; StateHasChanged(); }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_submitting) return;
+        _submitting = true;
+        try
+        {
+            await PrivacyRightsService.SubmitAsync(_selectedType, _details);
+            _details = null;
+            _requests = await PrivacyRightsService.GetCurrentUserRequestsAsync();
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Żądanie zarejestrowane", Detail = "Możesz śledzić jego status na tej stronie.", Duration = 4000 });
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Nie udało się zarejestrować żądania", Detail = ex.Message, Duration = 5000 });
+        }
+        finally { _submitting = false; }
+    }
+
+    private async Task CancelAsync(Guid id)
+    {
+        await PrivacyRightsService.CancelAsync(id);
+        _requests = await PrivacyRightsService.GetCurrentUserRequestsAsync();
+    }
+
+    private static string GetTypeLabel(PrivacyRequestType type) => type switch
+    {
+        PrivacyRequestType.Access => "Dostęp do danych",
+        PrivacyRequestType.Rectification => "Sprostowanie danych",
+        PrivacyRequestType.Erasure => "Usunięcie danych",
+        PrivacyRequestType.Restriction => "Ograniczenie przetwarzania",
+        PrivacyRequestType.Portability => "Przeniesienie danych",
+        PrivacyRequestType.Objection => "Sprzeciw",
+        PrivacyRequestType.ConsentWithdrawal => "Wycofanie zgody",
+        PrivacyRequestType.MarketingPreferences => "Ustawienia marketingowe",
+        PrivacyRequestType.AdvertisingPreferences => "Ustawienia reklam",
+        PrivacyRequestType.CmpPreferences => "Ustawienia CMP",
+        _ => type.ToString()
+    };
+
+    private static string GetStatusLabel(PrivacyRequestStatus status) => status switch
+    {
+        PrivacyRequestStatus.Submitted => "Złożone",
+        PrivacyRequestStatus.IdentityVerificationRequired => "Wymaga weryfikacji",
+        PrivacyRequestStatus.InProgress => "W trakcie",
+        PrivacyRequestStatus.Completed => "Zakończone",
+        PrivacyRequestStatus.PartiallyCompleted => "Częściowo zakończone",
+        PrivacyRequestStatus.Rejected => "Odrzucone",
+        PrivacyRequestStatus.Cancelled => "Anulowane",
+        _ => status.ToString()
+    };
+}

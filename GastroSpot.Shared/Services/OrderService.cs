@@ -5,6 +5,7 @@ namespace GastroSpot.Shared.Services;
 public interface IOrderService
 {
     Task<List<Order>> GetAllAsync();
+    Task<PagedResult<Order>> GetPageAsync(int pageNumber, int pageSize, int? restaurantId = null, OrderStatus? status = null, string? searchTerm = null);
     Task<List<Order>> GetByRestaurantIdAsync(int restaurantId);
     Task<Order?> GetByIdAsync(int id);
     Task<Order> CreateAsync(Order order);
@@ -114,6 +115,27 @@ public class MockOrderService : IOrderService
     public Task<List<Order>> GetAllAsync()
     {
         return Task.FromResult(_orders.OrderByDescending(o => o.OrderDate).ToList());
+    }
+
+    public Task<PagedResult<Order>> GetPageAsync(int pageNumber, int pageSize, int? restaurantId = null, OrderStatus? status = null, string? searchTerm = null)
+    {
+        (pageNumber, pageSize) = PagedResult<Order>.Normalize(pageNumber, pageSize);
+        var query = _orders.AsEnumerable();
+        if (restaurantId.HasValue)
+            query = query.Where(o => o.RestaurantId == restaurantId.Value);
+        if (status.HasValue)
+            query = query.Where(o => o.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+            query = query.Where(o => o.Id.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                o.CustomerName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                (o.CustomerPhone?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (o.CustomerEmail?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (o.DeliveryAddress?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
+
+        var ordered = query.OrderByDescending(o => o.OrderDate).ToList();
+        return Task.FromResult(new PagedResult<Order>(
+            ordered.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList(),
+            ordered.Count, pageNumber, pageSize));
     }
 
     public Task<List<Order>> GetByRestaurantIdAsync(int restaurantId)

@@ -47,6 +47,7 @@ public class ServiceSecurityTests : IDisposable
         {
             RestaurantId = 1,
             CustomerName = "Attack Test",
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
@@ -66,6 +67,7 @@ public class ServiceSecurityTests : IDisposable
         {
             RestaurantId = 1,
             CustomerName = "Negative Test",
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 2, Quantity = 3, UnitPrice = 28m, TotalPrice = 84m }
@@ -286,6 +288,7 @@ public class ServiceSecurityTests : IDisposable
         {
             RestaurantId = 1,
             CustomerName = "Staff Order",
+            Type = OrderType.TakeAway,
             Items =
             [
                 new OrderItem { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
@@ -323,6 +326,7 @@ public class ServiceSecurityTests : IDisposable
         {
             RestaurantId = 1,
             CustomerName = xssPayload,
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
@@ -347,6 +351,7 @@ public class ServiceSecurityTests : IDisposable
         {
             RestaurantId = 1,
             CustomerName = maxName,
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
@@ -366,6 +371,7 @@ public class ServiceSecurityTests : IDisposable
             RestaurantId = 1,
             CustomerName = "Terminal State Test",
             Status = OrderStatus.Completed,
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }
@@ -387,6 +393,7 @@ public class ServiceSecurityTests : IDisposable
             RestaurantId = 1,
             CustomerName = "Cancelled State Test",
             Status = OrderStatus.Cancelled,
+            Type = OrderType.TakeAway,
             Items = new List<OrderItem>
             {
                 new() { MenuItemId = 1, Quantity = 1, UnitPrice = 32m, TotalPrice = 32m }

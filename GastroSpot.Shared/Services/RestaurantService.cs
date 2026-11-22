@@ -5,6 +5,7 @@ namespace GastroSpot.Shared.Services;
 public interface IRestaurantService
 {
     Task<List<Restaurant>> GetAllAsync();
+    Task<PagedResult<Restaurant>> GetPageAsync(int pageNumber, int pageSize, string? searchTerm = null);
     Task<Restaurant?> GetByIdAsync(int id);
     Task<Restaurant> CreateAsync(Restaurant restaurant);
     Task<Restaurant> UpdateAsync(Restaurant restaurant);
@@ -77,6 +78,23 @@ public class MockRestaurantService : IRestaurantService
     public Task<List<Restaurant>> GetAllAsync()
     {
         return Task.FromResult(_restaurants.OrderBy(r => r.Name).ToList());
+    }
+
+    public Task<PagedResult<Restaurant>> GetPageAsync(int pageNumber, int pageSize, string? searchTerm = null)
+    {
+        (pageNumber, pageSize) = PagedResult<Restaurant>.Normalize(pageNumber, pageSize);
+        var query = _restaurants.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(r => r.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                r.City.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                (r.Description?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        var ordered = query.OrderBy(r => r.Name).ToList();
+        return Task.FromResult(new PagedResult<Restaurant>(
+            ordered.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList(),
+            ordered.Count, pageNumber, pageSize));
     }
 
     public Task<Restaurant?> GetByIdAsync(int id)

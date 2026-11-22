@@ -1,4 +1,5 @@
 @page "/restaurants/{Id:int}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
@@ -20,24 +21,24 @@ else if (_restaurant is null)
 {
     <div class="text-center py-5">
         <p class="text-muted">Nie znaleziono restauracji.</p>
-        <RadzenButton Text="Wróć do restauracji" Click="@(() => NavigationManager.NavigateTo("/restaurants"))" />
+        <RadzenButton Text="Wróć do restauracji" Click="@(() => NavigationManager.NavigateTo("restaurants"))" />
     </div>
 }
 else
 {
     <div class="gs-page-header d-flex justify-content-between align-items-start mb-4">
         <div>
-            <a href="/restaurants" class="text-decoration-none">← Wróć do restauracji</a>
+            <a href="restaurants" class="text-decoration-none">← Wróć do restauracji</a>
             <h1 class="mb-1 mt-2">@_restaurant.Name</h1>
             <span class="gs-status-badge badge bg-@GetStatusColor(_restaurant.Status)">@GetStatusLabel(_restaurant.Status)</span>
         </div>
         <div class="d-flex gap-2">
             <RadzenButton Text="Menu" Icon="menu_book" ButtonStyle="ButtonStyle.Success"
-                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{Id}/menu"))" />
+                          Click="@(() => NavigationManager.NavigateTo($"restaurants/{Id}/menu"))" />
             <AuthorizeView Roles="Admin,Manager">
                 <Authorized>
                     <RadzenButton Text="Edytuj" Icon="edit" ButtonStyle="ButtonStyle.Primary"
-                                  Click="@(() => NavigationManager.NavigateTo($"/restaurants/{Id}/edit"))" />
+                                  Click="@(() => NavigationManager.NavigateTo($"restaurants/{Id}/edit"))" />
                     <RadzenButton Text="Usuń" Icon="delete" ButtonStyle="ButtonStyle.Danger"
                                   Variant="Variant.Outlined" Click="@DeleteAsync" />
                 </Authorized>
@@ -77,12 +78,12 @@ else
             <div class="card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h5 mb-0">Menu</h2>
-                    <a href="/restaurants/@Id/menu" class="btn btn-sm btn-outline-primary">Pełne menu</a>
+                    <a href="restaurants/@Id/menu" class="btn btn-sm btn-outline-primary">Pełne menu</a>
                 </div>
                 <p class="text-muted small">Zarządzaj pozycjami menu tej restauracji.</p>
                 <RadzenButton Text="Dodaj pozycję menu" Icon="add" ButtonStyle="ButtonStyle.Success"
                               Size="ButtonSize.Small"
-                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{Id}/menu/new"))" />
+                              Click="@(() => NavigationManager.NavigateTo($"restaurants/{Id}/menu/new"))" />
             </div>
         </div>
     </div>
@@ -132,7 +133,7 @@ else
                     Detail = $"Restauracja '{_restaurant.Name}' została usunięta.",
                     Duration = 3000
                 });
-                NavigationManager.NavigateTo("/restaurants");
+                NavigationManager.NavigateTo("restaurants");
             }
             catch (Exception ex)
             {

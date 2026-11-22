@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GastroSpot.Tests.E2E.Tests;
 
 [TestFixture]
-[Parallelizable(ParallelScope.Self)]
+[NonParallelizable]
 public class OrderTests : GastroSpotTestBase
 {
     [SetUp]

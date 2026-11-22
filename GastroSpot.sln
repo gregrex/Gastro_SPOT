@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GastroSpot.Tests.E2E", "tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GastroSpot.Infrastructure", "GastroSpot.Infrastructure\GastroSpot.Infrastructure.csproj", "{196CC017-DD89-4F33-B2A5-ED73633E93E1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GastroSpot.Tests.Integration", "tests\GastroSpot.Tests.Integration\GastroSpot.Tests.Integration.csproj", "{C8D673ED-C68B-4481-B095-7C358D0D32A9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{196CC017-DD89-4F33-B2A5-ED73633E93E1}.Release|x64.Build.0 = Release|Any CPU
 		{196CC017-DD89-4F33-B2A5-ED73633E93E1}.Release|x86.ActiveCfg = Release|Any CPU
 		{196CC017-DD89-4F33-B2A5-ED73633E93E1}.Release|x86.Build.0 = Release|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Debug|x64.Build.0 = Debug|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Debug|x86.Build.0 = Debug|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Release|x64.ActiveCfg = Release|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Release|x64.Build.0 = Release|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Release|x86.ActiveCfg = Release|Any CPU
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -125,5 +139,6 @@ Global
 		{B574EDE3-1345-4CDD-9A6C-DDEFB09E517F} = {29DD190E-69BD-AE26-DF68-50E9D6F9635F}
 		{EB29B133-5ADD-440C-B6B4-2B16B61CF280} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{B791687C-B7D4-4D0F-BB63-23C16E80BEF1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{C8D673ED-C68B-4481-B095-7C358D0D32A9} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

@@ -55,7 +55,7 @@ else
                 </div>
                 <RadzenButton Text="Zarządzaj menu" Icon="settings" ButtonStyle="ButtonStyle.Light"
                               Size="ButtonSize.Small"
-                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{restaurantId}/menu"))" />
+                              Click="@(() => NavigationManager.NavigateTo($"restaurants/{restaurantId}/menu"))" />
             </div>
             <div class="card-body p-0">
                 <RadzenDataGrid Data="@group.ToList()" TItem="MenuItem"
@@ -91,7 +91,7 @@ else
                                 <AuthorizeView Roles="Admin,Manager">
                                     <Authorized>
                                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                                      Click="@(() => NavigationManager.NavigateTo($"/restaurants/{restaurantId}/menu/{m.Id}/edit"))"
+                                                      Click="@(() => NavigationManager.NavigateTo($"restaurants/{restaurantId}/menu/{m.Id}/edit"))"
                                                       title="Edytuj" />
                                     </Authorized>
                                 </AuthorizeView>

@@ -8,7 +8,7 @@ namespace GastroSpot.Tests.E2E.Tests;
 /// Negatywne ścieżki — walidacja formularzy, błędy i autoryzacja.
 /// </summary>
 [TestFixture]
-[Parallelizable(ParallelScope.Self)]
+[NonParallelizable]
 public class ValidationTests : GastroSpotTestBase
 {
     [SetUp]
@@ -100,7 +100,8 @@ public class ValidationTests : GastroSpotTestBase
     {
         await LogoutAsync();
 
-        var protectedRoutes = new[] { "/", "/restaurants", "/orders", "/reports", "/settings", "/menu" };
+        // Landing/dashboard root is intentionally public; operational modules remain protected.
+        var protectedRoutes = new[] { "/restaurants", "/orders", "/reports", "/settings", "/menu" };
         foreach (var route in protectedRoutes)
         {
             await Page.GotoAsync($"{BaseUrl}{route}");

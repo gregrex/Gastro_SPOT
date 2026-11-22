@@ -8,11 +8,50 @@ namespace GastroSpot.Tests.E2E.Tests;
 /// Testy pełnego przepływu biznesowego — od nawigacji do zmiany statusu zamówienia.
 /// </summary>
 [TestFixture]
-[Parallelizable(ParallelScope.Self)]
+[NonParallelizable]
 public class BusinessFlowTests : GastroSpotTestBase
 {
     [SetUp]
     public async Task SetUp() => await LoginAsAdminAsync();
+
+    [TestCase("Na miejscu")]
+    [TestCase("Na wynos")]
+    [TestCase("Dostawa")]
+    public async Task BusinessFlow_CreateOrderAndAdvanceStatus_ShouldPersistAfterReload(string orderType)
+    {
+        var customer = $"Odbiór E2E {Guid.NewGuid():N}";
+        await NavigateToAsync("/orders/new");
+        await Page.Locator("#restaurant").ClickAsync();
+        await Page.Locator(".rz-dropdown-item").Filter(new() { HasText = "La Bella Italia" }).ClickAsync();
+        await Page.GetByPlaceholder("Jan Kowalski").FillAsync(customer);
+        await Page.Locator("#table-number input").FillAsync("7");
+        if (orderType != "Na miejscu")
+        {
+            await Page.Locator("#order-type").ClickAsync();
+            await Page.Locator(".rz-dropdown-item").Filter(new() { HasText = orderType }).ClickAsync();
+            await Expect(Page.Locator("#table-number")).ToHaveCountAsync(0);
+        }
+        if (orderType == "Dostawa")
+            await Page.Locator("#delivery-address").FillAsync("Testowa 7, Warszawa");
+        await Page.Locator(".rz-dropdown").Filter(new() { HasText = "Wybierz pozycję" }).ClickAsync();
+        await Page.Locator(".rz-dropdown-item").Filter(new() { HasText = "Margherita Pizza" }).ClickAsync();
+        await Page.Locator("button").Filter(new() { HasText = "Dodaj" }).ClickAsync();
+        await Expect(Page.Locator("table tbody")).ToContainTextAsync("Margherita Pizza");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Utwórz zamówienie" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/orders$"));
+        var row = Page.Locator(".rz-data-grid tbody tr").Filter(new() { HasText = customer });
+        await Expect(row).ToBeVisibleAsync();
+        await row.ClickAsync();
+        await Expect(Page.Locator("h1")).ToContainTextAsync("Zamówienie #");
+        await Expect(Page.Locator("body")).ToContainTextAsync(customer);
+        await Page.Locator("button").Filter(new() { HasText = "Zmień status" }).ClickAsync();
+        await Page.Locator("button").Filter(new() { HasText = "Zapisz" }).ClickAsync();
+        await Expect(Page.Locator(".gs-status-badge")).ToContainTextAsync("Potwierdzone");
+        await Page.ReloadAsync();
+        await Expect(Page.Locator(".gs-status-badge")).ToContainTextAsync("Potwierdzone");
+        await Expect(Page.Locator("body")).ToContainTextAsync(customer);
+        await Expect(Page.Locator("table tbody")).ToContainTextAsync("Margherita Pizza");
+    }
 
     // ── Smoke E2E: pełny przepływ dashboard → zamówienie → szczegóły ─
 
@@ -39,7 +78,7 @@ public class BusinessFlowTests : GastroSpotTestBase
 
         // 5. Powinien otworzyć się widok szczegółów zamówienia
         await Page.WaitForFunctionAsync(
-            "() => window.location.pathname.startsWith('/orders/')",
+            "() => window.location.pathname.includes('/orders/')",
             null,
             new PageWaitForFunctionOptions { Timeout = 30000 });
         Page.Url.Should().Contain("/orders/");
@@ -65,7 +104,7 @@ public class BusinessFlowTests : GastroSpotTestBase
         await firstRow.ClickAsync();
 
         await Page.WaitForFunctionAsync(
-            "() => window.location.pathname.startsWith('/restaurants/')",
+            "() => window.location.pathname.includes('/restaurants/')",
             null,
             new PageWaitForFunctionOptions { Timeout = 30000 });
 
@@ -148,3 +187,4 @@ public class BusinessFlowTests : GastroSpotTestBase
             new LocatorAssertionsToBeVisibleOptions { Timeout = 30000 });
     }
 }
+

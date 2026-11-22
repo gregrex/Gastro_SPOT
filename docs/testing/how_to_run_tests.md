@@ -16,7 +16,7 @@
 
 ```powershell
 cd C:\projekty\GASTRO_SPOT
-.\scripts\test_all.ps1
+.\tools\verify.ps1
 ```
 
 The script:

@@ -1,0 +1,110 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gastrospot_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gastrospot}
+      POSTGRES_USER: ${POSTGRES_USER:-gastrospot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - gastrospot_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gastrospot} -d ${POSTGRES_DB:-gastrospot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gastrospot_network
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gastrospot_web
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - PathBase=/app
+      - ConnectionStrings__DefaultConnection=Host=db;Database=${POSTGRES_DB:-gastrospot};Username=${POSTGRES_USER:-gastrospot};Password=${POSTGRES_PASSWORD}
+      - Seed__AdminEmail=${SEED_ADMIN_EMAIL:-admin@gastrospot.local}
+      - Seed__AdminPassword=${SEED_ADMIN_PASSWORD}
+      - Mail__Enabled=${MAIL_ENABLED:-false}
+      - Mail__Host=${MAIL_HOST:-ssl0.ovh.net}
+      - Mail__Port=${MAIL_PORT:-465}
+      - Mail__UseSsl=${MAIL_USE_SSL:-true}
+      - Mail__Username=${MAIL_USERNAME:-biuro@gbcom.pl}
+      - Mail__Password=${MAIL_PASSWORD:-}
+      - Mail__FromAddress=${MAIL_FROM_ADDRESS:-biuro@gbcom.pl}
+      - Mail__FromName=${MAIL_FROM_NAME:-GASTRO-SPOT}
+      # Wymagane do produkcyjnej bramki zgodności; wartości pochodzą wyłącznie z .env.
+      - LegalCompliance__CustomerSupportEmail=${LEGAL_CUSTOMER_SUPPORT_EMAIL:-}
+      - LegalCompliance__ComplaintEmail=${LEGAL_COMPLAINT_EMAIL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - gastrospot_network
+      - caddy_proxy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  landing:
+    image: nginx:alpine
+    container_name: gastrospot_landing
+    volumes:
+      - ./docs/landing.html:/usr/share/nginx/html/index.html:ro
+      - ./docs/robots.txt:/usr/share/nginx/html/robots.txt:ro
+      - ./docs/sitemap.xml:/usr/share/nginx/html/sitemap.xml:ro
+    networks:
+      - gastrospot_network
+      - caddy_proxy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  gastrospot_network:
+    name: gastrospot_network
+    driver: bridge
+
+  caddy_proxy:
+    external: true
+    name: caddy_proxy
+
+volumes:
+  gastrospot_db_data:
+    name: gastrospot_db_data

@@ -1,4 +1,5 @@
 @page "/orders"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
@@ -18,7 +19,7 @@
         <p class="text-muted mb-0">Śledź i zarządzaj zamówieniami klientów</p>
     </div>
     <RadzenButton Text="Nowe zamówienie" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                  Click="@(() => NavigationManager.NavigateTo("/orders/new"))" />
+                  Click="@(() => NavigationManager.NavigateTo("orders/new"))" />
 </div>
 
 <div class="card p-3 mb-3">
@@ -30,7 +31,7 @@
     @foreach (var status in _statusFilters)
     {
         <button class="btn btn-sm gs-filter-btn @(_activeFilter == status ? "btn-primary" : "btn-outline-secondary")"
-                @onclick="@(() => FilterByStatus(status))">
+                @onclick="@(async () => await FilterByStatus(status))">
             @GetStatusLabel(status)
         </button>
     }
@@ -55,7 +56,8 @@ else if (_filtered.Count == 0)
 }
 else
 {
-    <RadzenDataGrid Data="@_filtered" TItem="Order" AllowPaging="true" PageSize="10"
+    <RadzenDataGrid @ref="_grid" Data="@_filtered" Count="@_totalCount" LoadData="@LoadDataAsync"
+                    TItem="Order" AllowPaging="true" PageSize="10"
                     AllowSorting="true" RowClick="@OnRowClick">
         <Columns>
             <RadzenDataGridColumn TItem="Order" Property="Id" Title="#" Width="60px" />
@@ -73,7 +75,7 @@ else
             <RadzenDataGridColumn TItem="Order" Title="Akcje" Sortable="false">
                 <Template Context="o">
                     <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                  Click="@(() => NavigationManager.NavigateTo($"/orders/{o.Id}"))"
+                                  Click="@(() => NavigationManager.NavigateTo($"orders/{o.Id}"))"
                                   class="me-1" title="Podgląd" />
                     <AuthorizeView Roles="Admin,Manager">
                         <Authorized>
@@ -93,8 +95,10 @@ else
     private string? _error;
     private List<Order> _orders = new();
     private List<Order> _filtered = new();
+    private int _totalCount;
     private string _activeFilter = "All";
     private string _searchTerm = string.Empty;
+    private RadzenDataGrid<Order>? _grid;
     private readonly string[] _statusFilters = { "All", "Pending", "Confirmed", "Preparing", "Ready", "Delivered", "Completed", "Cancelled" };
 
     protected override async Task OnInitializedAsync()
@@ -109,8 +113,9 @@ else
         try
         {
             _error = null;
-            _orders = await OrderService.GetAllAsync();
-            ApplyFilter();
+            var result = await GetPageAsync(1, 10);
+            _filtered = result.Items.ToList();
+            _totalCount = result.TotalCount;
         }
         catch (Exception ex)
         {
@@ -123,36 +128,52 @@ else
         }
     }
 
-    private void FilterByStatus(string status)
+    private async Task FilterByStatus(string status)
     {
         _activeFilter = status;
-        ApplyFilter();
+        var result = await GetPageAsync(1, 10);
+        _filtered = result.Items.ToList();
+        _totalCount = result.TotalCount;
+        await InvokeAsync(StateHasChanged);
     }
 
-    private void ApplyFilter()
+    private async Task ApplyFilter()
     {
-        var query = _orders.AsEnumerable();
+        var result = await GetPageAsync(1, 10);
+        _filtered = result.Items.ToList();
+        _totalCount = result.TotalCount;
+        await InvokeAsync(StateHasChanged);
+    }
 
-        if (_activeFilter != "All" && Enum.TryParse<OrderStatus>(_activeFilter, out var s))
-            query = query.Where(o => o.Status == s);
+    private async Task<PagedResult<Order>> GetPageAsync(int pageNumber, int pageSize)
+    {
+        var status = _activeFilter == "All" || !Enum.TryParse<OrderStatus>(_activeFilter, out var parsed)
+            ? (OrderStatus?)null
+            : parsed;
+        return await OrderService.GetPageAsync(pageNumber, pageSize, status: status, searchTerm: _searchTerm);
+    }
 
-        if (!string.IsNullOrWhiteSpace(_searchTerm))
+    private async Task LoadDataAsync(LoadDataArgs args)
+    {
+        try
         {
-            var term = _searchTerm.Trim().ToLower();
-            query = query.Where(o =>
-                (o.CustomerName?.ToLower().Contains(term) ?? false) ||
-                (o.CustomerPhone?.ToLower().Contains(term) ?? false) ||
-                (o.DeliveryAddress?.ToLower().Contains(term) ?? false) ||
-                o.Id.ToString().Contains(term));
+            var pageSize = args.Top.GetValueOrDefault(10);
+            var pageNumber = args.Skip.GetValueOrDefault() / pageSize + 1;
+            var result = await GetPageAsync(pageNumber, pageSize);
+            _filtered = result.Items.ToList();
+            _totalCount = result.TotalCount;
         }
-
-        _filtered = query.ToList();
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd stronicowanego ładowania zamówień");
+            _error = "Nie udało się pobrać zamówień. Odśwież stronę lub spróbuj ponownie.";
+        }
     }
 
     private void OnRowClick(DataGridRowMouseEventArgs<Order> args)
     {
         if (args.Data is null) return;
-        NavigationManager.NavigateTo($"/orders/{args.Data.Id}");
+        NavigationManager.NavigateTo($"orders/{args.Data.Id}");
     }
 
     private async Task DeleteAsync(Order order)

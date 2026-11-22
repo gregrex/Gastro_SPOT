@@ -1,0 +1,38 @@
+@page "/privacy"
+@page "/polityka-prywatnosci"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using Microsoft.Extensions.Options
+@using GastroSpot.Shared.Models
+@inject IOptions<LegalComplianceSettings> LegalOptions
+
+<PageTitle>Polityka prywatności — GASTRO-SPOT</PageTitle>
+
+<article class="gs-legal-page">
+    <span class="gs-page-eyebrow">Informacje prawne</span>
+    <h1>Polityka prywatności</h1>
+    <p class="gs-legal-meta">Wersja: @Legal.PrivacyPolicyVersion · dokument wymaga zatwierdzenia przed publikacją produkcyjną.</p>
+
+    <h2>1. Administrator danych</h2>
+    <p>Administratorem danych jest @Legal.CompanyName, @Legal.RegisteredAddress, KRS @Legal.Krs, NIP @Legal.Nip, REGON @Legal.Regon.</p>
+    <p>Kontakt w sprawach prywatności: <a href="mailto:@Legal.PrivacyContactEmail">@Legal.PrivacyContactEmail</a>.</p>
+
+    <h2>2. Jakie dane przetwarzamy</h2>
+    <p>W zależności od korzystania z systemu mogą to być dane konta (adres e-mail, nazwa użytkownika, rola), dane wprowadzane do modułów restauracji, menu i zamówień, a także dane techniczne niezbędne do bezpieczeństwa sesji i diagnostyki.</p>
+    <p>Nie wdrożono w projekcie reklam behawioralnych, płatności, profilowania marketingowego ani zewnętrznych trackerów. Nie należy dodawać takich integracji bez aktualizacji tego dokumentu i mechanizmu zgody.</p>
+
+    <h2>3. Cele i podstawy</h2>
+    <p>Dane służą do założenia i obsługi konta, realizacji funkcji systemu, kontroli uprawnień, zapewnienia bezpieczeństwa oraz obsługi zgłoszeń. Podstawą jest wykonanie umowy lub działania przed jej zawarciem, obowiązek prawny albo prawnie uzasadniony interes administratora — zależnie od celu.</p>
+
+    <h2>4. Odbiorcy i przechowywanie</h2>
+    <p>Dostęp do danych otrzymują wyłącznie osoby upoważnione oraz dostawcy infrastruktury działający na podstawie umów i instrukcji administratora. Okres przechowywania ustalamy według celu, obowiązków prawnych i potrzeb obrony roszczeń; po jego upływie dane są usuwane albo anonimizowane.</p>
+
+    <h2>5. Prawa osoby</h2>
+    <p>Osobie przysługuje prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz sprzeciwu — w zakresie wynikającym z RODO. Można także złożyć skargę do Prezesa UODO. Wniosek należy wysłać na adres kontaktowy administratora.</p>
+
+    <h2>6. Aktualizacje</h2>
+    <p>O istotnych zmianach poinformujemy w systemie. Przed udostępnieniem produkcyjnym należy potwierdzić zakres dostawców, lokalizację danych, retencję i właściwy adres kontaktowy w aktualnym odpisie KRS.</p>
+</article>
+
+@code {
+    private LegalComplianceSettings Legal => LegalOptions.Value;
+}

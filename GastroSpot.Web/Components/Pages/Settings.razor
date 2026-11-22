@@ -5,10 +5,19 @@
 @using GastroSpot.Shared.Services
 @using Radzen.Blazor
 @using GastroSpot.Shared.Components.Base
+@using GastroSpot.Infrastructure.Data
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Components.Authorization
 @inject NotificationService NotificationService
 @inject IJSRuntime JS
 @inject ILoggerFactory LoggerFactory
 @inject IUserPreferencesService UserPreferencesService
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject DialogService DialogService
+@inject NavigationManager NavigationManager
+@inject IUserDataExportService UserDataExportService
+@inject IPrivacyRightsService PrivacyRightsService
 
 <PageTitle>Ustawienia - GASTRO-SPOT</PageTitle>
 
@@ -80,7 +89,7 @@
                             <RadzenIcon Icon="notifications_active" />
                         </div>
                         <div>
-                            <h2>Powiadomienia</h2>
+                            <h2>Ustawienia powiadomień</h2>
                             <p>Określ, które zdarzenia mają wymagać Twojej uwagi.</p>
                         </div>
                     </div>
@@ -122,7 +131,7 @@
                             <RadzenIcon Icon="palette" />
                         </div>
                         <div>
-                            <h2>Wygląd i wygoda pracy</h2>
+                            <h2>Wyświetlanie i wygoda pracy</h2>
                             <p>Dopasuj motyw, gęstość informacji i domyślny tryb zamówień.</p>
                         </div>
                     </div>
@@ -187,6 +196,24 @@
                         <RadzenButton Text="Resetuj ustawienia" Icon="restore" ButtonStyle="ButtonStyle.Danger"
                                       Variant="Variant.Outlined" Click="@ResetSettings" />
                     </div>
+
+                    <div class="gs-settings-reset-box mt-3 border-danger">
+                        <div>
+                            <h3>Usunięcie konta</h3>
+                            <p>Trwale usuwa Twoje konto logowania i preferencje. Operacja wymaga potwierdzenia i nie można jej cofnąć.</p>
+                        </div>
+                        <RadzenButton Text="Usuń moje konto" Icon="person_remove" ButtonStyle="ButtonStyle.Danger"
+                                      Variant="Variant.Outlined" Click="@DeleteAccountAsync" />
+                    </div>
+
+                    <div class="gs-settings-reset-box mt-3">
+                        <div>
+                            <h3>Pobranie danych osobowych</h3>
+                            <p>Pobierz kopię danych konta i rekordów utworzonych lub zarządzanych przez Ciebie w pliku JSON.</p>
+                        </div>
+                        <RadzenButton Text="Pobierz moje dane" Icon="download" ButtonStyle="ButtonStyle.Light"
+                                      Variant="Variant.Outlined" Click="@ExportPersonalDataAsync" Disabled="@_exporting" />
+                    </div>
                 </section>
             </div>
         </div>
@@ -196,6 +223,7 @@
 @code {
     private ILogger _logger = default!;
     private bool _loading = true;
+    private bool _exporting;
 
     private string _appName = "GASTRO-SPOT";
     private string _currency = "PLN";
@@ -210,7 +238,9 @@
 
     private readonly string[] _currencies = ["PLN", "EUR", "USD", "GBP"];
     private readonly string[] _timezones = ["Europe/Warsaw", "Europe/London", "America/New_York", "UTC"];
-    private readonly string[] _languages = ["pl", "en", "de", "fr"];
+    // Do czasu dostarczenia pełnych, zweryfikowanych zasobów językowych nie
+    // oferujemy pozornego przełącznika, który zmieniałby tylko etykietę.
+    private readonly string[] _languages = ["pl"];
     private readonly string[] _orderTypes = ["DineIn", "TakeAway", "Delivery"];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -295,6 +325,96 @@
             Detail = "Ustawienia zostały przywrócone do domyślnych.",
             Duration = 4000
         });
+    }
+
+    private async Task DeleteAccountAsync()
+    {
+        var confirmed = await DialogService.Confirm(
+            "Czy na pewno usunąć konto? Tej operacji nie można cofnąć.",
+            "Potwierdź usunięcie konta",
+            new ConfirmOptions { OkButtonText = "Usuń konto", CancelButtonText = "Anuluj" });
+        if (confirmed != true)
+            return;
+
+        try
+        {
+            var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = await UserManager.GetUserAsync(state.User);
+            if (user is null)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Nie udało się usunąć konta",
+                    Detail = "Nie znaleziono bieżącego konta.",
+                    Duration = 4000
+                });
+                return;
+            }
+
+            // Najpierw anonimizujemy rejestr żądań praw osoby; historia retencji
+            // może pozostać tylko w zakresie uzasadnionym obowiązkiem prawnym.
+            await PrivacyRightsService.AnonymizeCurrentUserRequestsAsync();
+            var result = await UserManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                _logger.LogWarning("Nie udało się usunąć konta użytkownika {UserId}: {Errors}",
+                    user.Id, string.Join(", ", result.Errors.Select(error => error.Code)));
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Nie udało się usunąć konta",
+                    Detail = "Spróbuj ponownie lub skontaktuj się z administratorem.",
+                    Duration = 5000
+                });
+                return;
+            }
+
+            // Wylogowanie odbywa się przez SSR-ową stronę logout, która może
+            // bezpiecznie zmodyfikować cookie poza aktywnym obwodem Blazora.
+            NavigationManager.NavigateTo("logout", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd usuwania konta użytkownika");
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Nie udało się usunąć konta",
+                Detail = "Wystąpił błąd podczas usuwania konta.",
+                Duration = 5000
+            });
+        }
+    }
+
+    private async Task ExportPersonalDataAsync()
+    {
+        if (_exporting)
+            return;
+
+        _exporting = true;
+        try
+        {
+            var json = await UserDataExportService.ExportCurrentUserAsync();
+            var base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+            await JS.InvokeVoidAsync("downloadFile", $"gastrospot-dane-{DateTime.UtcNow:yyyyMMddHHmmss}.json", "application/json", base64);
+            Notify("Pobrano kopię danych konta.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd eksportu danych użytkownika");
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Nie udało się pobrać danych",
+                Detail = "Spróbuj ponownie później.",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            _exporting = false;
+        }
     }
 
     private UserPreferences BuildPreferences() =>

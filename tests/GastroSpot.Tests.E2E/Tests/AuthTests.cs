@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GastroSpot.Tests.E2E.Tests;
 
 [TestFixture]
-[Parallelizable(ParallelScope.Self)]
+[NonParallelizable]
 public class AuthTests : GastroSpotTestBase
 {
     [Test]
@@ -15,12 +15,12 @@ public class AuthTests : GastroSpotTestBase
         await Page.GotoAsync($"{BaseUrl}/login");
         await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
 
-        await Page.FillAsync("input#email", AdminEmail);
-        await Page.FillAsync("input#password", AdminPassword);
+        await Page.FillAsync("input[autocomplete='email']", AdminEmail);
+        await Page.FillAsync("input[type='password']", AdminPassword);
         await Page.ClickAsync("button[type='submit']");
 
         await Page.WaitForFunctionAsync(
-            "() => window.location.pathname !== '/login'",
+            "() => !window.location.pathname.endsWith('/login')",
             null,
             new PageWaitForFunctionOptions { Timeout = 30000 });
         Page.Url.Should().NotContain("/login");
@@ -33,15 +33,15 @@ public class AuthTests : GastroSpotTestBase
         await Page.GotoAsync($"{BaseUrl}/login");
         await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
 
-        await Page.FillAsync("input#email", "wrong@example.com");
-        await Page.FillAsync("input#password", "wrongpassword");
+        await Page.FillAsync("input[autocomplete='email']", "wrong@example.com");
+        await Page.FillAsync("input[type='password']", "wrongpassword");
         await Page.ClickAsync("button[type='submit']");
 
         // Page should stay on login and show error
         await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
         Page.Url.Should().Contain("/login");
 
-        var errorText = Page.Locator(".gs-alert-error");
+        var errorText = Page.Locator(".gs-auth-alert-error");
         await Expect(errorText).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 5000 });
     }
 
@@ -94,8 +94,8 @@ public class AuthTests : GastroSpotTestBase
         await Page.GotoAsync($"{BaseUrl}/login");
         await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
 
-        await Expect(Page.Locator("input#email")).ToBeVisibleAsync();
-        await Expect(Page.Locator("input#password")).ToBeVisibleAsync();
+        await Expect(Page.Locator("input[autocomplete='email']")).ToBeVisibleAsync();
+        await Expect(Page.Locator("input[type='password']")).ToBeVisibleAsync();
         await Expect(Page.Locator("button[type='submit']")).ToBeVisibleAsync();
     }
 
@@ -129,6 +129,7 @@ public class AuthTests : GastroSpotTestBase
 
         await Expect(Page.Locator("input[autocomplete='email']")).ToBeVisibleAsync();
         await Expect(Page.Locator("input[autocomplete='new-password']")).ToBeVisibleAsync();
+        await Expect(Page.Locator("input[type='checkbox']")).ToHaveCountAsync(2);
         await Expect(Page.Locator("button[type='submit']")).ToBeVisibleAsync();
     }
 }

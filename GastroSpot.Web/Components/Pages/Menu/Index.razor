@@ -1,4 +1,5 @@
 @page "/restaurants/{RestaurantId:int}/menu"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using GastroSpot.Shared.Models
 @using GastroSpot.Shared.Services
@@ -15,14 +16,14 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <a href="/restaurants/@RestaurantId" class="text-decoration-none">← Wróć do restauracji</a>
+        <a href="restaurants/@RestaurantId" class="text-decoration-none">← Wróć do restauracji</a>
         <h1 class="mb-1 mt-2">Menu @(_restaurant is not null ? $"— {_restaurant.Name}" : string.Empty)</h1>
         <p class="text-muted mb-0">Zarządzaj pozycjami menu tej restauracji</p>
     </div>
     <AuthorizeView Roles="Admin,Manager">
         <Authorized>
             <RadzenButton Text="Dodaj pozycję" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/new"))" />
+                          Click="@(() => NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu/new"))" />
         </Authorized>
     </AuthorizeView>
 </div>
@@ -51,7 +52,7 @@ else if (_items.Count == 0)
                           Message="Ta restauracja nie ma jeszcze żadnej pozycji menu."
                           ActionText="Dodaj pierwszą pozycję"
                           ActionIcon="add"
-                          OnAction="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/new"))" />
+                          OnAction="@(() => NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu/new"))" />
         </Authorized>
         <NotAuthorized>
             <GSEmptyState Icon="menu_book"
@@ -63,7 +64,8 @@ else if (_items.Count == 0)
 }
 else
 {
-    <RadzenDataGrid Data="@_items" TItem="MenuItem" AllowPaging="true" PageSize="15"
+    <RadzenDataGrid @ref="_grid" Data="@_items" Count="@_totalCount" LoadData="@LoadDataAsync"
+                    TItem="MenuItem" AllowPaging="true" PageSize="15"
                     AllowSorting="true" class="rz-grid-table">
         <Columns>
             <RadzenDataGridColumn TItem="MenuItem" Property="Name" Title="Nazwa" />
@@ -96,7 +98,7 @@ else
                     <AuthorizeView Roles="Admin,Manager">
                         <Authorized>
                             <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                          Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu/{m.Id}/edit"))"
+                                          Click="@(() => NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu/{m.Id}/edit"))"
                                           class="me-1" title="Edytuj" />
                             <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
                                           Click="@(async () => await DeleteAsync(m))" title="Usuń" />
@@ -115,8 +117,10 @@ else
     private bool _loading = true;
     private string? _error;
     private List<MenuItem> _items = new();
+    private int _totalCount;
     private Restaurant? _restaurant;
     private string _searchTerm = string.Empty;
+    private RadzenDataGrid<MenuItem>? _grid;
 
     protected override async Task OnInitializedAsync()
     {
@@ -135,7 +139,9 @@ else
         try
         {
             _error = null;
-            _items = await MenuItemService.GetByRestaurantIdAsync(RestaurantId);
+            var result = await MenuItemService.GetPageAsync(1, 15, RestaurantId, _searchTerm);
+            _items = result.Items.ToList();
+            _totalCount = result.TotalCount;
         }
         catch (Exception ex)
         {
@@ -152,10 +158,10 @@ else
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(_searchTerm))
-                await LoadAsync();
-            else
-                _items = await MenuItemService.SearchAsync(RestaurantId, _searchTerm);
+            var result = await MenuItemService.GetPageAsync(1, 15, RestaurantId, _searchTerm);
+            _items = result.Items.ToList();
+            _totalCount = result.TotalCount;
+            await InvokeAsync(StateHasChanged);
         }
         catch (Exception ex)
         {
@@ -167,6 +173,23 @@ else
                 Detail = "Nie udało się wyszukać pozycji menu.",
                 Duration = 4000
             });
+        }
+    }
+
+    private async Task LoadDataAsync(LoadDataArgs args)
+    {
+        try
+        {
+            var pageSize = args.Top.GetValueOrDefault(15);
+            var pageNumber = args.Skip.GetValueOrDefault() / pageSize + 1;
+            var result = await MenuItemService.GetPageAsync(pageNumber, pageSize, RestaurantId, _searchTerm);
+            _items = result.Items.ToList();
+            _totalCount = result.TotalCount;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd stronicowanego ładowania menu restauracji #{Id}", RestaurantId);
+            _error = "Nie udało się pobrać pozycji menu. Odśwież stronę lub spróbuj ponownie.";
         }
     }
 

@@ -15,7 +15,7 @@
 
 <div class="mb-4">
     <h1>@(_isNew ? "Nowa pozycja menu" : "Edytuj pozycję menu")</h1>
-    <a href="/restaurants/@RestaurantId/menu" class="text-decoration-none">← Wróć do menu</a>
+    <a href="restaurants/@RestaurantId/menu" class="text-decoration-none">← Wróć do menu</a>
 </div>
 
 @if (_loading)
@@ -84,7 +84,7 @@ else
                               ButtonType="ButtonType.Submit" Disabled="@_saving" />
                 <RadzenButton Text="Anuluj" Icon="cancel" ButtonStyle="ButtonStyle.Light"
                               Variant="Variant.Outlined"
-                              Click="@(() => NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu"))" />
+                              Click="@(() => NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu"))" />
             </div>
         </EditForm>
     </div>
@@ -112,7 +112,7 @@ else
                 if (item is not null)
                     _model = item;
                 else
-                    NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+                    NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu");
             }
             else
             {
@@ -122,7 +122,7 @@ else
         catch (Exception ex)
         {
             _logger.LogError(ex, "Błąd podczas ładowania pozycji menu #{Id}", Id);
-            NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+            NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu");
         }
         finally
         {
@@ -148,7 +148,7 @@ else
                 Detail = $"'{_model.Name}' zostało zapisane.",
                 Duration = 3000
             });
-            NavigationManager.NavigateTo($"/restaurants/{RestaurantId}/menu");
+            NavigationManager.NavigateTo($"restaurants/{RestaurantId}/menu");
         }
         catch
         {

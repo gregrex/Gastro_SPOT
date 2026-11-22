@@ -4,6 +4,8 @@
 @using GastroSpot.Infrastructure.Data
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.Extensions.Configuration
+@using Microsoft.Extensions.Options
+@using GastroSpot.Shared.Models
 @using Radzen
 @using Radzen.Blazor
 @inject UserManager<ApplicationUser> UserManager
@@ -12,6 +14,8 @@
 @inject NavigationManager NavigationManager
 @inject IConfiguration Config
 @inject IWebHostEnvironment Env
+@inject IOptions<LegalComplianceSettings> LegalOptions
+@inject ApplicationDbContext Db
 
 <PageTitle>Rejestracja – GASTRO-SPOT</PageTitle>
 
@@ -28,7 +32,7 @@
                 Skontaktuj się z administratorem systemu.
             </p>
             <div class="gs-auth-footer">
-                <a href="/login">Powrót do logowania</a>
+                <a href="login">Powrót do logowania</a>
             </div>
         </div>
     </div>
@@ -75,6 +79,20 @@
                 </RadzenFormField>
                 <ValidationMessage For="@(() => Input.ConfirmPassword)" class="gs-validation-message" />
             </div>
+            <div class="gs-form-group gs-form-group-tight">
+                <label class="gs-checkbox-label">
+                    <InputCheckbox @bind-Value="Input.AcceptTerms" />
+                    Akceptuję <a href="regulamin" target="_blank" rel="noopener">Regulamin</a>
+                    w wersji @LegalOptions.Value.TermsVersion.
+                </label>
+                <ValidationMessage For="@(() => Input.AcceptTerms)" class="gs-validation-message" />
+                <label class="gs-checkbox-label">
+                    <InputCheckbox @bind-Value="Input.AcceptPrivacy" />
+                    Zapoznałem(-am) się z <a href="polityka-prywatnosci" target="_blank" rel="noopener">Polityką prywatności</a>
+                    w wersji @LegalOptions.Value.PrivacyPolicyVersion.
+                </label>
+                <ValidationMessage For="@(() => Input.AcceptPrivacy)" class="gs-validation-message" />
+            </div>
             <RadzenButton Text="Utwórz konto"
                           Icon="person_add"
                           ButtonStyle="ButtonStyle.Primary"
@@ -83,7 +101,7 @@
         </EditForm>
 
         <div class="gs-auth-footer">
-            <a href="/login">Masz już konto? Zaloguj się</a>
+            <a href="login">Masz już konto? Zaloguj się</a>
         </div>
     </div>
 </div>
@@ -121,9 +139,28 @@
 
             if (result.Succeeded)
             {
+                var acceptedAt = DateTime.UtcNow;
+                Db.DocumentAcceptanceRecords.AddRange(
+                    new DocumentAcceptanceRecord
+                    {
+                        UserId = user.Id,
+                        DocumentType = LegalDocumentType.Terms,
+                        Version = LegalOptions.Value.TermsVersion,
+                        AcceptedAtUtc = acceptedAt,
+                        IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                    },
+                    new DocumentAcceptanceRecord
+                    {
+                        UserId = user.Id,
+                        DocumentType = LegalDocumentType.Privacy,
+                        Version = LegalOptions.Value.PrivacyPolicyVersion,
+                        AcceptedAtUtc = acceptedAt,
+                        IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                    });
+                await Db.SaveChangesAsync();
                 Logger.LogInformation("Zarejestrowano nowego użytkownika: {Email}", Input.Email);
                 await SignInManager.SignInAsync(user, isPersistent: false);
-                NavigationManager.NavigateTo("/");
+                NavigationManager.NavigateTo("./");
             }
             else
             {
@@ -145,5 +182,11 @@
         [Required(ErrorMessage = "Potwierdzenie hasła jest wymagane")]
         [Compare(nameof(Password), ErrorMessage = "Hasła nie są zgodne")]
         public string ConfirmPassword { get; set; } = "";
+
+        [Range(typeof(bool), "true", "true", ErrorMessage = "Akceptacja regulaminu jest wymagana")]
+        public bool AcceptTerms { get; set; }
+
+        [Range(typeof(bool), "true", "true", ErrorMessage = "Zapoznanie się z polityką prywatności jest wymagane")]
+        public bool AcceptPrivacy { get; set; }
     }
 }

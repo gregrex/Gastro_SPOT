@@ -1,8 +1,8 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-# Uruchom jako non-root dla ograniczenia uprawnień (OWASP Docker Best Practices)
-RUN adduser --disabled-password --gecos '' appuser
-# Instalacja curl do healthcheck Docker (aspnet:10 image nie zawiera curl domyślnie)
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+# Uruchom jako non-root dla ograniczenia uprawnień (OWASP Docker Best Practices).
+# Obraz aspnet:10.0 jest minimalny i nie zawiera adduser ani curl.
+RUN apt-get update && apt-get install -y --no-install-recommends adduser curl \
+    && adduser --disabled-password --gecos '' appuser \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 EXPOSE 8080

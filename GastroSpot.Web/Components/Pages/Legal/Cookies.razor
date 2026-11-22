@@ -1,0 +1,31 @@
+@page "/cookies"
+@page "/polityka-cookies"
+@page "/ustawienia-prywatnosci"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using Microsoft.Extensions.Options
+@using GastroSpot.Shared.Models
+@inject IOptions<LegalComplianceSettings> LegalOptions
+
+<PageTitle>Cookies — GASTRO-SPOT</PageTitle>
+
+<article class="gs-legal-page">
+    <span class="gs-page-eyebrow">Informacje prawne</span>
+    <h1>Pliki cookies i pamięć przeglądarki</h1>
+    <p class="gs-legal-meta">Wersja: @Legal.CookiesPolicyVersion · dokument wymaga zatwierdzenia przed publikacją produkcyjną.</p>
+
+    <h2>1. Niezbędne mechanizmy</h2>
+    <p>Aplikacja korzysta z plików cookie sesji uwierzytelnienia oraz mechanizmów niezbędnych do działania Blazor Server i ochrony żądań. Są one wymagane do zalogowania, utrzymania sesji i bezpiecznego działania panelu.</p>
+
+    <h2>2. Preferencje interfejsu</h2>
+    <p>Preferencje wyglądu i ustawień użytkownika mogą być zapisywane w pamięci przeglądarki lub na koncie, aby interfejs zachował wybrane ustawienia przy kolejnej wizycie.</p>
+
+    <h2>3. Brak niekoniecznych trackerów</h2>
+    <p>W obecnej wersji nie ładujemy Google AdSense, AdMob, analityki reklamowej ani innych niekoniecznych skryptów śledzących. Jeżeli zakres ten się zmieni, strona zostanie zaktualizowana, a wymagane zgody zostaną zebrane przed aktywacją takich technologii.</p>
+
+    <h2>4. Zarządzanie</h2>
+    <p>Cookie można usunąć w ustawieniach przeglądarki. Usunięcie cookie sesyjnych może spowodować wylogowanie lub ograniczyć działanie panelu.</p>
+</article>
+
+@code {
+    private LegalComplianceSettings Legal => LegalOptions.Value;
+}

@@ -1,0 +1,41 @@
+name: gastro-spot-docker-dev
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspace/project
+    user: "0:0"
+    environment:
+      HOME: /home/developer
+      NUGET_PACKAGES: /home/developer/.nuget/packages
+      DOTNET_CLI_HOME: /home/developer
+    volumes:
+      - ..:/workspace/project
+      - gastro-spot_nuget:/home/developer/.nuget/packages
+      - gastro-spot_node_modules:/workspace/project/node_modules
+      - gastro-spot_cache:/home/developer/.cache
+      - gastro-spot_home:/home/developer/.local
+    stdin_open: true
+    tty: true
+    init: true
+    command: ["bash", "-lc", "sudo chown -R developer:developer /workspace/project; exec bash"]
+    networks: [gastro-spot_dev]
+networks:
+  gastro-spot_dev:
+    name: gastro-spot-docker-dev
+    ipam:
+      config:
+        - subnet: 10.240.20.0/24
+volumes:
+  gastro-spot_nuget:
+  gastro-spot_node_modules:
+  gastro-spot_cache:
+  gastro-spot_home:
+
+
+
+
+
+
+

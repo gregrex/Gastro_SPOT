@@ -1,13 +1,18 @@
 using System.Reflection;
+using System.Globalization;
 using GastroSpot.Infrastructure.Extensions;
 using GastroSpot.Web.Components;
 using GastroSpot.Web.Components.Account;
 using GastroSpot.Web.Services;
+using GastroSpot.Web.Security;
 using GastroSpot.Shared.Services;
+using GastroSpot.Shared.Models;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.AspNetCore.Localization;
 using Radzen;
 using Serilog;
 using Serilog.Events;
@@ -29,9 +34,23 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
-// Ensure static web assets (dev manifest) are loaded regardless of ASPNETCORE_ENVIRONMENT vs DOTNET_ENVIRONMENT mismatch.
-// Safe: UseStaticWebAssets is a no-op when the development manifest doesn't exist (i.e. in published deployments).
-builder.WebHost.UseStaticWebAssets();
+// The public app is mounted behind Caddy. The web container receives HTTP,
+// while Caddy terminates TLS and forwards the original scheme/host. The
+// container is bound only to the private host port and is reachable publicly
+// through that trusted reverse proxy, so forwarded headers are accepted here
+// before URL generation and HTTPS redirection run.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor |
+                               ForwardedHeaders.XForwardedProto |
+                               ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
+var isNonProduction = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing");
+var loginPermitLimit = isNonProduction ? 200 : 10;
+var registerPermitLimit = isNonProduction ? 50 : 5;
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -42,6 +61,8 @@ builder.Services.AddRazorComponents()
         // (especially important during automated testing with many sequential browser sessions)
         options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromSeconds(10);
     });
+
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
 // Add Radzen services
 builder.Services.AddRadzenComponents();
@@ -57,14 +78,14 @@ builder.Services.AddRateLimiter(options =>
 {
     options.AddFixedWindowLimiter("login", limiterOptions =>
     {
-        limiterOptions.PermitLimit = 10;
+        limiterOptions.PermitLimit = loginPermitLimit;
         limiterOptions.Window = TimeSpan.FromMinutes(1);
         limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         limiterOptions.QueueLimit = 0;
     });
     options.AddFixedWindowLimiter("register", limiterOptions =>
     {
-        limiterOptions.PermitLimit = 5;
+        limiterOptions.PermitLimit = registerPermitLimit;
         limiterOptions.Window = TimeSpan.FromMinutes(5);
         limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         limiterOptions.QueueLimit = 0;
@@ -74,12 +95,29 @@ builder.Services.AddRateLimiter(options =>
 
 // Add Infrastructure (EF Core + Identity + application services)
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.Configure<LegalComplianceSettings>(
+    builder.Configuration.GetSection("LegalCompliance"));
+builder.Services.Configure<DataRetentionPolicy>(
+    builder.Configuration.GetSection("DataRetention"));
 
-// Require authenticated user by default while still honoring [AllowAnonymous] on pages like /login and /register.
-builder.Services.AddAuthorization(options =>
+if (builder.Environment.IsProduction())
 {
-    options.FallbackPolicy = options.DefaultPolicy;
-});
+    ProductionHostPolicy.Validate(builder.Configuration["AllowedHosts"]);
+
+    var legalSettings = builder.Configuration
+        .GetSection("LegalCompliance")
+        .Get<LegalComplianceSettings>() ?? new LegalComplianceSettings();
+    var blockers = legalSettings.GetProductionBlockers();
+    if (blockers.Count > 0)
+    {
+        throw new InvalidOperationException(
+            $"BŁĄD ZGODNOŚCI: brak wymaganych danych LegalCompliance: {string.Join(", ", blockers)}");
+    }
+}
+
+// Authorization is declared explicitly on each routed page. This keeps public
+// legal/landing/404 pages reachable while protecting every operational module.
+builder.Services.AddAuthorization();
 
 // Add Blazor auth cascading state + Identity state revalidation
 builder.Services.AddCascadingAuthenticationState();
@@ -87,6 +125,11 @@ builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuth
 builder.Services.AddScoped<ICurrentUserContext, CurrentUserContext>();
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
+app.UsePathBase("/app");
+// Match endpoints after removing the deployment prefix, including SSR form POSTs.
+app.UseRouting();
 
 // Initialize database (migrations + seed) on startup
 try
@@ -102,10 +145,27 @@ catch (InvalidOperationException ex) when (ex.Message.Contains("BŁĄD BEZPIECZE
 }
 catch (Exception ex)
 {
-    Log.Error(ex, "Database initialization failed. Continuing without database...");
+    if (isNonProduction)
+    {
+        Log.Error(ex, "Database initialization failed. Continuing in non-production environment.");
+    }
+    else
+    {
+        Log.Fatal(ex, "Database initialization failed in non-development environment. Application startup aborted.");
+        await Log.CloseAndFlushAsync();
+        Environment.Exit(1);
+    }
 }
 
 // Configure the HTTP request pipeline.
+var supportedCultures = new[] { new CultureInfo("pl-PL"), new CultureInfo("en-GB"), new CultureInfo("pl"), new CultureInfo("en") };
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("pl-PL"),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
+});
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -134,7 +194,13 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
+// The local E2E harness intentionally serves HTTP on a single ephemeral port.
+// In production TLS is terminated by Caddy and forwarded headers preserve the
+// original HTTPS scheme, so the redirect remains active there.
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHttpsRedirection();
+}
 
 // Ręczna ochrona rate-limit dla Blazor SSR stron /login i /register (POST).
 // Blazor SSR nie obsługuje [EnableRateLimiting] na poziomie komponentów, więc
@@ -156,8 +222,24 @@ app.Use(async (context, next) =>
     {
         var cache = context.RequestServices.GetRequiredService<IMemoryCache>();
         var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        var (limit, windowMinutes) = path == "/register" ? (5, 5) : (10, 1);
-        var key = $"rl_{path}_{ip}";
+        var (limit, windowMinutes) = path == "/register"
+            ? (registerPermitLimit, 5)
+            : (loginPermitLimit, 1);
+        var identityPart = "anonymous";
+        if (path == "/login" && context.Request.HasFormContentType)
+        {
+            // Business/security trap: limiter per sam IP powoduje blokowanie całej sieci NAT.
+            // Używamy stabilnego klucza IP+email dla loginu, żeby ograniczyć fałszywe blokady użytkowników.
+            context.Request.EnableBuffering();
+            var form = await context.Request.ReadFormAsync();
+            context.Request.Body.Position = 0;
+            var email = form["Input.Email"].ToString().Trim().ToLowerInvariant();
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                identityPart = email;
+            }
+        }
+        var key = $"rl_{path}_{ip}_{identityPart}";
         var attempts = cache.GetOrCreate(key, e =>
         {
             e.AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(windowMinutes);
@@ -185,8 +267,9 @@ app.MapStaticAssets().AllowAnonymous();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Health check endpoint for production monitoring
-app.MapHealthChecks("/health", new HealthCheckOptions
+// Health check endpoints for production monitoring. Keep both paths because
+// reverse proxies and external monitors commonly standardize on /api/health.
+var healthCheckOptions = new HealthCheckOptions
 {
     ResponseWriter = async (context, report) =>
     {
@@ -202,6 +285,29 @@ app.MapHealthChecks("/health", new HealthCheckOptions
         });
         await context.Response.WriteAsync(result);
     }
-}).AllowAnonymous();
+};
+app.MapHealthChecks("/health", healthCheckOptions).AllowAnonymous();
+app.MapHealthChecks("/api/health", healthCheckOptions).AllowAnonymous();
+
+// API Endpoints for Mobile Application
+var apiGroup = app.MapGroup("/api").AllowAnonymous();
+
+apiGroup.MapGet("/restaurants", async (IRestaurantService service) => await service.GetAllAsync());
+apiGroup.MapGet("/restaurants/page", async (int pageNumber, int pageSize, string? searchTerm, IRestaurantService service) =>
+    await service.GetPageAsync(pageNumber, pageSize, searchTerm));
+apiGroup.MapGet("/restaurants/{id}", async (int id, IRestaurantService service) => await service.GetByIdAsync(id));
+
+apiGroup.MapGet("/menu", async (IMenuItemService service) => await service.GetAllAsync());
+apiGroup.MapGet("/menu/page", async (int pageNumber, int pageSize, int? restaurantId, string? searchTerm, IMenuItemService service) =>
+    await service.GetPageAsync(pageNumber, pageSize, restaurantId, searchTerm));
+apiGroup.MapGet("/menu/restaurant/{restaurantId}", async (int restaurantId, IMenuItemService service) => await service.GetByRestaurantIdAsync(restaurantId));
+
+apiGroup.MapGet("/orders", async (IOrderService service) => await service.GetAllAsync());
+apiGroup.MapGet("/orders/page", async (int pageNumber, int pageSize, int? restaurantId, OrderStatus? status, string? searchTerm, IOrderService service) =>
+    await service.GetPageAsync(pageNumber, pageSize, restaurantId, status, searchTerm));
+apiGroup.MapGet("/orders/{id}", async (int id, IOrderService service) => await service.GetByIdAsync(id));
+apiGroup.MapPost("/orders", async (GastroSpot.Shared.Models.Order order, IOrderService service) => await service.CreateAsync(order));
+apiGroup.MapPut("/orders/{id}/status", async (int id, GastroSpot.Shared.Models.OrderStatus status, IOrderService service) => await service.UpdateStatusAsync(id, status));
 
 app.Run();
+
