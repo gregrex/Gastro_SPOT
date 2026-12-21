@@ -1,0 +1,16 @@
+ Id  |          CustomerName          | ClientRequestId  
+-----+--------------------------------+------------------
+ 136 | Kontrola Seq1217 — Ćwikła żółć | seq1217-pass-001
+ 137 | Kontrola Seq1217 — Ćwikła żółć | seq1217-pass-002
+(2 rows)
+
+ last_value 
+------------
+        138
+(1 row)
+
+ max 
+-----
+ 138
+(1 row)
+

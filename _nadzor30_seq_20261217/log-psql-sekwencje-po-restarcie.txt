@@ -1,0 +1,12 @@
+           sequencename           | last_value 
+----------------------------------+------------
+ AspNetRoleClaims_Id_seq          |           
+ AspNetUserClaims_Id_seq          |           
+ DocumentAcceptanceRecords_Id_seq |           
+ MenuItems_Id_seq                 |          7
+ OrderItems_Id_seq                |        254
+ Orders_Id_seq                    |        137
+ PrivacyRequestEvents_Id_seq      |           
+ Restaurants_Id_seq               |          3
+(8 rows)
+

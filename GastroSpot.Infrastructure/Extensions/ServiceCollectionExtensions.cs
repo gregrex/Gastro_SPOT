@@ -112,11 +112,13 @@ public static class ServiceCollectionExtensions
         // It must not be replayed by the SQLite development fallback: SQLite
         // rejects the PostgreSQL identity shape (for example AUTOINCREMENT on
         // a bigint column) before the seed account can be created. SQLite has
-        // the complete application schema through the document-acceptance
-        // migration; PostgreSQL continues through the provider sync migration.
+        // the complete application schema through the ClientRequestId migration
+        // (20260824133000, deliberately sequenced before the provider sync so
+        // both providers receive it); PostgreSQL continues through the
+        // provider sync migration.
         if (db.Database.IsSqlite())
         {
-            await db.Database.MigrateAsync("20260824131802_AddDocumentAcceptanceRecords");
+            await db.Database.MigrateAsync("20260824133000_AddClientRequestIdToOrders");
         }
         else
         {
@@ -291,6 +293,25 @@ public static class ServiceCollectionExtensions
         await db.Orders.AddRangeAsync(newOrders);
         await db.OrderItems.AddRangeAsync(newItems);
         await db.SaveChangesAsync();
+
+        // NADZOR30 / Q-NADZOR30-20261217-IDENTITY-SEQ (wariant B): seed demo wstawia
+        // jawne Id, które na PostgreSQL nie przesuwają sekwencji tożsamości; synchronizacja
+        // po zasiańcu zapewnia, że pierwsze zamówienie runtime nie koliduje z seedem (23505).
+        if (db.Database.IsNpgsql())
+        {
+            // Osobne polecenia: Npgsql wysyła każdą komendę jako osobny prepared statement —
+            // wiele komend w jednym teksie jest odrzucane.
+            // pg_get_serial_sequence wymaga cudzysłowu wokół identyfikatora mieszanej wielkości,
+            // inaczej folduje nazwę do małych liter i nie znajduje tabeli (42P01).
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                SELECT setval(pg_get_serial_sequence('"Orders"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "Orders"));
+                """);
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                SELECT setval(pg_get_serial_sequence('"OrderItems"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "OrderItems"));
+                """);
+        }
     }
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)

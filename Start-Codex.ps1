@@ -3,7 +3,10 @@
 param([Parameter(Mandatory=$true)][ValidateSet('AMD','RTX')][string]$Worker,[string]$Resume)
 $ErrorActionPreference='Stop'
 $scriptPath=if($Worker -eq 'AMD'){Join-Path $PSScriptRoot 'startAMDcodex.ps1'}else{Join-Path $PSScriptRoot 'startRTXcodex.ps1'}
-$codexArgs=@()
-if($PSBoundParameters.ContainsKey('Resume')){$codexArgs+=@('-Resume',$Resume)}
-& $scriptPath @codexArgs
+$launchParameters=@{}
+if($PSBoundParameters.ContainsKey('Resume')){
+    if([string]::IsNullOrWhiteSpace($Resume)){throw 'Podaj ID sesji do wznowienia.'}
+    $launchParameters.Resume=$Resume
+}
+& $scriptPath @launchParameters
 if($LASTEXITCODE -and $LASTEXITCODE -ne 0){exit $LASTEXITCODE}

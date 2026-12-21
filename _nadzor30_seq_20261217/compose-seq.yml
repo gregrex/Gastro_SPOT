@@ -1,0 +1,17 @@
+# Izolowany stack kontrolny NADZOR30 / Q-NADZOR30-20261217-IDENTITY-SEQ (2026-12-17).
+# Wyłącznie db+web, własny project name (gastro-seq-1217), wolne porty 127.0.0.1.
+# Użycie: docker compose -p gastro-seq-1217 -f docker-compose.yml -f ten plik up -d --build db web
+# Bez caddy, bez 3D, bez wspólnych środowisk.
+services:
+  db:
+    ports:
+      - "127.0.0.1:55447:5432"
+  web:
+    ports:
+      - "127.0.0.1:55147:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Database=gastrospot;Username=gastrospot;Password=gastrospot_secret
+      - Seed__AdminEmail=admin@gastrospot.local
+      - Seed__AdminPassword=Admin@1234
+      - Mail__Enabled=false

@@ -4,14 +4,16 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace GastroSpot.Web.Services;
 
-public sealed class CurrentUserContext(AuthenticationStateProvider authenticationStateProvider) : ICurrentUserContext
+public sealed class CurrentUserContext(
+    AuthenticationStateProvider authenticationStateProvider,
+    IHttpContextAccessor httpContextAccessor) : ICurrentUserContext
 {
     private readonly AuthenticationStateProvider _authenticationStateProvider = authenticationStateProvider;
+    private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
     public async Task<CurrentUserInfo> GetCurrentUserAsync()
     {
-        var authenticationState = await _authenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authenticationState.User;
+        var user = await ResolvePrincipalAsync();
 
         if (user.Identity?.IsAuthenticated != true)
             return CurrentUserInfo.Anonymous;
@@ -26,5 +28,22 @@ public sealed class CurrentUserContext(AuthenticationStateProvider authenticatio
             .ToArray();
 
         return new CurrentUserInfo(userId, true, roles);
+    }
+
+    private async Task<ClaimsPrincipal> ResolvePrincipalAsync()
+    {
+        try
+        {
+            var authenticationState = await _authenticationStateProvider.GetAuthenticationStateAsync();
+            return authenticationState.User;
+        }
+        catch (InvalidOperationException)
+        {
+            // CYBER-20261217 (punkt 3): poza zakresem komponentu Razor (żądania minimalnego API
+            // /app/api) AuthenticationStateProvider rzuca InvalidOperationException. W tej ścieżce
+            // tożsamość pochodzi z HttpContext.User (cookie/Identity); brak tożsamości oznacza
+            // użytkownika anonimowego, a warstwa serwisów egzekwuje domyślną odmowę.
+            return _httpContextAccessor.HttpContext?.User ?? new ClaimsPrincipal(new ClaimsIdentity());
+        }
     }
 }

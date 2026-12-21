@@ -52,6 +52,39 @@ var isNonProduction = builder.Environment.IsDevelopment() || builder.Environment
 var loginPermitLimit = isNonProduction ? 200 : 10;
 var registerPermitLimit = isNonProduction ? 50 : 5;
 
+// Kestrel — NADZOR30 2026-12-20 (pozostałość punktu 8 CYBER-20261217: brak zaostrzeń warstwy serwera HTTP):
+// włączenie limitu rozmiaru ciała żądania, czasu nagłówków żądania i limitu jednoczesnych połączeń.
+// Wartości domyślne zakładają małą aplikację za reverse proxy (Caddy); konfiguracja przez:
+//   KestrelLimits:MaxRequestBodySizeBytes (domyślnie 1 MiB),
+//   KestrelLimits:HeadersTimeoutSeconds (domyślnie 30),
+//   KestrelLimits:KeepAliveTimeoutSeconds (domyślnie 120),
+//   KestrelLimits:MaxConcurrentConnections (domyślnie 100; 0 wyłącza limit).
+// TestServer (WebApplicationFactory) opcji Kestrel ignoruje — verification wymaga realnego procesu Kestrel.
+// NADZOR30 2026-12-20T20:20 — Strażnik jednoczesnych żądań (bieżący krok GOAL):
+//   KestrelLimits:MaxConcurrentConnections — limit aplikacyjny; powyżej 503 (0 wyłącza strażnika),
+//   KestrelLimits:MaxConcurrentConnectionsHeadroom — rezerwa backstopu transportowego Kestrel (domyślnie 10).
+var kestrelLimitsSection = builder.Configuration.GetSection("KestrelLimits");
+var maxRequestBodySizeBytes = kestrelLimitsSection.GetValue<long?>("MaxRequestBodySizeBytes") ?? 1_048_576;
+var headersTimeoutSeconds = kestrelLimitsSection.GetValue<int?>("HeadersTimeoutSeconds") ?? 30;
+var keepAliveTimeoutSeconds = kestrelLimitsSection.GetValue<int?>("KeepAliveTimeoutSeconds") ?? 120;
+var maxConcurrentConnections = kestrelLimitsSection.GetValue<int?>("MaxConcurrentConnections") ?? 100;
+// NADZOR30 2026-12-20T20:20: rezerwa backstopu transportowego nad limitem aplikacyjnym —
+// Strażnik 503 musi móc odpowiedzieć, zanim warstwa transportowa odetnie połączenie.
+var connectionGuardHeadroom = kestrelLimitsSection.GetValue<int?>("MaxConcurrentConnectionsHeadroom") ?? 10;
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.Limits.MaxRequestBodySize = maxRequestBodySizeBytes;
+    kestrel.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(headersTimeoutSeconds);
+    kestrel.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(keepAliveTimeoutSeconds);
+    if (maxConcurrentConnections > 0)
+    {
+        // Backstop transportowy z rezerwą nad limitem aplikacyjnym Strażnika. Kontrola negatywna
+        // tury 2026-12-20T20:20 wykazała, że sam limit Kestrel nie zwrócił 503 ani nie odął
+        // 101. połączenia przy 100 otwartych holderach — jawną egzekucję 503 pełni Strażnik niżej.
+        kestrel.Limits.MaxConcurrentConnections = maxConcurrentConnections + Math.Max(0, connectionGuardHeadroom);
+    }
+});
+
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
@@ -73,24 +106,57 @@ builder.Services.AddHealthChecks();
 // Memory cache used for path-based rate limiting in Blazor SSR middleware
 builder.Services.AddMemoryCache();
 
-// Rate limiting — ochrona przed brute-force (szczególnie endpoint /login i /register)
+// Rate limiting — polityka "api" dla endpointów /api, realnie stosowana przez
+// RequireRateLimiting na grupie /api (patrz mapowanie apiGroup niżej).
+//
+// NADZOR30 2026-12-19 (luka po punkcie 8 CYBER-20261217): poprzednio zdefiniowano tutaj
+// polityki "login"/"register", których nie stosował żaden endpoint ([EnableRateLimiting]
+// nie istniało w kodzie — martwa konfiguracja). Zastąpiono je polityką "api" obejmującą
+// całą grupę /api. Ochrona brute-force stron SSR /login i /register pozostaje bez zmian
+// w ręcznym middleware niżej (Blazor SSR nie obsługuje metadanych limitu), z zachowaniem
+// dotychczasowych limitów (loginPermitLimit/registerPermitLimit) i polskiego komunikatu.
+//
+// Domyślnie produkcyjnie 60 żądań na minutę na klienta (domyślna partycja = adres IP
+// połączenia); poza produkcją limit jest luźny, aby testy nie wchodziły w ochronę
+// runtime'u. Wartości można przesunąć konfiguracją:
+//   RateLimiting:Api:PermitLimit / RateLimiting:Api:WindowSeconds.
+var apiRateLimitSection = builder.Configuration.GetSection("RateLimiting:Api");
+var apiPermitLimit = apiRateLimitSection.GetValue<int?>("PermitLimit") ?? (isNonProduction ? 100_000 : 60);
+var apiWindowSeconds = apiRateLimitSection.GetValue<int?>("WindowSeconds") ?? (isNonProduction ? 3_600 : 60);
+
+// NADZOR30 2026-12-20T20:20: jawna rejestracja TimeProvider (produkcja: TimeProvider.System).
+// Polityka "api" resolvuje zegar z DI, więc testy mogą zastąpić singleton FakeTimeProvider
+// (ConfigureTestServices) i powtarzalnie sprawdzać okno 429 bez realnych opóźnień.
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("login", limiterOptions =>
-    {
-        limiterOptions.PermitLimit = loginPermitLimit;
-        limiterOptions.Window = TimeSpan.FromMinutes(1);
-        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        limiterOptions.QueueLimit = 0;
-    });
-    options.AddFixedWindowLimiter("register", limiterOptions =>
-    {
-        limiterOptions.PermitLimit = registerPermitLimit;
-        limiterOptions.Window = TimeSpan.FromMinutes(5);
-        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        limiterOptions.QueueLimit = 0;
-    });
+    // NADZOR30 2026-12-20T20:20: TimeProvider z DI w limiterze okna (P2 tury 2026-12-19:
+    // dotąd domyślny TimeProvider.System — odstępstwo od zegara testowego udokumentowane).
+    // Zachowane parametry polityki: partycja = IP klienta, okno stałe, kolejka 0.
+    options.AddPolicy("api", httpContext =>
+        // Wbudowany FixedWindowRateLimiter w .NET 10 nie przyjmuje zewnętrznego TimeProvider
+        // (brak przeciążenia GetFixedWindowLimiter z zegarem — zweryfikowane refleksyjnie na
+        // Microsoft.Extensions 10.0.16), więc polityka używa równoważnego lokalnego limitera
+        // okna stałego z TimeProvider z DI (klasa niżej w tym pliku): partycja = IP klienta,
+        // kolejka 0, leniwe resetowanie okna, semantyka odrzucenia bez zmian (429 + Retry-After).
+        RateLimitPartition.Get<string>(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new TimeProviderFixedWindowRateLimiter(
+                httpContext.RequestServices.GetRequiredService<TimeProvider>(),
+                apiPermitLimit,
+                TimeSpan.FromSeconds(apiWindowSeconds))));
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        var response = context.HttpContext.Response;
+        response.StatusCode = StatusCodes.Status429TooManyRequests;
+        // Pełna długość okna (tak samo jak w ręcznym middleware SSR niżej) — bezpieczne
+        // oszacowanie czasu, po którym klient może ponowić żądanie.
+        response.Headers["Retry-After"] = apiWindowSeconds.ToString();
+        response.ContentType = "text/plain; charset=utf-8";
+        await response.WriteAsync("Zbyt wiele żądań do API. Spróbuj ponownie za chwilę.", cancellationToken);
+    };
 });
 
 // Add Infrastructure (EF Core + Identity + application services)
@@ -122,6 +188,7 @@ builder.Services.AddAuthorization();
 // Add Blazor auth cascading state + Identity state revalidation
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserContext, CurrentUserContext>();
 
 var app = builder.Build();
@@ -173,6 +240,26 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Kestrel — NADZOR30 2026-12-20: deterministyczna semantyka 413 (Request Entity Too Large) dla ciał
+// żądania ponad limit KestrelLimits:MaxRequestBodySizeBytes, gdy klient zadeklaruje Content-Length.
+// Kestrel odcina ciało bez zadeklarowanej długości (chunked) własnym wyjątkiem (status 400) i zamknie
+// połączenie — ochrona przed przeciążeniem działa także dla chunked (odnotowane w raporcie tury).
+if (maxRequestBodySizeBytes > 0)
+{
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.ContentLength > maxRequestBodySizeBytes)
+        {
+            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+            context.Response.ContentType = "text/plain; charset=utf-8";
+            await context.Response.WriteAsync("Żądanie przekracza dozwolony rozmiar.", context.RequestAborted);
+            return;
+        }
+
+        await next();
+    });
+}
+
 // Nagłówki bezpieczeństwa HTTP (ochrona przed clickjacking, MIME sniffing, XSS, leaking referrer)
 app.Use(async (context, next) =>
 {
@@ -193,6 +280,42 @@ app.Use(async (context, next) =>
 
     await next();
 });
+// Kestrel — NADZOR30 2026-12-20T20:20 (bieżący krok GOAL: pomiar jednoczesnych połączeń):
+// Strażnik jednoczesnych żądań na poziomie aplikacji. Powyżej
+// KestrelLimits:MaxConcurrentConnections (domyślnie 100; 0 wyłącza strażnika) kolejne
+// żądanie otrzymuje 503 Service Unavailable z polską treścią i Retry-After.
+// Semantyka: limit liczy jednoczesne żądania w obrocie (w tym długotrwałe połączenia
+// WebSocket obwodów Blazor); bezczynne połączenia keep-alive ogranicza backstop
+// transportowy Kestrel (limit + rezerwa). Uzasadnienie: kontrola negatywna tury
+// wykazała, że sam limit Kestrel nie zwraca 503 przy przekroczeniu (101. połączenie
+// z 100 otwartymi holderami otrzymało 200) — jawna egzekucja wymagana w aplikacji.
+if (maxConcurrentConnections > 0)
+{
+    var activeRequests = 0;
+    app.Use(async (context, next) =>
+    {
+        var current = Interlocked.Increment(ref activeRequests);
+        if (current > maxConcurrentConnections)
+        {
+            Interlocked.Decrement(ref activeRequests);
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            context.Response.Headers["Retry-After"] = "5";
+            context.Response.ContentType = "text/plain; charset=utf-8";
+            await context.Response.WriteAsync("Serwer jest przeciążony. Spróbuj ponownie później.", context.RequestAborted);
+            return;
+        }
+
+        try
+        {
+            await next();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref activeRequests);
+        }
+    });
+}
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 // The local E2E harness intentionally serves HTTP on a single ephemeral port.
 // In production TLS is terminated by Caddy and forwarded headers preserve the
@@ -290,7 +413,13 @@ app.MapHealthChecks("/health", healthCheckOptions).AllowAnonymous();
 app.MapHealthChecks("/api/health", healthCheckOptions).AllowAnonymous();
 
 // API Endpoints for Mobile Application
-var apiGroup = app.MapGroup("/api").AllowAnonymous();
+var apiGroup = app.MapGroup("/api").AllowAnonymous()
+    // NADZOR30 2026-12-19: realne objęcie endpointów /api limitami żądań polityką "api"
+    // (dotąd AddRateLimiter był martwy, a /api nie miało żadnego limitu).
+    .RequireRateLimiting("api")
+    // CYBER-20261217 (punkt 3): odmowy autoryzacji na endpointach /api zwracają semantykę HTTP
+    // (403/404) zamiast nieobsługiwanego wyjątku (500). Reguły pozostają w warstwie serwisów.
+    .AddEndpointFilter<ApiAuthorizationResultFilter>();
 
 apiGroup.MapGet("/restaurants", async (IRestaurantService service) => await service.GetAllAsync());
 apiGroup.MapGet("/restaurants/page", async (int pageNumber, int pageSize, string? searchTerm, IRestaurantService service) =>
@@ -311,3 +440,121 @@ apiGroup.MapPut("/orders/{id}/status", async (int id, GastroSpot.Shared.Models.O
 
 app.Run();
 
+
+/// <summary>
+/// CYBER-20261217 (punkt 3): mapuje odmowy autoryzacji i braku zasobu w minimalnym API (/api)
+/// na semantykę HTTP (403/404). Nie zmienia reguł autoryzacji — są egzekwowane w warstwie
+/// serwisów (ServiceAuthorizationHelper, domyślna odmowa); filtr tylko kształtuje odpowiedź.
+/// </summary>
+internal sealed class ApiAuthorizationResultFilter : IEndpointFilter
+{
+    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        try
+        {
+            return await next(context);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Jawna treść odpowiedzi oznacza rozpoczęcie odpowiedzi (HasStarted), dzięki czemu
+            // StatusCodePagesWithReExecute nie ponownie wykonuje trasy /not-found dla metod innych
+            // niż GET — ponowne wykonanie dla PUT dawałoby 405 zamiast poprawnego 403.
+            return Results.Text("Brak uprawnień do żądanej operacji.", "text/plain; charset=utf-8",
+                System.Text.Encoding.UTF8, StatusCodes.Status403Forbidden);
+        }
+        catch (KeyNotFoundException)
+        {
+            return Results.Text("Nie znaleziono zasobu.", "text/plain; charset=utf-8",
+                System.Text.Encoding.UTF8, StatusCodes.Status404NotFound);
+        }
+    }
+}
+
+/// <summary>
+/// NADZOR30 2026-12-20T20:20 — lokalny limiter okna stałego z TimeProvider z DI (polityka "api").
+/// Wbudowany FixedWindowRateLimiter w .NET 10 nie przyjmuje zewnętrznego zegara (brak
+/// przeciążenia GetFixedWindowLimiter z TimeProvider — zweryfikowane refleksyjnie na 10.0.16),
+/// więc okno implementuje tej plik z równoważną semantyką: leniwe resetowanie okna, bez kolejki,
+/// instancja na partycję (IP klienta). TimeProvider z DI pozwala testom zastąpić zegar
+/// FakeTimeProvider i powtarzalnie weryfikować okno 429 bez realnych opóźnień.
+/// </summary>
+internal sealed class TimeProviderFixedWindowRateLimiter : RateLimiter
+{
+    private readonly object _gate = new();
+    private readonly TimeProvider _timeProvider;
+    private readonly int _permitLimit;
+    private readonly TimeSpan _window;
+    private DateTimeOffset _windowStartUtc;
+    private int _usedPermits;
+    private long _totalSuccessfulLeases;
+    private long _totalFailedLeases;
+
+    public TimeProviderFixedWindowRateLimiter(TimeProvider timeProvider, int permitLimit, TimeSpan window)
+    {
+        _timeProvider = timeProvider;
+        _permitLimit = permitLimit;
+        _window = window;
+        _windowStartUtc = timeProvider.GetUtcNow();
+    }
+
+    // Neutralne dla tego limitera: brak sprzątania idle — okno resetuje się leniwie
+    // przy pierwszym żądaniu po upływie okna.
+    public override TimeSpan? IdleDuration { get; set; }
+
+    protected override RateLimitLease AttemptAcquireCore(int permitCount)
+    {
+        lock (_gate)
+        {
+            var now = _timeProvider.GetUtcNow();
+            if (now - _windowStartUtc >= _window)
+            {
+                _windowStartUtc = now;
+                _usedPermits = 0;
+            }
+
+            if (permitCount <= _permitLimit - _usedPermits)
+            {
+                _usedPermits += permitCount;
+                _totalSuccessfulLeases++;
+                return new FixedWindowLease(acquired: true);
+            }
+
+            _totalFailedLeases++;
+            return new FixedWindowLease(acquired: false);
+        }
+    }
+
+    protected override ValueTask<RateLimitLease> AcquireAsyncCore(int permitCount, CancellationToken cancellationToken)
+        => new(AttemptAcquireCore(permitCount));
+
+    public override RateLimiterStatistics GetStatistics()
+    {
+        lock (_gate)
+        {
+            return new RateLimiterStatistics
+            {
+                CurrentAvailablePermits = Math.Max(0, _permitLimit - _usedPermits),
+                CurrentQueuedCount = 0,
+                TotalFailedLeases = _totalFailedLeases,
+                TotalSuccessfulLeases = _totalSuccessfulLeases,
+            };
+        }
+    }
+
+    private sealed class FixedWindowLease : RateLimitLease
+    {
+        private readonly bool _acquired;
+
+        public FixedWindowLease(bool acquired) => _acquired = acquired;
+
+        public override bool IsAcquired => _acquired;
+
+        public override IEnumerable<string> MetadataNames => Array.Empty<string>();
+
+        public override bool TryGetMetadata(string metadataName, out object? metadata)
+        {
+            metadata = null;
+            return false;
+        }
+    }
+}

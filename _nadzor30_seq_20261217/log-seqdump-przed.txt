@@ -1,0 +1,3 @@
+INFO: tryb=seqdump, zamowienia_w Bazie_po_startie=135
+TABELA | SEKWENCJA | LAST_VALUE | MAX_ID | SPOJNE
+RESULT: ALL-PASS

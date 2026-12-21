@@ -1,0 +1,4 @@
+Przebieg testu dla: D:\Projects\GASTRO_SPOT\tests\GastroSpot.Tests.Integration\bin\Debug\net10.0\GastroSpot.Tests.Integration.dll (.NETCoreApp,Version=v10.0)
+Łączna liczba plików testowych dopasowanych do określonego wzorca: 1.
+
+Powodzenie!    — niepowodzenie:     0, powodzenie:     5, pominięto:     0, łącznie:     5, czas trwania: 1 s - GastroSpot.Tests.Integration.dll (net10.0)

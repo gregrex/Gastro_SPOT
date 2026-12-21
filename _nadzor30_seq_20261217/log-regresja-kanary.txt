@@ -1,0 +1,4 @@
+Przebieg testu dla: D:\Projects\GASTRO_SPOT\tests\GastroSpot.Tests.Unit\bin\Debug\net10.0\GastroSpot.Tests.Unit.dll (.NETCoreApp,Version=v10.0)
+Łączna liczba plików testowych dopasowanych do określonego wzorca: 1.
+
+Powodzenie!    — niepowodzenie:     0, powodzenie:     4, pominięto:     0, łącznie:     4, czas trwania: 1 s - GastroSpot.Tests.Unit.dll (net10.0)

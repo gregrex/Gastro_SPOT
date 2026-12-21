@@ -1,0 +1,752 @@
+{
+  "project": "GASTRO_SPOT",
+  "base_url": "http://localhost:5103/app",
+  "api_url": "http://localhost:5103/app/api",
+  "start_time": "2026-11-25 14:25:14",
+  "end_time": "2026-11-25 14:28:23",
+  "duration_seconds": 188.48,
+  "overall_result": "NIE PRZESZEDL",
+  "passed": false,
+  "summary": {
+    "scenarios_total": 14,
+    "scenarios_passed": 6,
+    "scenarios_failed": 8,
+    "steps_total": 50,
+    "steps_passed": 29,
+    "steps_failed": 21
+  },
+  "test_accounts": {
+    "qa_registered_user": "qa_user_20261125142514@gastrospot.local",
+    "admin": "admin@gastrospot.local",
+    "manager": "manager@gastrospot.local",
+    "staff": "staff@gastrospot.local"
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Health Check & Dostępność usług",
+      "level": "Poziom 1 (Podstawy)",
+      "passed": true,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Health endpoint aplikacji",
+          "test_data": "-",
+          "input_action": "GET http://localhost:5103/app/health",
+          "expected": "HTTP 200, status=Healthy",
+          "actual": "status=Healthy",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 32
+        },
+        {
+          "step_no": 2,
+          "name": "Health endpoint API",
+          "test_data": "-",
+          "input_action": "GET http://localhost:5103/app/api/health",
+          "expected": "HTTP 200, status=Healthy",
+          "actual": "status=Healthy",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 15
+        }
+      ],
+      "duration_ms": 47
+    },
+    {
+      "id": "S02",
+      "title": "Landing Page i strony prawne (anonimowy)",
+      "level": "Poziom 1 (Podstawy)",
+      "passed": true,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Otwarcie Landing Page",
+          "test_data": "Sesja anonimowa",
+          "input_action": "GET http://localhost:5103/app/",
+          "expected": "HTTP 200, widoczny GASTRO-SPOT i link do logowania",
+          "actual": "Tytuł='GASTRO-SPOT - platforma operacyjna dla gastronomii', przycisk logowania=True",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7075
+        },
+        {
+          "step_no": 2,
+          "name": "Strona prawna: Regulamin",
+          "test_data": "regulamin",
+          "input_action": "GET http://localhost:5103/app/regulamin",
+          "expected": "HTTP 200 i wyrenderowana treść",
+          "actual": "Długość treści=1804 zn., URL=http://localhost:5103/app/regulamin",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 63
+        },
+        {
+          "step_no": 3,
+          "name": "Strona prawna: Polityka prywatności",
+          "test_data": "polityka-prywatnosci",
+          "input_action": "GET http://localhost:5103/app/polityka-prywatnosci",
+          "expected": "HTTP 200 i wyrenderowana treść",
+          "actual": "Długość treści=2171 zn., URL=http://localhost:5103/app/polityka-prywatnosci",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 49
+        },
+        {
+          "step_no": 4,
+          "name": "Strona prawna: Polityka cookies",
+          "test_data": "cookies",
+          "input_action": "GET http://localhost:5103/app/cookies",
+          "expected": "HTTP 200 i wyrenderowana treść",
+          "actual": "Długość treści=1264 zn., URL=http://localhost:5103/app/cookies",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 46
+        },
+        {
+          "step_no": 5,
+          "name": "Strona prawna: Kontakt",
+          "test_data": "kontakt",
+          "input_action": "GET http://localhost:5103/app/kontakt",
+          "expected": "HTTP 200 i wyrenderowana treść",
+          "actual": "Długość treści=643 zn., URL=http://localhost:5103/app/kontakt",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 43
+        }
+      ],
+      "duration_ms": 7320
+    },
+    {
+      "id": "S03",
+      "title": "Ochrona tras przed dostępem anonimowym",
+      "level": "Poziom 1 (Podstawy)",
+      "passed": true,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Blokada /restaurants dla anonimowego",
+          "test_data": "/restaurants",
+          "input_action": "GET http://localhost:5103/app/restaurants",
+          "expected": "Przekierowanie do /login",
+          "actual": "Przekierowano do http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Frestaurants",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 259
+        },
+        {
+          "step_no": 2,
+          "name": "Blokada /orders dla anonimowego",
+          "test_data": "/orders",
+          "input_action": "GET http://localhost:5103/app/orders",
+          "expected": "Przekierowanie do /login",
+          "actual": "Przekierowano do http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Forders",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 28
+        },
+        {
+          "step_no": 3,
+          "name": "Blokada /reports dla anonimowego",
+          "test_data": "/reports",
+          "input_action": "GET http://localhost:5103/app/reports",
+          "expected": "Przekierowanie do /login",
+          "actual": "Przekierowano do http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Freports",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 36
+        },
+        {
+          "step_no": 4,
+          "name": "Blokada /settings dla anonimowego",
+          "test_data": "/settings",
+          "input_action": "GET http://localhost:5103/app/settings",
+          "expected": "Przekierowanie do /login",
+          "actual": "Przekierowano do http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Fsettings",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 30
+        },
+        {
+          "step_no": 5,
+          "name": "Blokada /centrum-prywatnosci dla anonimowego",
+          "test_data": "/centrum-prywatnosci",
+          "input_action": "GET http://localhost:5103/app/centrum-prywatnosci",
+          "expected": "Przekierowanie do /login",
+          "actual": "Przekierowano do http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Fcentrum-prywatnosci",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 30
+        }
+      ],
+      "duration_ms": 421
+    },
+    {
+      "id": "S04",
+      "title": "Rejestracja nowego konta i walidacja błędów",
+      "level": "Poziom 2 (Auth & Walidacja)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Walidacja błędnej rejestracji",
+          "test_data": "Niezgodne hasła, brak zgód",
+          "input_action": "Wysłanie formularza /register",
+          "expected": "Pozostanie na /register z błędem walidacji",
+          "actual": "Pozostało na /register, komunikaty walidacji=0",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S04_step1_20261125142514.png",
+          "duration_ms": 695
+        },
+        {
+          "step_no": 2,
+          "name": "Poprawna rejestracja konta QA",
+          "test_data": "qa_user_20261125142514@gastrospot.local / QaTest@1234!",
+          "input_action": "Wypełnienie /register + zgody + Submit",
+          "expected": "Utworzenie konta i przekierowanie na pulpit",
+          "actual": "Zarejestrowano qa_user_20261125142514@gastrospot.local, URL=http://localhost:5103/app/register",
+          "passed": false,
+          "http_status": "200/302",
+          "screenshot": "screenshots/err_S04_step2_20261125142514.png",
+          "duration_ms": 14055
+        }
+      ],
+      "duration_ms": 14937
+    },
+    {
+      "id": "S05",
+      "title": "Logowanie: błędne hasło, wylogowanie i poprawne logowanie Admin",
+      "level": "Poziom 2 (Auth & Walidacja)",
+      "passed": true,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie z błędnym hasłem",
+          "test_data": "admin@gastrospot.local / ZleHaslo999!",
+          "input_action": "POST /login",
+          "expected": "Komunikat błędu, pozostanie na /login",
+          "actual": "Komunikat: Nieprawidłowy e-mail lub hasło.",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 843
+        },
+        {
+          "step_no": 2,
+          "name": "Poprawne logowanie Admin",
+          "test_data": "admin@gastrospot.local",
+          "input_action": "POST /login",
+          "expected": "Zalogowanie i przejście na pulpit",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200/302",
+          "screenshot": "-",
+          "duration_ms": 7230
+        }
+      ],
+      "duration_ms": 8111
+    },
+    {
+      "id": "S06",
+      "title": "RBAC: Nowy użytkownik (bez roli operacyjnej)",
+      "level": "Poziom 3 (RBAC & Wielokontowość)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako nowy użytkownik",
+          "test_data": "qa_user_20261125142514@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Nie zalogowano (brak pulpitu), title='GASTRO-SPOT - platforma operacyjna dla gastronomii', URL=http://localhost:5103/app/",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S06_step1_20261125142514.png",
+          "duration_ms": 13300
+        },
+        {
+          "step_no": 2,
+          "name": "Dostęp do /settings",
+          "test_data": "qa_user_20261125142514@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/settings",
+          "expected": "Dostęp przyznany",
+          "actual": "URL=http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Fsettings",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S06_step2_20261125142514.png",
+          "duration_ms": 6917
+        },
+        {
+          "step_no": 3,
+          "name": "Blokada /restaurants/new",
+          "test_data": "qa_user_20261125142514@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/restaurants/new",
+          "expected": "Odmowa dostępu (/access-denied)",
+          "actual": "URL=http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Frestaurants%2Fnew",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S06_step3_20261125142514.png",
+          "duration_ms": 38
+        },
+        {
+          "step_no": 4,
+          "name": "Blokada /orders/new",
+          "test_data": "qa_user_20261125142514@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/orders/new",
+          "expected": "Odmowa dostępu (/access-denied)",
+          "actual": "URL=http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Forders%2Fnew",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S06_step4_20261125142514.png",
+          "duration_ms": 40
+        },
+        {
+          "step_no": 5,
+          "name": "Blokada /reports",
+          "test_data": "qa_user_20261125142514@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/reports",
+          "expected": "Odmowa dostępu (/access-denied)",
+          "actual": "URL=http://localhost:5103/app/login?ReturnUrl=%2Fapp%2Freports",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S06_step5_20261125142514.png",
+          "duration_ms": 37
+        }
+      ],
+      "duration_ms": 21049
+    },
+    {
+      "id": "S07",
+      "title": "RBAC: Rola Staff (operacyjny)",
+      "level": "Poziom 3 (RBAC & Wielokontowość)",
+      "passed": true,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako Staff",
+          "test_data": "staff@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7320
+        },
+        {
+          "step_no": 2,
+          "name": "Dostęp Staff do /orders/new",
+          "test_data": "staff@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/orders/new",
+          "expected": "Formularz zamówienia dostępny",
+          "actual": "URL=http://localhost:5103/app/orders/new",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 6937
+        },
+        {
+          "step_no": 3,
+          "name": "Blokada /reports dla Staff",
+          "test_data": "staff@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/reports",
+          "expected": "Odmowa dostępu",
+          "actual": "URL=http://localhost:5103/app/access-denied?ReturnUrl=%2Fapp%2Freports",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 47
+        },
+        {
+          "step_no": 4,
+          "name": "Blokada /restaurants/new dla Staff",
+          "test_data": "staff@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/restaurants/new",
+          "expected": "Odmowa dostępu",
+          "actual": "URL=http://localhost:5103/app/access-denied?ReturnUrl=%2Fapp%2Frestaurants%2Fnew",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 33
+        }
+      ],
+      "duration_ms": 14373
+    },
+    {
+      "id": "S08",
+      "title": "RBAC: Rola Manager",
+      "level": "Poziom 3 (RBAC & Wielokontowość)",
+      "passed": true,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako Manager",
+          "test_data": "manager@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7290
+        },
+        {
+          "step_no": 2,
+          "name": "Dostęp Manager do /restaurants/new",
+          "test_data": "manager@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/restaurants/new",
+          "expected": "Strona załadowana poprawnie",
+          "actual": "URL=http://localhost:5103/app/restaurants/new",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 6958
+        },
+        {
+          "step_no": 3,
+          "name": "Dostęp Manager do /orders/new",
+          "test_data": "manager@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/orders/new",
+          "expected": "Strona załadowana poprawnie",
+          "actual": "URL=http://localhost:5103/app/orders/new",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 6919
+        },
+        {
+          "step_no": 4,
+          "name": "Dostęp Manager do /reports",
+          "test_data": "manager@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/reports",
+          "expected": "Strona załadowana poprawnie",
+          "actual": "URL=http://localhost:5103/app/reports",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 6944
+        }
+      ],
+      "duration_ms": 28148
+    },
+    {
+      "id": "S09",
+      "title": "Zarządzanie restauracją (walidacja + utworzenie + weryfikacja)",
+      "level": "Poziom 4 (Przepływ biznesowy)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako Admin",
+          "test_data": "admin@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7323
+        },
+        {
+          "step_no": 2,
+          "name": "Walidacja pustego formularza restauracji",
+          "test_data": "Puste pola wymagane",
+          "input_action": "Kliknięcie Zapisz na /restaurants/new",
+          "expected": "Zablokowanie zapisu + błędy walidacji",
+          "actual": "Komunikaty walidacji=10",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7363
+        },
+        {
+          "step_no": 3,
+          "name": "Utworzenie nowej restauracji",
+          "test_data": "QA Bistro 20261125142514",
+          "input_action": "Wypełnienie formularza + Zapisz",
+          "expected": "Zapis w bazie i przekierowanie",
+          "actual": "Utworzono 'QA Bistro 20261125142514' (ID=None)",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S09_step3_20261125142514.png",
+          "duration_ms": 13920
+        },
+        {
+          "step_no": 4,
+          "name": "Weryfikacja strony szczegółów restauracji",
+          "test_data": "ID=None",
+          "input_action": "GET /restaurants/None",
+          "expected": "Widoczna nazwa nowej restauracji",
+          "actual": "Brak restaurant_id",
+          "passed": false,
+          "http_status": "-",
+          "screenshot": "screenshots/err_S09_step4_20261125142514.png",
+          "duration_ms": 0
+        }
+      ],
+      "duration_ms": 28871
+    },
+    {
+      "id": "S10",
+      "title": "Zarządzanie menu restauracji (dodanie pozycji + globalne menu)",
+      "level": "Poziom 4 (Przepływ biznesowy)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako Admin",
+          "test_data": "admin@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7321
+        },
+        {
+          "step_no": 2,
+          "name": "Dodanie pozycji menu",
+          "test_data": "QA Burger 20261125142514, 39.50 PLN",
+          "input_action": "Formularz /restaurants/None/menu/new",
+          "expected": "Pozycja zapisana w menu restauracji",
+          "actual": "Brak restaurant_id z S09",
+          "passed": false,
+          "http_status": "-",
+          "screenshot": "screenshots/err_S10_step2_20261125142514.png",
+          "duration_ms": 0
+        },
+        {
+          "step_no": 3,
+          "name": "Weryfikacja na globalnym /menu",
+          "test_data": "QA Burger 20261125142514",
+          "input_action": "GET http://localhost:5103/app/menu",
+          "expected": "Pozycja widoczna na liście globalnej",
+          "actual": "Pozycja 'QA Burger 20261125142514' widoczna na /menu",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S10_step3_20261125142514.png",
+          "duration_ms": 6943
+        }
+      ],
+      "duration_ms": 14642
+    },
+    {
+      "id": "S11",
+      "title": "Pełny cykl zamówienia w UI (Staff)",
+      "level": "Poziom 4 (Przepływ biznesowy)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako Staff",
+          "test_data": "staff@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7306
+        },
+        {
+          "step_no": 2,
+          "name": "Złożenie zamówienia przez Staff",
+          "test_data": "Klient QA 20261125142514, QA Burger 20261125142514",
+          "input_action": "Wypełnienie /orders/new + Dodaj + Zapisz",
+          "expected": "Utworzenie zamówienia w bazie",
+          "actual": "Brak restaurant_id",
+          "passed": false,
+          "http_status": "-",
+          "screenshot": "screenshots/err_S11_step2_20261125142514.png",
+          "duration_ms": 0
+        },
+        {
+          "step_no": 3,
+          "name": "Weryfikacja szczegółów zamówienia",
+          "test_data": "Order #None",
+          "input_action": "GET /orders/None",
+          "expected": "Widoczne dane klienta i pozycja menu",
+          "actual": "Brak ui_order_id",
+          "passed": false,
+          "http_status": "-",
+          "screenshot": "screenshots/err_S11_step3_20261125142514.png",
+          "duration_ms": 0
+        }
+      ],
+      "duration_ms": 7787
+    },
+    {
+      "id": "S12",
+      "title": "Raporty (Admin), Ustawienia i Centrum Prywatności RODO (Nowy user)",
+      "level": "Poziom 4 (Przepływ biznesowy)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Logowanie jako Admin",
+          "test_data": "admin@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 7278
+        },
+        {
+          "step_no": 2,
+          "name": "Widok raportów i przycisków eksportu",
+          "test_data": "admin@gastrospot.local",
+          "input_action": "GET http://localhost:5103/app/reports",
+          "expected": "Widoczne dane i przyciski CSV/Excel/PDF",
+          "actual": "Raporty załadowane, przyciski eksportu=True",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 6942
+        },
+        {
+          "step_no": 3,
+          "name": "Przełączenie na użytkownika operacyjnego/QA",
+          "test_data": "qa_user lub user@gastrospot.local",
+          "input_action": "Login UI",
+          "expected": "Zalogowanie",
+          "actual": "Zalogowano pomyślnie, URL=http://localhost:5103/app/",
+          "passed": true,
+          "http_status": "200",
+          "screenshot": "-",
+          "duration_ms": 20275
+        },
+        {
+          "step_no": 4,
+          "name": "Złożenie żądania RODO w Centrum prywatności",
+          "test_data": "Żądanie QA 20261125142514",
+          "input_action": "Wypełnienie #privacy-request-details + Submit",
+          "expected": "Żądanie widoczne na liście Moje żądania",
+          "actual": "Zarejestrowano żądanie RODO 'Żądanie QA 20261125142514'",
+          "passed": false,
+          "http_status": "200",
+          "screenshot": "screenshots/err_S12_step4_20261125142514.png",
+          "duration_ms": 7785
+        }
+      ],
+      "duration_ms": 42427
+    },
+    {
+      "id": "S13",
+      "title": "API Mobilne (MAUI): Odczyt restauracji, menu i zamówień",
+      "level": "Poziom 5 (API Mobilne)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Lista restauracji API",
+          "test_data": "-",
+          "input_action": "GET http://localhost:5103/app/api/restaurants",
+          "expected": "200 OK + zawiera QA Bistro",
+          "actual": "Liczba restauracji=0, znaleziono QA=False",
+          "passed": false,
+          "http_status": "500",
+          "screenshot": "-",
+          "duration_ms": 2
+        },
+        {
+          "step_no": 2,
+          "name": "Stronicowanie restauracji API",
+          "test_data": "pageNumber=1, pageSize=5",
+          "input_action": "GET http://localhost:5103/app/api/restaurants/page",
+          "expected": "200 OK + struktura paginacji",
+          "actual": "totalCount=err",
+          "passed": false,
+          "http_status": "500",
+          "screenshot": "-",
+          "duration_ms": 1
+        },
+        {
+          "step_no": 3,
+          "name": "Menu restauracji API",
+          "test_data": "restaurantId=None",
+          "input_action": "GET http://localhost:5103/app/api/menu/restaurant/None",
+          "expected": "200 OK + zawiera QA Burger",
+          "actual": "Pozycji=0, znaleziono QA=False",
+          "passed": false,
+          "http_status": "400",
+          "screenshot": "-",
+          "duration_ms": 19
+        },
+        {
+          "step_no": 4,
+          "name": "Stronicowanie zamówień API",
+          "test_data": "pageNumber=1, pageSize=5",
+          "input_action": "GET http://localhost:5103/app/api/orders/page",
+          "expected": "200 OK + struktura paginacji",
+          "actual": "totalCount=err",
+          "passed": false,
+          "http_status": "500",
+          "screenshot": "-",
+          "duration_ms": 1
+        }
+      ],
+      "duration_ms": 24
+    },
+    {
+      "id": "S14",
+      "title": "API Mobilne (MAUI): Złożenie zamówienia, zmiana statusu i przypadki brzegowe",
+      "level": "Poziom 5 (API Mobilne)",
+      "passed": false,
+      "steps": [
+        {
+          "step_no": 1,
+          "name": "Utworzenie zamówienia przez API mobilne",
+          "test_data": "restaurantId=None, item=None",
+          "input_action": "POST http://localhost:5103/app/api/orders",
+          "expected": "200 OK + zwrócone ID zamówienia",
+          "actual": "Brak restaurant_id lub menu_item_id",
+          "passed": false,
+          "http_status": "-",
+          "screenshot": "-",
+          "duration_ms": 0
+        },
+        {
+          "step_no": 2,
+          "name": "Zmiana statusu zamówienia przez API",
+          "test_data": "id=None, status=Confirmed",
+          "input_action": "PUT http://localhost:5103/app/api/orders/None/status?status=Confirmed",
+          "expected": "200 OK + status=1 (Confirmed)",
+          "actual": "Brak mobile_order_id",
+          "passed": false,
+          "http_status": "-",
+          "screenshot": "-",
+          "duration_ms": 0
+        },
+        {
+          "step_no": 3,
+          "name": "Przypadek brzegowy: nieistniejące ID",
+          "test_data": "id=999999",
+          "input_action": "GET http://localhost:5103/app/api/restaurants/999999",
+          "expected": "Brak błędu 500 (200/204/404, null)",
+          "actual": "Obsłużono brak zasobu (code=500, data=None)",
+          "passed": false,
+          "http_status": "500",
+          "screenshot": "-",
+          "duration_ms": 1
+        }
+      ],
+      "duration_ms": 1
+    }
+  ]
+}

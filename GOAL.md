@@ -1,5 +1,39 @@
 # GASTRO_SPOT — cel workera
 
+<!-- NADZOR30 -->
+## Przegląd kierownika 2026-12-21T08:13:02 • RTX • READY • lokalnie
+
+Ostatni pełny raport obejmuje 310 testów jednostkowych, pięć integracyjnych i cztery testy przepływu. Późniejsze zakończenie procesu zawiera tylko zapowiedź zmiany modyfikatorów dostępu. Nie ma wyniku tej zmiany. [Źródło z 20.12.2026](file:///D:/AI-Management/kierownik/Sprawy/GASTRO_SPOT-e1f9f590/reports/NADZOR30-20261220/wyniki.md)
+
+**Bieżące polecenie.** Najpierw ustal, co zapisano w ostatniej próbie i czy projekt się kompiluje. Sprawdź konfigurowalny limit oraz upływ okna w testach z wstrzykiwanym zegarem i atrapą połączenia. Popraw wyłącznie potwierdzony brak.
+
+**Dowód odbioru.** Przy małym sztucznym limicie sprawdź akceptację, odmowę po przekroczeniu oraz ponowienie po zwolnieniu miejsca. Test na sterowanym zegarze ma powtarzalnie wykazać 429 i powrót po upływie okna. Porównaj regresję 310, 5 i 4 z nowymi testami.
+
+**Granice.** Bez obciążania działającego serwera, równoległego ruchu sieciowego i modyfikacji cudzych usług. Nie przypisuj konkretnego statusu transportu bez dowodu. Pracuj na danych syntetycznych w izolacji. Sprawdzaj decyzje w sprawie co godzinę i przed zamknięciem. Po polsku zapisz raport, changes.md i status.md. Zakończ COMPLETE albo BLOCKED z powodem. Wydanie pozostaje wstrzymane. Bez publikacji, Git, Actions, 3D, kosztów i zmian wspólnych środowisk. Nie uruchamiaj innych workerów.
+<!-- /NADZOR30 -->
+
+<!-- CYBER-20261217 -->
+**Bezpieczeństwo • GASTRO_SPOT.** Odczytaj D:\AI-Management\kierownik\Sprawy\GASTRO_SPOT-e1f9f590\MANAGER-CYBER-20261217.md. Pilne P0 mają pierwszeństwo. Pozostałe kontrole wykonaj w przydzielonej turze bezpieczeństwa, przed wydaniem. Zachowaj HOLD i zakaz publikacji w tej turze. Bez Git, 3D i testów produkcji.
+<!-- /CYBER-20261217 -->
+
+
+<!-- AUDYT-DANYCH-20261216 -->
+**Zadanie kierownika dla GASTRO_SPOT.** Przy najbliższym przeglądzie przeczytaj plik D:\AI-Management\kierownik\Sprawy\GASTRO_SPOT-e1f9f590\MANAGER-AUDYT-DANYCH-20261216.md i potwierdź przyjęcie w changes.md. Po bieżącym teście sprawdź dane, listy, indeksy, historię dokumentów i uprawnienia przed wydaniem. Raport po polsku w sprawie projektu. Zachowaj priorytety i HOLD. Bez 3D, Git i zmian produkcji.
+<!-- /AUDYT-DANYCH-20261216 -->
+
+
+## Język i przydział • 15.12.2026 • RTX
+
+**Odpowiadaj po polsku.** Po polsku pisz też pytania, wyjaśnienia, aktualizacje w terminalu, raporty i wpisy w dziennikach. Zachowuj oryginalną składnię kodu, poleceń, ścieżek, identyfikatorów i pól maszynowych. Surowe komunikaty błędów przytaczaj z polskim objaśnieniem.
+
+**Pierwszy krok.** Na testowym lokalu ustaw menu, przyjmij zamówienie, zmień status i sprawdź realizację. Powtórz po utracie łączności bez duplikacji zamówienia.
+
+**Praca po przydzieleniu slotu.** Właściciel uruchamia lub wznawia /goal. Sam wolny slot nie uruchamia sesji. Powyższy przydział ma pierwszeństwo przed historycznymi sugestiami sprzętu. Przy ręcznym wznowieniu pomiń starsze pauzy organizacyjne, zachowaj ograniczenia produktu i nowsze decyzje. Nie uruchamiaj innych workerów ani drugiej sesji tego projektu.
+
+- Na starcie, po wznowieniu i co godzinę sprawdzaj w `D:\AI-Management\kierownik\Sprawy\GASTRO_SPOT-e1f9f590` pliki status.md, changes.md, MANAGER-*.md i questions/*.answer.md. Odnotuj wynik i czas w changes.md. Porównaj stan plików, działające zadania i ostatnie dowody. Jeśli pierwszy krok już wykonano, przejdź do następnego niezaliczonego kryterium planu.
+- Najpierw działanie i obsługa błędów, potem grafika i UI/UX. Pracuj na hoście bez Dispatchera, Git i GitHub Actions. Testuj w izolacji zgodnie z projektem, używając Dockera do usług i emulatora do aplikacji mobilnych. Nie zmieniaj cudzych środowisk. Przydział nie rozszerza uprawnień do publikacji.
+- Po etapie uzupełnij status.md i dopisz do changes.md model, sesję, pliki, testy, wyniki, pozostałe braki i czas do następnego wyniku. Pytanie zapisz osobno w questions z ID, opcjami, rekomendacją i dowodem. Kontynuuj niezależne kroki. Gdy nic więcej nie można zrobić, zapisz `Status: BLOCKED`, warunek wznowienia i następny krok, po czym zakończ turę i zwolnij slot. `Status: COMPLETE` wymaga pełnego odbioru zakresu.
+
 ## Źródło i katalog roboczy
 
 Produkt: aplikacja gastronomiczna. GASTRO-SPOT — zarządzanie restauracjami w Blazor .NET 10 z SQLite/PostgreSQL; zakres z menu, obsługi lokalu i zamówień.
@@ -74,3 +108,10 @@ Na początku sesji/wznowienia oraz co najmniej raz na godzinę podczas aktywnej 
 Po ukończeniu pracy funkcjonalnej, następnie UI/UX, i zaliczeniu walidacji, wykonaj publikację na przypisany VPS przez SSH, używając istniejącego lokalnego, bezpiecznego mechanizmu poświadczeń. Stała zgoda kierownika: publikacja przez SSH na przypisany VPS jest wymagana po spełnieniu kryteriów projektu; osobna zgoda dla każdego wdrożenia nie jest potrzebna. Ta dyrektywa zastępuje wcześniejszy wymóg odrębnej zgody na samo wdrożenie. Zachowaj istniejące bramki jakości, legal, prywatności i bezpieczeństwa, wymagaj znanego hosta/ścieżki, backupu i sprawdzonego rollbacku; zgoda nie pozwala zgadywać celu. Odczytaj wcześniej zatwierdzone parametry z dokumentacji projektu i `D:\Projects\Prompty`; nie zapisuj ani nie ujawniaj kodów/sekretów w Goal, logach lub konsoli. Rejestruj cel/wersję, komendy bez sekretów, wynik kontroli zdrowia i procedurę rollbacku. Jeśli brakuje zatwierdzonego hosta, ścieżki, konta/klucza dostępnego lokalnie lub rollbacku, zgłoś pytanie kierownikowi i kontynuuj lokalne prace — nie zgaduj celu ani danych.
 
 Repozytoryjne GitHub Actions są wyłączone przez kierownika. Agent nie włącza, nie zmienia, nie uruchamia ani nie wyłącza workflowów. Agent nie uruchamia, nie włącza, nie zmienia ani nie wyłącza workflowów i nie wykonuje żadnych poleceń/czynności Git; wszystkie działania Git i ustawienia repozytorium pozostają po stronie kierownika.
+## Kopia instrukcji i stan lokalny • 15.12.2026
+
+Lokalne wersje czterech plików sterujących różnią się od HEAD lub nie występują w HEAD. Zestawienie 40 zmian i plików nieśledzonych wobec 92f1ab76d177 zapisano w `D:\AI-Management\kierownik\Sprawy\_PORTFOLIO-LOCAL\STAN-KOPII-20261215-2243\GASTRO_SPOT.json`. Pole xy oznacza stan indeksu i katalogu roboczego. Zestawienie nie obejmuje plików ignorowanych. Samo odtworzenie z Git nie zapewnia lokalnych wersji plików `GOAL.md`, `Start-Codex.ps1`, `startAMDcodex.ps1`, `startRTXcodex.ps1`. Ich migawka jest w `D:\AI-Management\kierownik\Sprawy\_PORTFOLIO-LOCAL\STAN-KOPII-20261215-2243\Instrukcje-75.zip` w katalogu GASTRO_SPOT. Archiwum zawiera wyłącznie instrukcje i skrypty startowe. Kod, dane, sesje oraz konfiguracje wymagają osobnego zabezpieczenia. Bieżące ustalenia pozostają w sprawie kierownika.
+
+## Zasady izolacji sesji
+
+Codex działa bezpośrednio na hoście. Nie montuj katalogu kierownika do zewnętrznej sesji ani kontenera. Korzystaj z własnej sprawy projektu. W pytaniu podaj unikalny ID, projekt, worker, model, ID sesji, stan, treść, opcje, rekomendację i dowód. Po zgłoszeniu blokady uniemożliwiającej dalszą pracę zakończ turę. Nie przekazuj kluczy w logach ani raportach.

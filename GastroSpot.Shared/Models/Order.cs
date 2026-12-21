@@ -45,6 +45,9 @@ public class Order
     [StringLength(500, ErrorMessage = "Adres dostawy nie może przekraczać 500 znaków")]
     public string? DeliveryAddress { get; set; }
 
+    [StringLength(64, ErrorMessage = "ClientRequestId nie może przekraczać 64 znaków")]
+    public string? ClientRequestId { get; set; }
+
     // Navigation
     public Restaurant? Restaurant { get; set; }
     public List<OrderItem> Items { get; set; } = new();

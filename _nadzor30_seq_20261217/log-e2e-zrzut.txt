@@ -1,0 +1,4 @@
+Przebieg testu dla: D:\Projects\GASTRO_SPOT\tests\GastroSpot.Tests.E2E\bin\Debug\net10.0\GastroSpot.Tests.E2E.dll (.NETCoreApp,Version=v10.0)
+Łączna liczba plików testowych dopasowanych do określonego wzorca: 1.
+
+Powodzenie!    — niepowodzenie:     0, powodzenie:     1, pominięto:     0, łącznie:     1, czas trwania: 23 s - GastroSpot.Tests.E2E.dll (net10.0)

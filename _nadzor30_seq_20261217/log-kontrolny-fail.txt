@@ -1,0 +1,5 @@
+INFO: tryb=fail-demo, zamowienia_w Bazie_po_startie=135
+DB-UPDATE-EXCEPTION: 23505: duplicate key value violates unique constraint "PK_Orders"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+KONTROLA-FAIL-OCZEKIWANA: 23505/PK_Orders przy pierwszym zamowieniu runtime (sekwencja nieznsynchronizowana).

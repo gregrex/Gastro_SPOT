@@ -1,0 +1,14 @@
+# Izolowany stack e2e CYBER-20261217 punkt 3 (2026-12-18): wyłącznie db+web, porty wyłącznie 127.0.0.1.
+# Użycie: docker compose -p gastro-cyber3-1218 -f docker-compose.yml -f _cyber_20261217\e2e-isolated\compose-cyber3.yml up -d --build db web
+# !reset zastępuje mapowania bazowe (bez ekspozycji 0.0.0.0); brak caddy; osobisty project name.
+services:
+  db:
+    ports: !reset ["127.0.0.1:55436:5432"]
+  web:
+    ports: !reset ["127.0.0.1:55106:8080"]
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Database=gastrospot;Username=gastrospot;Password=gastrospot_secret
+      - Seed__AdminEmail=admin@gastrospot.local
+      - Seed__AdminPassword=Admin@1234
+      - Mail__Enabled=false

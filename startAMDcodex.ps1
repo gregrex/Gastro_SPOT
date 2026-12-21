@@ -58,13 +58,20 @@ try{
         }
         $answers=@();foreach($id in $questionIds){$a=Join-Path $questionRoot ($id+'.answer.md');if(Test-Path $a){$answers+=Get-Content $a -Raw -Encoding UTF8}}
         $answerText=if($answers.Count){$answers -join [Environment]::NewLine}else{'No manager answers for questions from this exact session.'}
-        $resumePrompt="Continue exact native Goal session $Resume. The manager handles Git. Do not run any Git command or perform any Git action. Read the status and changes below and only manager answers to this session's questions. Do not switch to a different project or model.`n`nSTATUS:`n$statusTail`n`nCHANGES:`n$changesTail`n`nSESSION ANSWERS:`n$answerText"
+        $resumePrompt="Kontynuuj sesje /goal $Resume w tym samym projekcie i modelu. Odpowiadaj po polsku. Bez Git i GitHub Actions. Najpierw odczytaj aktualny plik $goalPath oraz dyrektywy MANAGER-*.md w $case. Odczytaj status.md, koniec changes.md oraz odpowiedzi questions/*.answer.md z tej sprawy. Zachowaj zakres sesji i stosuj tylko aktualne decyzje dla projektu. Nie wznawiaj zakonczonych testow bez potrzeby."
+        $details=[Environment]::NewLine + 'STATUS' + [Environment]::NewLine + $statusTail + [Environment]::NewLine + 'CHANGES' + [Environment]::NewLine + $changesTail + [Environment]::NewLine + 'SESSION ANSWERS' + [Environment]::NewLine + $answerText
+        if($details.Length -le 12000){
+            $resumePrompt+=$details
+        }else{
+            $resumePrompt+=" Przed praca przeczytaj co najmniej 60 ostatnich linii z kazdego logu ($statusPath oraz $changesPath) i pelne odpowiedzi kierownika do tej sesji z $questionRoot. Potwierdz odczyt i pierwszy otwarty krok w changes.md."
+        }
     }else{
         $run=[guid]::NewGuid().ToString('N').Substring(0,12)
         $sessionDir=Join-Path $sessionRoot $run;New-Item -ItemType Directory -Force $sessionDir|Out-Null
         $goal=Get-Content $goalPath -Raw -Encoding UTF8
         $prompt=@"
 Project: $projectName
+Odpowiadaj po polsku. Przed praca przeczytaj aktualny plik $goalPath oraz nowe decyzje w $case.
 Source and working directory: $projectRoot
 Codex runs natively on the Windows host with the owner's existing CODEX_HOME, plugins, skills, MCP servers and Strata profile. Do not spawn nested Codex CLI processes from this worker. The owner may run Codex launchers concurrently from different project folders; the launchers create no blocking global or per-project lock; the owner coordinates concurrent sessions. Use Docker only for this project's documented app/service tests. The selected local model is $model through $endpoint.
 
@@ -118,6 +125,10 @@ $goal
                     $line=$reader.ReadLine()
                     if(-not $line){continue}
                     $entry=$line|ConvertFrom-Json -ErrorAction SilentlyContinue
+                    if($entry.type -eq 'turn_context' -and $entry.payload.model){
+                        $modelFound=([string]$entry.payload.model -ceq $model)
+                        break
+                    }
                     if($entry.type -eq 'event_msg' -and $entry.payload.type -eq 'thread_settings_applied'){
                         if([string]$entry.payload.thread_settings.model -ceq $model){$modelFound=$true}
                         break

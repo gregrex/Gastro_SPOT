@@ -1,0 +1,11 @@
+INFO: tryb=seqdump, zamowienia_w Bazie_po_startie=137
+TABELA | SEKWENCJA | LAST_VALUE | MAX_ID | SPOJNE
+AspNetRoleClaims | AspNetRoleClaims_Id_seq | NULL | 0 | TAK
+AspNetUserClaims | AspNetUserClaims_Id_seq | NULL | 0 | TAK
+DocumentAcceptanceRecords | DocumentAcceptanceRecords_Id_seq | NULL | 0 | TAK
+MenuItems | MenuItems_Id_seq | 7 | 7 | TAK
+OrderItems | OrderItems_Id_seq | 254 | 254 | TAK
+Orders | Orders_Id_seq | 137 | 137 | TAK
+PrivacyRequestEvents | PrivacyRequestEvents_Id_seq | NULL | 0 | TAK
+Restaurants | Restaurants_Id_seq | 3 | 3 | TAK
+RESULT: ALL-PASS

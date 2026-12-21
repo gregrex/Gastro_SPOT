@@ -1,0 +1,1 @@
+SELECT to_regclass('Orders') AS tc;

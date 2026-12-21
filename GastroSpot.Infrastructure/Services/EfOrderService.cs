@@ -5,6 +5,7 @@ using GastroSpot.Shared.Models;
 using GastroSpot.Shared.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace GastroSpot.Infrastructure.Services;
 
@@ -93,6 +94,23 @@ public class EfOrderService : IOrderService
         order.CreatedByUserId = currentUser.UserId;
 
         await using var db = await _factory.CreateDbContextAsync();
+
+        // CYBER-20261217 / NADZOR30: ponowienie z tym samym kluczem idempotencji
+        // zwraca istniejące zamówienie zamiast kończyć się wyjątkiem unikalnego indeksu.
+        if (!string.IsNullOrWhiteSpace(order.ClientRequestId))
+        {
+            var existingOrder = await db.Orders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.ClientRequestId == order.ClientRequestId);
+            if (existingOrder is not null)
+            {
+                _logger.LogInformation(
+                    "AUDIT OrderCreateIdempotentReturn Id={OrderId} ClientRequestId={ClientRequestId}",
+                    existingOrder.Id,
+                    order.ClientRequestId);
+                return existingOrder;
+            }
+        }
         if (ServiceAuthorizationHelper.IsManager(currentUser))
         {
             await ServiceAuthorizationHelper.EnsureManagerOwnsRestaurantAsync(
@@ -124,7 +142,26 @@ public class EfOrderService : IOrderService
 
         order.TotalAmount = OrderBusinessRules.CalculateTotalAmount(order.Items);
         db.Orders.Add(order);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (order.ClientRequestId is not null && IsUniqueViolation(ex))
+        {
+            // Wyścig ponowień: unikalny indeks ClientRequestId odrzucił drugi równoległy zapis.
+            // Zwracamy zamówienie, które wygrało wyścig, zamiast propagować wyjątek.
+            await using var retryDb = await _factory.CreateDbContextAsync();
+            var winner = await retryDb.Orders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.ClientRequestId == order.ClientRequestId);
+            if (winner is null)
+                throw;
+            _logger.LogInformation(
+                "AUDIT OrderCreateDeduplicated Id={OrderId} ClientRequestId={ClientRequestId}",
+                winner.Id,
+                order.ClientRequestId);
+            return winner;
+        }
         _logger.LogInformation(
             "AUDIT OrderCreated Id={OrderId} RestaurantId={RestaurantId} ItemCount={ItemCount} TotalAmount={TotalAmount} Status={Status}",
             order.Id,
@@ -133,6 +170,20 @@ public class EfOrderService : IOrderService
             order.TotalAmount,
             order.Status);
         return order;
+    }
+
+    private static bool IsUniqueViolation(DbUpdateException ex)
+    {
+        for (Exception? current = ex; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException pg && pg.SqlState == PostgresErrorCodes.UniqueViolation)
+                return true;
+            if (current.Message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase) ||
+                current.Message.Contains("duplicate key value violates unique constraint", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     public async Task<Order> UpdateAsync(Order order)
@@ -146,6 +197,14 @@ public class EfOrderService : IOrderService
             throw new KeyNotFoundException($"Zamówienie #{order.Id} nie istnieje");
 
         await ServiceAuthorizationHelper.EnsureCanMutateOrderAsync(db, currentUser, _logger, existing, "Update");
+
+        // CYBER-20261217 (punkt 3): potwierdzanie płatności/statusu przez UpdateAsync przechodzi
+        // przez te same reguły przejść co UpdateStatusAsync — bez omijania przepływu zamówienia
+        // (skok ponad "Potwierdzone", rewersja ze stanu terminalnego). Bez zmian statusu: dozwolone.
+        if (order.Status != existing.Status)
+        {
+            OrderBusinessRules.EnsureValidStatusTransition(existing.Status, order.Status);
+        }
 
         existing.CustomerName = order.CustomerName;
         existing.CustomerPhone = order.CustomerPhone;

@@ -1,0 +1,1 @@
+SELECT "Id", "CustomerName", "ClientRequestId" FROM "Orders" WHERE "ClientRequestId" LIKE 'seq1217%' ORDER BY "Id"; SELECT last_value FROM pg_sequences WHERE sequencename='Orders_Id_seq'; SELECT MAX("Id") FROM "Orders";

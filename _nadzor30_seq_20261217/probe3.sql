@@ -1,0 +1,1 @@
+SELECT setval(pg_get_serial_sequence('Orders', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "Orders"));

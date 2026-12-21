@@ -1,0 +1,1 @@
+SELECT pg_get_serial_sequence('public."Orders"', 'Id') AS seqq;

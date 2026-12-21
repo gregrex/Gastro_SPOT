@@ -68,6 +68,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.Property(o => o.TotalAmount).HasPrecision(12, 2);
             e.Property(o => o.DeliveryAddress).HasMaxLength(500);
             e.Property(o => o.SpecialInstructions).HasMaxLength(1000);
+            e.Property(o => o.ClientRequestId).HasMaxLength(64);
+            e.HasIndex(o => o.ClientRequestId).IsUnique().HasFilter("\"ClientRequestId\" IS NOT NULL");
             e.HasOne(o => o.Restaurant).WithMany().HasForeignKey(o => o.RestaurantId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(o => o.Items).WithOne(i => i.Order).HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Cascade);
         });

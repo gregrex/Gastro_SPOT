@@ -1,0 +1,52 @@
+# Samodzielny (bez bazowego docker-compose.yml) izolowany stack e2e CYBER-20261217 punkt 3.
+# Użycie: docker compose -p gastro-cyber3-1218 -f _cyber_20261217\e2e-isolated\compose-cyber3-standalone.yml up -d --build
+# Porty wyłącznie 127.0.0.1; bez caddy; bez wspólnych środowisk; dane fikcyjne (Development seed).
+name: gastro-cyber3-1218
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gastrospot
+      POSTGRES_USER: gastrospot
+      POSTGRES_PASSWORD: gastrospot_secret
+    ports:
+      - "127.0.0.1:55436:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gastrospot -d gastrospot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - gastrospot
+  web:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:55106:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=db;Database=gastrospot;Username=gastrospot;Password=gastrospot_secret
+      - Seed__AdminEmail=admin@gastrospot.local
+      - Seed__AdminPassword=Admin@1234
+      - Mail__Enabled=false
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - gastrospot
+networks:
+  gastrospot:
+    driver: bridge
+volumes:
+  db_data:

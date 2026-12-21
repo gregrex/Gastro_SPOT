@@ -1,0 +1,20 @@
+*** Begin Patch
+*** Update File: GastroSpot.Infrastructure/Extensions/ServiceCollectionExtensions.cs
+@@
+         await db.Orders.AddRangeAsync(newOrders);
+         await db.OrderItems.AddRangeAsync(newItems);
+         await db.SaveChangesAsync();
++
++        // NADZOR30 / Q-NADZOR30-20261217-IDENTITY-SEQ (wariant B): seed demo wstawia
++        // jawne Id, które na PostgreSQL nie przesuwają sekwencji tożsamości; synchronizacja
++        // po zasiańcu zapewnia, że pierwsze zamówienie runtime nie koliduje z seedem (23505).
++        if (db.Database.IsNpgsql())
++        {
++            await db.Database.ExecuteSqlRawAsync(
++                """
++                SELECT setval(pg_get_serial_sequence('Orders', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "Orders"));
++                SELECT setval(pg_get_serial_sequence('OrderItems', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "OrderItems"));
++                """);
++        }
+     }
+*** End Patch

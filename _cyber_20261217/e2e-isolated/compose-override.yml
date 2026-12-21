@@ -1,0 +1,16 @@
+# Izolowany stack e2e NADZOR30 (2026-12-17): wyłącznie db+web, wolne porty 127.0.0.1.
+# Użycie: docker compose -p gastro-e2e-1217 -f docker-compose.yml -f ten plik up -d --build db web
+# Nie Dotyczy współdzielonych środowisk: brak caddy, osobisty project name, porty localhost.
+services:
+  db:
+    ports:
+      - "127.0.0.1:55433:5432"
+  web:
+    ports:
+      - "127.0.0.1:55103:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Database=gastrospot;Username=gastrospot;Password=gastrospot_secret
+      - Seed__AdminEmail=admin@gastrospot.local
+      - Seed__AdminPassword=Admin@1234
+      - Mail__Enabled=false

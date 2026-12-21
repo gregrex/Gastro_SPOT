@@ -1,0 +1,14 @@
+[17:49:32 ERR] Failed executing DbCommand (19ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+[17:49:32 INF] Applying migration '20260315093828_InitialCreate'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:32 INF] Applying migration '20260315100131_AddOrderSeed'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:32 INF] Applying migration '20260414064854_AddActorAuditFields'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:32 INF] Applying migration '20260414065623_AddRestaurantManagerOwnership'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:32 INF] Applying migration '20260414183011_AddUserPreferences'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:32 INF] Applying migration '20260824112625_ProductionPostgresModelSync'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:33 INF] Applying migration '20260824125826_AddPrivacyRightsRequests'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:33 INF] Applying migration '20260824131802_AddDocumentAcceptanceRecords'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:33 INF] Applying migration '20260824133000_AddClientRequestIdToOrders'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:33 INF] Applying migration '20260824135729_PostgresModelSnapshotSync'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:34 INF] Applying migration '20261217120000_SyncIdentitySequencesWithSeedData'. {"EventId": {"Id": 20402, "Name": "Microsoft.EntityFrameworkCore.Migrations.MigrationApplying"}, "SourceContext": "Microsoft.EntityFrameworkCore.Migrations"}
+[17:49:35 INF] Now listening on: http://[::]:8080 {"EventId": {"Id": 14, "Name": "ListeningOnAddress"}, "SourceContext": "Microsoft.Hosting.Lifetime"}
+[17:49:35 INF] Application started. Press Ctrl+C to shut down. {"SourceContext": "Microsoft.Hosting.Lifetime"}

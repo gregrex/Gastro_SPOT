@@ -1,0 +1,138 @@
+{
+  "project": "GASTRO_SPOT",
+  "base_url": "http://127.0.0.1:5197/app",
+  "executed_at": "2026-11-26 18:41:26",
+  "summary": {
+    "total": 14,
+    "passed": 9,
+    "failed": 5
+  },
+  "tests": [
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-01 Dostępność platformy, Health Check i strony prawne",
+      "short_description": "Weryfikuje endpointy /health i /api/health, nagłówki bezpieczeństwa HTTP, landing page oraz wszystkie publiczne strony prawne.",
+      "start_time": "2026-11-26 18:39:44",
+      "end_time": "2026-11-26 18:39:49",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-02 Ochrona tras UI i API przed dostępem anonimowym",
+      "short_description": "Sprawdza czy niezalogowany użytkownik jest przekierowywany na /login ze wszystkich tras operacyjnych oraz czy API blokuje dostęp anonimowy.",
+      "start_time": "2026-11-26 18:39:49",
+      "end_time": "2026-11-26 18:39:54",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-03 Rejestracja nowego konta, walidacje i trwałość",
+      "short_description": "Testuje walidację niezgodnych haseł i zgód na /register, rejestrację unikalnego konta oraz ponowne logowanie po wylogowaniu.",
+      "start_time": "2026-11-26 18:39:54",
+      "end_time": "2026-11-26 18:40:04",
+      "result": "FAIL",
+      "failure_reason": "Page.wait_for_function: Timeout 8000ms exceeded."
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-04 Logowanie wielu ról i obsługa błędnego hasła",
+      "short_description": "Weryfikuje odrzucenie błędnego hasła z komunikatem błędu oraz poprawne logowanie ról Admin, Manager i Staff.",
+      "start_time": "2026-11-26 18:40:04",
+      "end_time": "2026-11-26 18:40:13",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-05 Macierz RBAC i izolacja uprawnień w UI",
+      "short_description": "Sprawdza egzekwowanie uprawnień ról Nowy Użytkownik, Staff i Manager na trasach chronionych oraz w menu nawigacyjnym.",
+      "start_time": "2026-11-26 18:40:13",
+      "end_time": "2026-11-26 18:40:22",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-06 Zarządzanie restauracjami (CRUD i walidacja)",
+      "short_description": "Waliduje pusty formularz restauracji, tworzy nową restaurację, wyszukuje ją na liście, otwiera szczegóły i weryfikuje edycję.",
+      "start_time": "2026-11-26 18:40:22",
+      "end_time": "2026-11-26 18:40:32",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-07 Zarządzanie menu restauracji i widok globalny",
+      "short_description": "Dodaje dostępną i niedostępną pozycję menu w restauracji oraz weryfikuje ich obecność na liście restauracji i globalnej /menu.",
+      "start_time": "2026-11-26 18:40:32",
+      "end_time": "2026-11-26 18:40:41",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-08 Izolacja własności (Ownership) Managera",
+      "short_description": "Weryfikuje, że Manager nie widzi restauracji Admina ani w UI ani w API, a może tworzyć i zarządzać własnymi restauracjami.",
+      "start_time": "2026-11-26 18:40:41",
+      "end_time": "2026-11-26 18:40:48",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-09 Wielotorowe tworzenie zamówień (Delivery i DineIn)",
+      "short_description": "Waliduje brak adresu/pozycji w /orders/new oraz tworzy w UI zamówienia Delivery i DineIn, weryfikując kwotę i obecność na liście.",
+      "start_time": "2026-11-26 18:40:48",
+      "end_time": "2026-11-26 18:40:57",
+      "result": "FAIL",
+      "failure_reason": "Błędna kwota zamówienia Delivery"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-10 Cykl życia statusów zamówienia i anulowanie",
+      "short_description": "Przeprowadza zamówienie Delivery przez pełny workflow do Completed oraz zamówienie DineIn do Cancelled, sprawdzając blokadę stanów końcowych.",
+      "start_time": "2026-11-26 18:40:57",
+      "end_time": "2026-11-26 18:40:57",
+      "result": "FAIL",
+      "failure_reason": "Brak ID zamówień z KB-09"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-11 API Mobilne: odczyt, integralność cen i reguły domenowe",
+      "short_description": "Testuje endpointy /api/restaurants, /api/menu, /api/orders, nadpisywanie cen po stronie serwera oraz odrzucanie naruszeń BR-ORD-002..005.",
+      "start_time": "2026-11-26 18:40:57",
+      "end_time": "2026-11-26 18:41:00",
+      "result": "FAIL",
+      "failure_reason": "Brak restauracji w /api/restaurants"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-12 Raporty, analityka i eksport CSV/Excel/PDF",
+      "short_description": "Weryfikuje karty KPI, tabelę wydajności restauracji oraz faktyczne pobranie plików eksportowych CSV, Excel i PDF jako Admin.",
+      "start_time": "2026-11-26 18:41:00",
+      "end_time": "2026-11-26 18:41:14",
+      "result": "FAIL",
+      "failure_reason": "Timeout 10000ms exceeded while waiting for event \"download\" =========================== logs =========================== waiting for event \"download\" ============================================================"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-13 Ustawienia konta, trwałość preferencji i eksport RODO",
+      "short_description": "Zapisuje preferencje użytkownika, weryfikuje ich trwałość po przeładowaniu strony oraz pobiera eksport danych osobowych JSON.",
+      "start_time": "2026-11-26 18:41:14",
+      "end_time": "2026-11-26 18:41:20",
+      "result": "PASS",
+      "failure_reason": "-"
+    },
+    {
+      "project": "GASTRO_SPOT",
+      "test_name": "KB-14 Centrum Prywatności (RODO): rejestracja i anulowanie",
+      "short_description": "Rejestruje żądanie RODO, weryfikuje jego trwałość w tabeli historii po przeładowaniu strony i testuje anulowanie żądania.",
+      "start_time": "2026-11-26 18:41:20",
+      "end_time": "2026-11-26 18:41:26",
+      "result": "PASS",
+      "failure_reason": "-"
+    }
+  ]
+}
